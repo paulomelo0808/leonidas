@@ -1,1 +1,1 @@
-from leonidas.skills import eco  # noqa: F401
+from leonidas.skills import apps, eco  # noqa: F401
