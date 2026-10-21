@@ -20,6 +20,7 @@ class App:
     nome: str
     caminho: Path
     termos: tuple[str, ...]
+    wm_class: str = ""
 
 
 def _visivel(dados: dict[str, str]) -> bool:
@@ -41,8 +42,9 @@ def criar_app(caminho: Path) -> App | None:
     dados = ler_entrada(caminho)
     if not _visivel(dados):
         return None
-    return App(caminho.stem, dados["Name"], caminho, _termos(dados, caminho))
-
+    wm_class = dados.get("StartupWMClass", "")
+    return App(caminho.stem, dados["Name"], caminho, _termos(dados, caminho), wm_class)
+    
 
 def montar_indice(pastas=PASTAS) -> list[App]:
     apps: dict[str, App] = {}
