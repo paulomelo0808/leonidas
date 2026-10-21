@@ -9,14 +9,18 @@ class Janela:
     wm_class: str  # formato "instancia.Classe", como o wmctrl mostra
     titulo: str
 
-    @property
-    def instancia(self) -> str:
-        return self.wm_class.split(".", 1)[0]
-
-    @property
-    def classe(self) -> str:
-        return self.wm_class.split(".", 1)[-1]
-
+def id_ativo() -> str | None:
+    try:
+        resultado = subprocess.run(
+            ["xdotool", "getactivewindow"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
+        )
+        return f"0x{int(resultado.stdout):08x}"
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
 
 def interpretar_linha(linha: str) -> Janela | None:
     partes = linha.split(None, 4)

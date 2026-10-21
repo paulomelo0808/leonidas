@@ -56,6 +56,13 @@ class TestIndice(unittest.TestCase):
             apps = montar_indice((Path(a), Path(b)))
         self.assertEqual(apps[0].nome, "Zed")
 
+        def test_inclui_nome_em_portugues(self):
+            com_pt = ENTRADA + "Name[pt_BR]=Arquivos\n"
+            with tempfile.TemporaryDirectory() as pasta:
+                _criar(pasta, "zed.desktop", com_pt)
+                apps = montar_indice((Path(pasta),))
+            self.assertIn("arquivos", apps[0].termos)
+
     def test_guarda_wm_class(self):
         com_classe = ENTRADA + "StartupWMClass=dev.zed.Zed\n"
         with tempfile.TemporaryDirectory() as pasta:

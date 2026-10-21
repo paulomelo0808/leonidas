@@ -18,11 +18,11 @@ def pontuar(consulta: str, app: App) -> float:
     return max((_similaridade(consulta, t) for t in app.termos), default=0.0)
 
 
-def buscar(nome: str, indice: list[App]) -> App | None:
+def buscar(nome: str, indice: list[App], minimo: float = LIMIAR) -> App | None:
     consulta = normalizar(nome)
     if not consulta:
         return None
     melhor = max(indice, key=lambda app: pontuar(consulta, app), default=None)
-    if melhor and pontuar(consulta, melhor) >= LIMIAR:
+    if melhor and pontuar(consulta, melhor) >= minimo:
         return melhor
     return None

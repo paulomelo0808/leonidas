@@ -33,7 +33,12 @@ def _visivel(dados: dict[str, str]) -> bool:
 
 
 def _termos(dados: dict[str, str], caminho: Path) -> tuple[str, ...]:
-    brutos = (dados["Name"], dados.get("GenericName", ""), caminho.stem.split(".")[-1])
+    brutos = (
+        dados["Name"],
+        dados.get("Name[pt_BR]", ""),
+        dados.get("GenericName", ""),
+        caminho.stem.split(".")[-1],
+    )
     limpos = (normalizar(t) for t in brutos)
     return tuple(dict.fromkeys(t for t in limpos if t))
 
