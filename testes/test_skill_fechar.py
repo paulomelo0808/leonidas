@@ -63,7 +63,7 @@ class TestSkillFechar(unittest.TestCase):
         self.executar.assert_not_called()
 
     def test_app_conhecido_mas_fechado(self):
-        self.assertEqual(processar("fecha a calculadora"), "Calculadora não está aberto.")
+        self.assertEqual(processar("fecha a calculadora"), "Não há janelas de Calculadora abertas.")
 
     def test_app_desconhecido(self):
         self.assertEqual(

@@ -1,1 +1,1 @@
-from leonidas.skills import apps, eco, fechar, janelas  # noqa: F401
+from leonidas.skills import apps, eco, fechar, janelas, sair  # noqa: F401

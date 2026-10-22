@@ -52,7 +52,7 @@ class TestSkillJanela(unittest.TestCase):
         self.executar.assert_not_called()
 
     def test_app_conhecido_mas_fechado(self):
-        self.assertEqual(processar("maximiza o bruno"), "Bruno não está aberto.")
+        self.assertEqual(processar("maximiza o bruno"), "Não há janelas de Bruno abertas.")
         self.executar.assert_not_called()
 
     def test_app_desconhecido(self):

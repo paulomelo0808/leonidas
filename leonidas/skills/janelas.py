@@ -1,6 +1,8 @@
+
 from typing import Sequence
 
 from leonidas.apps.indice import obter_indice
+from leonidas.janelas import mensagens
 from leonidas.janelas.acoes import executar
 from leonidas.janelas.alvo import resolver, resolver_ativa
 from leonidas.janelas.listagem import Janela, id_ativo, listar_janelas
@@ -13,13 +15,11 @@ def _agir(acao: str, janelas: Sequence[Janela], nome: str) -> str:
         return f"Não consegui {acao} {nome}."
     return f"{GERUNDIO[acao]} {nome}."
 
-
 def _na_janela_ativa(acao: str) -> str:
     janelas = resolver_ativa(listar_janelas(), id_ativo())
     if not janelas:
         return "Não consegui identificar a janela ativa."
     return _agir(acao, janelas, "a janela ativa")
-
 
 @skill("janela", parametros=("acao", "alvo"))
 def janela(acao: str, alvo: str | None) -> str:
@@ -28,7 +28,7 @@ def janela(acao: str, alvo: str | None) -> str:
         return _na_janela_ativa(acao)
     resolvido = resolver(alvo, obter_indice(), listar_janelas())
     if resolvido.app is None:
-        return f"Não conheço um programa chamado {alvo}."
+        return mensagens.desconhecido(alvo)
     if not resolvido.janelas:
-        return f"{resolvido.app.nome} não está aberto."
+        return mensagens.sem_janelas(resolvido.app.nome)
     return _agir(acao, resolvido.janelas, resolvido.app.nome)
