@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from typing import Callable
+from leonidas.confirmacao import Confirmacao
+
 
 
 @dataclass(frozen=True)
 class Skill:
     nome: str
-    funcao: Callable[..., str]
+    funcao: Callable[..., str | Confirmacao]
     parametros: tuple[str, ...]
     destrutiva: bool = False
 
@@ -27,7 +29,7 @@ def obter(nome: str) -> Skill | None:
     return _SKILLS.get(nome)
 
 
-def executar(nome: str, argumentos: dict) -> str:
+def executar(nome: str, argumentos: dict) -> str | Confirmacao:
     alvo = obter(nome)
     if alvo is None:
         raise KeyError(f"Skill inexistente: {nome}")

@@ -38,6 +38,12 @@ class TestComandos(unittest.TestCase):
             self.assertIn(acao, MODELOS)
             self.assertIn(acao, GERUNDIO)
 
+        def test_fechar_pede_fechamento_educado(self):
+            self.assertEqual(
+                comandos("fechar", JANELA),
+                [["wmctrl", "-i", "-c", "0x0000000a"]],
+            )
+
 
 class TestExecutar(unittest.TestCase):
     @patch("leonidas.janelas.acoes._rodar", return_value=True)

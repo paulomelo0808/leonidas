@@ -16,4 +16,8 @@ REGRAS = [
         r"(?: (?:(?:o|a|os|as) )?(?P<alvo>.+))?$",
         "janela",
     ),
+    (
+        r"^(fecha|feche|fechar) (?:(?:o|a|os|as) )?(?P<alvo>.+)$",
+        "fechar",
+    ),
 ]

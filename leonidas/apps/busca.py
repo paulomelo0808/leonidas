@@ -4,6 +4,7 @@ from leonidas.apps.indice import App
 from leonidas.texto import normalizar
 
 LIMIAR = 0.75
+LIMIAR_ESTRITO = 0.9
 
 
 def _similaridade(consulta: str, termo: str) -> float:

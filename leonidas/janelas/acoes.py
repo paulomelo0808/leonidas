@@ -17,6 +17,9 @@ MODELOS = {
         ["wmctrl", "-i", "-r", "{hex}", "-b", f"remove,{MAXIMIZADO}"],
         ["wmctrl", "-i", "-a", "{hex}"],
     ],
+    "fechar": [
+        ["wmctrl", "-i", "-c", "{hex}"],
+    ],
 }
 
 
