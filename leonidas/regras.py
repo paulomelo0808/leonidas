@@ -4,6 +4,11 @@ from leonidas.status.itens import PADRAO_ITENS
 _VERBOS_JANELA = "|".join(sorted(VERBOS, key=len, reverse=True))
 
 _LEO = r"l\.? ?[eé]\.? ?o\.?|leonidas"
+_VERBO_STATUS = r"quanto|quanta|como|qual|quais|mostre|mostra|me mostre|me mostra|veja|ver"
+_PREENCHE = (
+    r"de|da|do|dos|das|o|a|os|as|e|um|uma|meu|minha|esta|estao|estou|usando|uso|"
+    r"usado|usada|sendo|tenho|tem|livre|livres|no|na|em|agora|atual|ocupado|ocupada"
+)
 
 REGRAS = [
     (
@@ -34,8 +39,8 @@ REGRAS = [
         "fechar",
     ),
     (
-        r"^(?:quanto|quanta|como|qual|quais|mostre|mostra|me mostre|me mostra|veja|ver)\b"
-        rf".*?\b(?P<item>{PADRAO_ITENS})\b",
+        rf"^(?:{_VERBO_STATUS})(?: (?:{_PREENCHE}))* (?P<item>{PADRAO_ITENS})"
+        rf"(?: (?:{_PREENCHE}|{PADRAO_ITENS}))*$",
         "status",
     ),
     (
