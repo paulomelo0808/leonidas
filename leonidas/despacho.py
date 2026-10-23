@@ -1,7 +1,7 @@
 import logging
 
 import leonidas.skills  # noqa: F401
-from leonidas import registry
+from leonidas import cerebro, registry
 from leonidas.confirmacao import Confirmacao, Gerente
 from leonidas.encerrar import Encerrar
 from leonidas.router import interpretar
@@ -14,7 +14,7 @@ _gerente = Gerente()
 def _executar(texto: str) -> str:
     intencao = interpretar(texto)
     if intencao is None:
-        return "Não entendi."
+        return cerebro.perguntar(texto) or "Não entendi."
     resultado = registry.executar(intencao.skill, intencao.argumentos)
     if isinstance(resultado, Confirmacao):
         _gerente.registrar(resultado)
