@@ -1,10 +1,15 @@
 """Servidor MCP do Leonidas para o Hermes Agent (stdio).
 
-Expõe apenas ferramentas somente leitura, reaproveitando leonidas.status.
+Expõe apenas ferramentas de leitura e ações reversíveis, reaproveitando o
+código do Leonidas. Não expõe fechar, mover nem apagar.
 Não imprimir nada em stdout: o protocolo MCP usa stdout.
 """
+import subprocess
+
 from mcp.server.mcpserver import MCPServer
 
+from leonidas.skills.janelas import janela
+from leonidas.skills.status import app_aberto
 from leonidas.status.itens import ITENS
 
 mcp = MCPServer("leonidas")
@@ -16,6 +21,13 @@ def _status(item: str) -> str:
         return falar(medir())
     except OSError:
         return "Não consegui medir isso agora."
+
+
+def _janela(acao: str, alvo: str) -> str:
+    try:
+        return janela(acao, alvo.strip() or None)
+    except (OSError, subprocess.SubprocessError):
+        return "Não consegui controlar as janelas agora."
 
 
 @mcp.tool()
@@ -52,6 +64,33 @@ def status_ip() -> str:
 def status_processos() -> str:
     """Informa os programas que mais usam memória no computador."""
     return _status("processos")
+
+
+@mcp.tool()
+def programa_aberto(nome: str) -> str:
+    """Informa se um programa está aberto. nome: nome do programa, por exemplo chrome."""
+    try:
+        return app_aberto(nome)
+    except (OSError, subprocess.SubprocessError):
+        return "Não consegui verificar isso agora."
+
+
+@mcp.tool()
+def janela_maximizar(alvo: str = "") -> str:
+    """Maximiza a janela de um programa. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
+    return _janela("maximizar", alvo)
+
+
+@mcp.tool()
+def janela_minimizar(alvo: str = "") -> str:
+    """Minimiza a janela de um programa. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
+    return _janela("minimizar", alvo)
+
+
+@mcp.tool()
+def janela_restaurar(alvo: str = "") -> str:
+    """Restaura a janela de um programa ao tamanho normal. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
+    return _janela("restaurar", alvo)
 
 
 if __name__ == "__main__":
