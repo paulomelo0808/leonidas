@@ -1,10 +1,12 @@
-"""Teste manual: calibra, grava uma frase e a salva em /tmp/frase.wav."""
+"""Teste manual: calibra, grava uma frase, a salva em /tmp/frase.wav e a transcreve."""
+import time
 import wave
 
 from leonidas.voz import microfone
 from leonidas.voz.calibracao import calibrar
 from leonidas.voz.detector import ParametrosFala
 from leonidas.voz.gravacao import gravar_frase
+from leonidas.voz.transcrever import DICA_PADRAO, Transcritor
 
 SAIDA = "/tmp/frase.wav"
 
@@ -26,7 +28,10 @@ def main() -> None:
         arquivo.setsampwidth(2)
         arquivo.setframerate(microfone.TAXA_AUDIO)
         arquivo.writeframes(pcm)
-    print(f"Salvo em {SAIDA}")
+    print(f"Salvo em {SAIDA}. Transcrevendo...")
+    inicio = time.monotonic()
+    texto = Transcritor().transcrever(pcm, DICA_PADRAO)
+    print(f"Transcrição ({time.monotonic() - inicio:.1f} s, com carga do modelo): {texto!r}")
 
 
 if __name__ == "__main__":
