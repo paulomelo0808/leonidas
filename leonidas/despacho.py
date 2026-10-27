@@ -11,10 +11,7 @@ logger = logging.getLogger(__name__)
 _gerente = Gerente()
 
 
-def _executar(texto: str) -> str:
-    intencao = interpretar(texto)
-    if intencao is None:
-        return cerebro.perguntar(texto) or "Não entendi."
+def _rodar(intencao) -> str:
     resultado = registry.executar(intencao.skill, intencao.argumentos)
     if isinstance(resultado, Confirmacao):
         _gerente.registrar(resultado)
@@ -22,16 +19,38 @@ def _executar(texto: str) -> str:
     return resultado
 
 
-def _tratar(texto: str) -> str:
+def _destrutiva(intencao) -> bool:
+    alvo = registry.obter(intencao.skill)
+    return alvo is not None and alvo.destrutiva
+
+
+def _pedir_confirmacao(texto: str, intencao) -> str:
+    # Por voz, o Whisper pode errar ou alucinar um comando: nada destrutivo roda sem "sim".
+    frase = texto.strip().rstrip(".!?… ")
+    pergunta = f"Confirma: {frase}? Diga sim ou não."
+    _gerente.registrar(Confirmacao(pergunta, lambda: _rodar(intencao)))
+    return pergunta
+
+
+def _executar(texto: str, por_voz: bool) -> str:
+    intencao = interpretar(texto)
+    if intencao is None:
+        return cerebro.perguntar(texto) or "Não entendi."
+    if por_voz and _destrutiva(intencao):
+        return _pedir_confirmacao(texto, intencao)
+    return _rodar(intencao)
+
+
+def _tratar(texto: str, por_voz: bool) -> str:
     resposta = _gerente.resolver(texto)
     if resposta is not None:
         return resposta
-    return _executar(texto)
+    return _executar(texto, por_voz)
 
 
-def processar(texto: str) -> str:
+def processar(texto: str, por_voz: bool = False) -> str:
     try:
-        return _tratar(texto)
+        return _tratar(texto, por_voz)
     except Encerrar:
         raise
     except Exception:
