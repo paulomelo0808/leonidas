@@ -10,6 +10,8 @@ logger = logging.getLogger(__name__)
 MODELO = "small"
 IDIOMA = "pt"
 MINIMO_PALAVRAS_ECO = 2
+MINIMO_SEQUENCIA_ECO = 3  # palavras da dica, na ordem, para contar como eco
+FRACAO_ECO = 0.8  # parte do texto que precisa vir da dica
 # Provisória: depois a lista de aplicativos virá do índice de apps.
 DICA_PADRAO = "Abra, feche, maximize, minimize, restaure: Chrome, Spotify, Zed, Bruno, Calculadora."
 
@@ -20,12 +22,27 @@ def pcm_para_vetor(pcm: bytes) -> np.ndarray:
     return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
 
 
+def _maior_subsequencia(a: list[str], b: list[str]) -> int:
+    """Tamanho da maior sequência de palavras comum às duas listas, na mesma ordem."""
+    anterior = [0] * (len(b) + 1)
+    for x in a:
+        atual = [0]
+        for j, y in enumerate(b, 1):
+            atual.append(anterior[j - 1] + 1 if x == y else max(anterior[j], atual[j - 1]))
+        anterior = atual
+    return anterior[-1]
+
+
 def repete_a_dica(texto: str, dica: str) -> bool:
-    """True se a transcrição é um trecho contínuo da dica (sinal de que não havia fala)."""
+    """True se a transcrição parece a dica devolvida (sinal de que não havia fala)."""
     palavras = normalizar(texto).split()
     if len(palavras) < MINIMO_PALAVRAS_ECO:
         return False
-    return f" {' '.join(palavras)} " in f" {normalizar(dica)} "
+    palavras_dica = normalizar(dica).split()
+    if f" {' '.join(palavras)} " in f" {' '.join(palavras_dica)} ":
+        return True
+    comuns = _maior_subsequencia(palavras, palavras_dica)
+    return comuns >= MINIMO_SEQUENCIA_ECO and comuns >= FRACAO_ECO * len(palavras)
 
 
 def _carregar_whisper(nome: str):
