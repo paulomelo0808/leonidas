@@ -3,12 +3,14 @@ import re
 from itertools import islice
 
 from leonidas.encerrar import Encerrar
+from leonidas.voz.limpeza import limpar_transcricao, sem_emoji
 
 DESCARTE_S = 0.5  # picos do arecord logo após abrir
 
 
 def limpar_para_fala(texto: str) -> str:
     """Tira o que o Piper leria em voz alta (markdown, %, listas) e pontua as linhas."""
+    texto = sem_emoji(texto)
     texto = re.sub(r"```.*?```", " ", texto, flags=re.S)
     texto = re.sub(r"[*_`#>]+", "", texto)
     texto = re.sub(r"^[ \t]*[-•][ \t]+", "", texto, flags=re.M)
@@ -24,7 +26,7 @@ def executar_ciclo(ouvir, transcrever, processar, falar) -> bool:
     pcm = ouvir()
     if pcm is None:
         return True
-    texto = transcrever(pcm).strip()
+    texto = limpar_transcricao(transcrever(pcm))
     if not texto:
         return True
     print(f"Ouvi: {texto}")
