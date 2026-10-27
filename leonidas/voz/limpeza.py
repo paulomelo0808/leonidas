@@ -16,6 +16,14 @@ ALUCINACOES = {
     "uhm",
 }
 
+# Trechos que o Whisper inventa em áudio sem fala (legendas e despedidas de vídeo).
+TRECHOS_ALUCINADOS = (
+    "amara org",
+    "legendas pela comunidade",
+    "obrigado por assistir",
+    "inscreva se no canal",
+)
+
 _EMOJI = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]")
 
 
@@ -30,7 +38,8 @@ def limpar_transcricao(texto: str) -> str:
     texto = re.sub(r"[,;…]+", " ", texto)
     texto = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", texto, flags=re.IGNORECASE)
     texto = " ".join(texto.split())
-    if _chave(texto) in ALUCINACOES:
+    chave = _chave(texto)
+    if chave in ALUCINACOES or any(trecho in chave for trecho in TRECHOS_ALUCINADOS):
         return ""
     return texto
 
