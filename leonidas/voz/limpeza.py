@@ -10,6 +10,10 @@ ALUCINACOES = {
     "tchau",
     "ate a proxima",
     "legendas pela comunidade amara org",
+    "hum",
+    "hmm",
+    "ahn",
+    "uhm",
 }
 
 _EMOJI = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]")

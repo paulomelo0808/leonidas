@@ -36,6 +36,8 @@ def _maior_subsequencia(a: list[str], b: list[str]) -> int:
 def repete_a_dica(texto: str, dica: str) -> bool:
     """True se a transcrição parece a dica devolvida (sinal de que não havia fala)."""
     palavras = normalizar(texto).split()
+    # Palavras repetidas em sequência ("restaure, restaure") contam como uma só.
+    palavras = [p for i, p in enumerate(palavras) if i == 0 or p != palavras[i - 1]]
     if len(palavras) < MINIMO_PALAVRAS_ECO:
         return False
     palavras_dica = normalizar(dica).split()
@@ -59,17 +61,23 @@ class Transcritor:
         self._carregar = carregar or _carregar_whisper
         self._modelo = None
 
+    def _decodificar(self, audio, dica: str) -> str:
+        segmentos, _ = self._modelo.transcribe(
+            audio, language=IDIOMA, initial_prompt=dica or None
+        )
+        return " ".join(s.text.strip() for s in segmentos).strip()
+
     def transcrever(self, pcm: bytes, dica: str = "") -> str:
         audio = pcm_para_vetor(pcm)
         if audio.size == 0:
             return ""
         if self._modelo is None:
             self._modelo = self._carregar(self._nome)
-        segmentos, _ = self._modelo.transcribe(
-            audio, language=IDIOMA, initial_prompt=dica or None
-        )
-        texto = " ".join(s.text.strip() for s in segmentos).strip()
+        texto = self._decodificar(audio, dica)
         if dica and repete_a_dica(texto, dica):
-            logger.warning("Transcrição repete a dica; descartada: %r", texto)
-            return ""
+            # Falas curtas ("sim") fazem o Whisper devolver a dica: tenta de novo sem ela.
+            logger.warning("Transcrição repete a dica; tentando sem dica: %r", texto)
+            texto = self._decodificar(audio, "")
+            if repete_a_dica(texto, dica):
+                return ""
         return texto
