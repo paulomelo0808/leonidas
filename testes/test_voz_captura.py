@@ -99,7 +99,7 @@ class TestGravarFrase(unittest.TestCase):
         )
 
     def test_grava_a_frase_com_pre_roll(self):
-        blocos = iter([_pcm(10)] * 12 + [_pcm(1000)] * 4 + [_pcm(10)] * 5)
+        blocos = iter([_pcm(10)] * 8 + [_pcm(1000)] * 4 + [_pcm(10)] * 5)
         audio = gravar_frase(blocos, self._parametros())
         self.assertEqual(len(audio), 8 * 20)  # 2 de pré-roll + 3 de fala + 3 de silêncio
 
