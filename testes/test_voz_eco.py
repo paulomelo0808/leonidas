@@ -25,6 +25,9 @@ class TestEcoDaDica(unittest.TestCase):
     def test_comando_curto_sem_artigo_passa(self):
         self.assertFalse(repete_a_dica("Abra Chrome.", DICA_PADRAO))
 
+    def test_restaure_chrome_sem_artigo_passa(self):
+        self.assertFalse(repete_a_dica("Restaure Chrome.", DICA_PADRAO))
+
     def test_sim_passa(self):
         self.assertFalse(repete_a_dica("Sim.", DICA_PADRAO))
 

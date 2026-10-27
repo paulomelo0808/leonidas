@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 MODELO = "small"
 IDIOMA = "pt"
-MINIMO_PALAVRAS_ECO = 2
+MINIMO_PALAVRAS_ECO = 3
 MINIMO_SEQUENCIA_ECO = 3  # palavras da dica, na ordem, para contar como eco
 FRACAO_ECO = 0.8  # parte do texto que precisa vir da dica
 # Provisória: depois a lista de aplicativos virá do índice de apps.
