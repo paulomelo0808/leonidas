@@ -1,3 +1,4 @@
+import shlex
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -12,6 +13,9 @@ PASTAS = (
     Path("/var/lib/flatpak/exports/share/applications"),
     Path("/usr/share/applications"),
 )
+
+# Executáveis que só empacotam o app: o nome deles não é a classe da janela.
+EMPACOTADORES = {"env", "flatpak", "snap", "sh", "bash", "gtk-launch", "xdg-open"}
 
 
 @dataclass(frozen=True)
@@ -43,13 +47,26 @@ def _termos(dados: dict[str, str], caminho: Path) -> tuple[str, ...]:
     return tuple(dict.fromkeys(t for t in limpos if t))
 
 
+def _classe_do_exec(comando: str) -> str:
+    """Nome do executável de Exec=, usado como classe da janela quando o .desktop
+    não declara StartupWMClass (ex.: gnome-calculator)."""
+    try:
+        partes = shlex.split(comando)
+    except ValueError:
+        return ""
+    if not partes:
+        return ""
+    nome = Path(partes[0]).name
+    return "" if nome in EMPACOTADORES else nome
+
+
 def criar_app(caminho: Path) -> App | None:
     dados = ler_entrada(caminho)
     if not _visivel(dados):
         return None
-    wm_class = dados.get("StartupWMClass", "")
+    wm_class = dados.get("StartupWMClass") or _classe_do_exec(dados.get("Exec", ""))
     return App(caminho.stem, dados["Name"], caminho, _termos(dados, caminho), wm_class)
-    
+
 
 def montar_indice(pastas=PASTAS) -> list[App]:
     apps: dict[str, App] = {}
