@@ -1,11 +1,18 @@
 """Assistente de voz completo: espera "Ei Léo", ouve o comando e responde por voz."""
 from itertools import islice
 
-from leonidas.voz.laco import DESCARTE_S
+from leonidas.voz.escuta import BLOCO_S, Escuta
 from leonidas.voz.sessao import rodar_com_ativacao
 
 ESPERA_COMANDO_S = 8.0  # quanto esperar a fala de um comando antes de voltar a dormir
-DESCARTE_ESPERA_BLOCOS = 6  # picos do arecord ao abrir, na espera da wake word
+ESTABILIZACAO_S = 3.0  # o arecord demora a assentar depois de aberto
+MEDICAO_S = 1.0
+GUARDA_S = 0.2  # sobra da própria fala do Leo, descartada antes de ouvir
+
+
+def _pular(blocos, segundos: float) -> None:
+    for _ in islice(blocos, round(segundos / BLOCO_S)):
+        pass
 
 
 def main() -> None:
@@ -22,41 +29,39 @@ def main() -> None:
     transcritor = Transcritor()
     print("Carregando voz, Whisper e wake word...")
     falador.falar("Iniciando.")
-    transcritor.transcrever(bytes(2 * microfone.TAXA_AUDIO), DICA_PADRAO)
+    transcritor.transcrever(bytes(2 * microfone.TAXA_AUDIO))
     prever = criar_predizer()
 
-    print("Fique em silêncio por 2,5 segundos...")
-    with microfone.capturar() as blocos:
-        limiar = calibrar(blocos, microfone.CHUNK_S)
-    print(f"Limiar de voz: {limiar:.0f}.")
-    parametros = ParametrosFala(
-        limiar=limiar, chunk_s=microfone.CHUNK_S, espera_s=ESPERA_COMANDO_S
-    )
-
-    def aguardar():
-        esvaziar(prever)
-        with microfone.capturar(chunk_s=0.08) as blocos:
-            for _ in islice(blocos, DESCARTE_ESPERA_BLOCOS):
-                pass
-            nota = aguardar_ativacao(blocos, prever)
-        print(f"Ativado (nota {nota:.2f}).")
-
-    def ouvir():
-        with microfone.capturar() as blocos:
-            for _ in islice(blocos, round(DESCARTE_S / microfone.CHUNK_S)):
-                pass
-            return gravar_frase(blocos, parametros)
-
-    falador.falar("Pronto.")
-    print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
     try:
-        rodar_com_ativacao(
-            aguardar,
-            ouvir,
-            lambda pcm: transcritor.transcrever(pcm, DICA_PADRAO),
-            lambda texto: despacho.processar(texto, por_voz=True),
-            falador.falar,
-        )
+        with Escuta() as escuta:
+            print("Fique em silêncio por 4 segundos...")
+            limiar = calibrar(escuta.blocos(), BLOCO_S, ESTABILIZACAO_S, MEDICAO_S)
+            print(f"Limiar de voz: {limiar:.0f}.")
+            parametros = ParametrosFala(
+                limiar=limiar, chunk_s=BLOCO_S, espera_s=ESPERA_COMANDO_S
+            )
+
+            def aguardar():
+                esvaziar(prever)
+                escuta.descartar()
+                nota = aguardar_ativacao(escuta.blocos(), prever)
+                print(f"Ativado (nota {nota:.2f}).")
+
+            def ouvir():
+                escuta.descartar()
+                blocos = escuta.blocos()
+                _pular(blocos, GUARDA_S)
+                return gravar_frase(blocos, parametros)
+
+            falador.falar("Pronto.")
+            print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
+            rodar_com_ativacao(
+                aguardar,
+                ouvir,
+                lambda pcm: transcritor.transcrever(pcm, DICA_PADRAO),
+                lambda texto: despacho.processar(texto, por_voz=True),
+                falador.falar,
+            )
     except KeyboardInterrupt:
         print("\nEncerrado.")
 
