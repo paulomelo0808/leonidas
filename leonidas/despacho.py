@@ -5,6 +5,7 @@ from leonidas import cerebro, registry
 from leonidas.confirmacao import Confirmacao, Gerente
 from leonidas.encerrar import Encerrar
 from leonidas.router import interpretar
+from leonidas.texto import normalizar
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +33,15 @@ def _pedir_confirmacao(texto: str, intencao) -> str:
     return pergunta
 
 
+def _uma_palavra(texto: str) -> bool:
+    return len(normalizar(texto).split()) < 2
+
+
 def _executar(texto: str, por_voz: bool) -> str:
     intencao = interpretar(texto)
     if intencao is None:
+        if por_voz and _uma_palavra(texto):
+            return "Não entendi."  # a voz erra palavras soltas; não vale chamar o Hermes
         return cerebro.perguntar(texto) or "Não entendi."
     if por_voz and _destrutiva(intencao):
         return _pedir_confirmacao(texto, intencao)
@@ -42,7 +49,7 @@ def _executar(texto: str, por_voz: bool) -> str:
 
 
 def _tratar(texto: str, por_voz: bool) -> str:
-    resposta = _gerente.resolver(texto)
+    resposta = _gerente.resolver(texto, lambda t: interpretar(t) is not None)
     if resposta is not None:
         return resposta
     return _executar(texto, por_voz)
