@@ -55,10 +55,11 @@ class TestConfirmacaoPorVoz(unittest.TestCase):
         self.executar.assert_called_once_with("abrir_app", {"alvo": "chrome"})
 
     def test_comando_novo_descarta_a_pendencia(self):
-        self.interpretar.side_effect = [
-            _intencao("fechar", alvo="zed"),
-            _intencao("abrir_app", alvo="chrome"),
-        ]
+        intencoes = {
+            "Feche o Zed.": _intencao("fechar", alvo="zed"),
+            "Abra o Chrome.": _intencao("abrir_app", alvo="chrome"),
+        }
+        self.interpretar.side_effect = lambda texto: intencoes[texto]
         despacho.processar("Feche o Zed.", por_voz=True)
         self.executar.return_value = "Abrindo Chrome."
         self.assertEqual(despacho.processar("Abra o Chrome.", por_voz=True), "Abrindo Chrome.")
