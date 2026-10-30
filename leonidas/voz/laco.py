@@ -5,7 +5,26 @@ from itertools import islice
 from leonidas.encerrar import Encerrar
 from leonidas.voz.limpeza import limpar_transcricao, sem_emoji
 
-DESCARTE_S = 0.5  # picos do arecord logo após abrir
+DESCARTE_S = 0.5
+LIMITE_FALA = 300
+AVISO_CORTE = "O resto está na tela."
+
+
+def limitar_para_fala(texto: str, limite: int = LIMITE_FALA) -> str:
+    """Corta em fim de frase, para resposta longa não virar fala longa."""
+    if len(texto) <= limite:
+        return texto
+    escolhidas: list[str] = []
+    tamanho = 0
+    for frase in re.split(r"(?<=[.!?])\s+", texto):
+        if tamanho + len(frase) + 1 > limite:
+            break
+        escolhidas.append(frase)
+        tamanho += len(frase) + 1
+    if not escolhidas:  # a primeira frase já passa do limite: corta na última palavra inteira
+        corte = texto[:limite].rsplit(" ", 1)[0].rstrip(",;:")
+        escolhidas = [corte + "."]
+    return " ".join([*escolhidas, AVISO_CORTE])
 
 
 def limpar_para_fala(texto: str) -> str:
@@ -16,9 +35,10 @@ def limpar_para_fala(texto: str) -> str:
     texto = re.sub(r"^[ \t]*[-•][ \t]+", "", texto, flags=re.M)
     texto = texto.replace("%", " por cento")
     linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
-    return " ".join(
+    falado = " ".join(
         linha if linha[-1] in ".!?:;" else linha + "." for linha in linhas
     )
+    return limitar_para_fala(falado)
 
 
 def executar_ciclo(ouvir, transcrever, processar, falar) -> bool:
