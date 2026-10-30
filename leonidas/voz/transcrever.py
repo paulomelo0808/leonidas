@@ -76,7 +76,7 @@ class Transcritor:
         texto = self._decodificar(audio, dica)
         if dica and repete_a_dica(texto, dica):
             # Falas curtas ("sim") fazem o Whisper devolver a dica: tenta de novo sem ela.
-            logger.warning("Transcrição repete a dica; tentando sem dica: %r", texto)
+            logger.debug("Transcrição repete a dica; tentando sem dica: %r", texto)
             texto = self._decodificar(audio, "")
             if repete_a_dica(texto, dica):
                 return ""
