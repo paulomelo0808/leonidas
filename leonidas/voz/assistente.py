@@ -21,9 +21,12 @@ def main() -> None:
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
     from leonidas.voz.calibracao import calibrar
     from leonidas.voz.detector import ParametrosFala
+    from leonidas.voz.dica import dica_dos_apps
     from leonidas.voz.falar import Falador
     from leonidas.voz.gravacao import gravar_frase
-    from leonidas.voz.transcrever import DICA_PADRAO, Transcritor
+    from leonidas.voz.transcrever import Transcritor
+    
+    dica = dica_dos_apps()
 
     falador = Falador()
     transcritor = Transcritor()
@@ -58,7 +61,7 @@ def main() -> None:
             rodar_com_ativacao(
                 aguardar,
                 ouvir,
-                lambda pcm: transcritor.transcrever(pcm, DICA_PADRAO),
+                lambda pcm: transcritor.transcrever(pcm, dica),
                 lambda texto: despacho.processar(texto, por_voz=True),
                 falador.falar,
             )
