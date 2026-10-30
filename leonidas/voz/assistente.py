@@ -16,6 +16,10 @@ def _pular(blocos, segundos: float) -> None:
 
 
 def main() -> None:
+    from leonidas.logs import configurar
+
+    configurar()
+
     from leonidas import despacho
     from leonidas.voz import microfone
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
@@ -25,7 +29,7 @@ def main() -> None:
     from leonidas.voz.falar import Falador
     from leonidas.voz.gravacao import gravar_frase
     from leonidas.voz.transcrever import Transcritor
-    
+
     dica = dica_dos_apps()
 
     falador = Falador()
