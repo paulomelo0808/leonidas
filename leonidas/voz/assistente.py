@@ -27,6 +27,7 @@ def main() -> None:
     from leonidas.voz.detector import ParametrosFala
     from leonidas.voz.dica import dica_dos_apps
     from leonidas.voz.falar import Falador
+    from leonidas.voz.fonte import aguardar_fonte
     from leonidas.voz.gravacao import gravar_frase
     from leonidas.voz.transcrever import Transcritor
 
@@ -35,8 +36,10 @@ def main() -> None:
     falador = Falador()
     transcritor = Transcritor()
     print("Carregando voz, Whisper e wake word...")
+    fonte = aguardar_fonte()
+    if fonte: print(f"Microfone: {fonte}.")
     falador.falar("Iniciando.")
-    transcritor.transcrever(bytes(2 * microfone.TAXA_AUDIO))
+    transcritor.transcrever(bytes(2 * microfone.TAXA_AUDIO), dica)
     prever = criar_predizer()
 
     try:
