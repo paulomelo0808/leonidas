@@ -1,0 +1,37 @@
+# Dependências Python do Leonidas (L.E.O.). Testado com Python 3.13 no Debian 13.
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#   .venv/bin/pip install --no-deps -r requirements-wakeword.txt
+#
+# O openwakeword fica em outro arquivo porque exige o tflite-runtime, que não existe
+# para o Python 3.13, e o Leonidas o usa só com ONNX. Por isso as dependências dele
+# (onnxruntime, scipy, requests, tqdm, scikit-learn) estão listadas aqui embaixo.
+#
+# Fora do pip (instalar pelo sistema):
+#   alsa-utils       arecord e aplay (microfone e voz)
+#   libglib2.0-bin   gio launch (abrir aplicativos)
+#   pipewire-bin     pw-dump (escolha do microfone)
+#   wireplumber      wpctl (fonte padrão de áudio)
+#   hermes           CLI do Hermes Agent, com o perfil "leo"
+# Modelo de voz do Piper: ~/.local/share/leonidas/piper/pt_BR-jeff-medium.onnx (e o .json)
+
+# Protocolo MCP (ferramentas do Hermes)
+mcp==2.3.0
+
+# Voz: fala e transcrição
+piper-tts==1.8.0
+faster-whisper==1.2.1
+numpy==2.5.4
+
+# Wake word: dependências do openwakeword (ele mesmo está em requirements-wakeword.txt)
+onnxruntime==1.31.0
+scipy==1.18.1
+requests==2.34.2
+tqdm==4.70.1
+scikit-learn==1.9.1  # também carrega o verificador da wake word
+
+# Medidas do sistema (status)
+psutil==7.2.2
+
+# Testes
+pytest==9.1.1
