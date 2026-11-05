@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Callable
-from leonidas.confirmacao import Confirmacao
 
+from leonidas.confirmacao import Confirmacao
 
 
 @dataclass(frozen=True)
@@ -10,16 +10,23 @@ class Skill:
     funcao: Callable[..., str | Confirmacao]
     parametros: tuple[str, ...]
     destrutiva: bool = False
+    previa: Callable[..., str | Confirmacao] | None = None
 
 
 _SKILLS: dict[str, Skill] = {}
 
 
-def skill(nome, parametros=(), destrutiva=False):
+def skill(nome, parametros=(), destrutiva=False, previa=None):
     def decorador(funcao):
         if nome in _SKILLS:
             raise ValueError(f"Skill duplicada: {nome}")
-        _SKILLS[nome] = Skill(nome, funcao, tuple(parametros), destrutiva)
+        _SKILLS[nome] = Skill(
+            nome,
+            funcao,
+            tuple(parametros),
+            destrutiva,
+            previa,
+        )
         return funcao
 
     return decorador

@@ -31,10 +31,11 @@ class TestSkillFechar(unittest.TestCase):
             patch(PREFIXO + "listar_janelas", return_value=JANELAS),
             patch(PREFIXO + "executar", return_value=True),
             patch("leonidas.despacho._gerente", Gerente()),
-        )
-        _, self.listar, self.executar, _ = (p.start() for p in padroes)
+            patch(PREFIXO + "id_ativo", return_value=None),)
+        _, self.listar, self.executar, _, _ = (p.start() for p in padroes)
         for p in padroes:
             self.addCleanup(p.stop)
+
 
     def test_uma_janela_fecha_direto(self):
         self.assertEqual(processar("fecha o bruno"), "Fechando Bruno.")
