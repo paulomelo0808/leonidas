@@ -35,9 +35,24 @@ def _resolver(tipo: str, falado: str) -> tuple[Path, ...]:
     return ()
 
 
-def _um(tipo: str, falado: str) -> Path | str:
-    """O caminho encontrado ou a resposta (nada achado, ou mais de um)."""
+def _mais_raso(achados: tuple[Path, ...]) -> Path | None:
+    """O caminho mais perto da home, se ele for o único nesse nível."""
+    menor = min(len(c.parts) for c in achados)
+    rasos = [c for c in achados if len(c.parts) == menor]
+    return rasos[0] if len(rasos) == 1 else None
+
+
+def _um(tipo: str, falado: str, desempatar: bool = False) -> Path | str:
+    """O caminho encontrado ou a resposta (nada achado, ou mais de um).
+
+    Com desempatar, o item mais perto da home vence (só para ações sem risco,
+    como abrir: "a pasta leonidas" dentro de "leonidas").
+    """
     achados = _resolver(tipo, falado)
+    if len(achados) > 1 and desempatar:
+        raso = _mais_raso(achados)
+        if raso is not None:
+            return raso
     if not achados:
         artigo = "a pasta" if tipo == "pasta" else "o arquivo"
         return f"Não encontrei {artigo} {falado}."
@@ -59,7 +74,7 @@ def _executar(acao, sucesso: str) -> str:
 
 
 def _abrir(tipo: str, nome: str) -> str:
-    caminho = _um(tipo, nome)
+    caminho = _um(tipo, nome, desempatar=True)
     if isinstance(caminho, str):
         return caminho
     return _executar(

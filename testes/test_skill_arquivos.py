@@ -62,6 +62,24 @@ class TestAbrir(Base):
         )
         self.assertEqual(self.aberto, [])
 
+    def test_abrir_pasta_repetida_escolhe_a_mais_perto_da_home(self):
+        fundo = self.home / "projeto" / "projeto"
+        fundo.mkdir(parents=True)
+        self.assertEqual(self.falar("abra a pasta projeto"), "Abrindo projeto.")
+        self.assertEqual(self.aberto, [self.home / "projeto"])
+
+    def test_abrir_empate_no_mesmo_nivel_continua_ambiguo(self):
+        (self.origem / "docs").mkdir()
+        (self.destino / "docs").mkdir()
+        resposta = self.falar("abra a pasta docs")
+        self.assertIn("Achei 2 pastas chamados docs", resposta)
+        self.assertEqual(self.aberto, [])
+
+    def test_mover_nome_repetido_nao_desempata(self):
+        (self.home / "projeto" / "projeto").mkdir(parents=True)
+        resposta = self.falar("mova a pasta projeto para destino")
+        self.assertIn("Achei 2 pastas chamados projeto", resposta)
+
     def test_abrir_ambiguo(self):
         (self.destino / "nota.txt").write_text("x")
         resposta = self.falar("abra o arquivo nota")
