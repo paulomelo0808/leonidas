@@ -29,6 +29,14 @@ class TestMontarDica(unittest.TestCase):
         dica = montar_dica(["Cc", "Aaaaaaaa", "Bbbbbbbbbbbb"], limite=len(VERBOS) + 20)
         self.assertEqual(dica, f"{VERBOS}: Cc, Aaaaaaaa.")
 
+    def test_inclui_os_verbos_de_arquivos_e_pastas(self):
+        for palavra in ("copie", "mova", "exclua", "apague", "pasta", "arquivo"):
+            self.assertIn(palavra, VERBOS)
+
+    def test_nunca_passa_do_limite_mesmo_com_muitos_apps(self):
+        nomes = [f"Programa{i:02d}" for i in range(80)]
+        self.assertLessEqual(len(montar_dica(nomes)), 500)
+
 
 class TestNomeFalado(unittest.TestCase):
     def _app(self, extra=""):

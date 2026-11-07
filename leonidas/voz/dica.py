@@ -3,7 +3,11 @@ import re
 
 from leonidas.apps.indice import obter_indice
 
-VERBOS = "Abra, feche, maximize, minimize, restaure"
+# Verbos e palavras fixas dos comandos de voz, inclusive os de arquivos e pastas.
+VERBOS = (
+    "Abra, feche, maximize, minimize, restaure, copie, mova, exclua, apague, "
+    "pasta, arquivo, Downloads, Documentos"
+)
 LIMITE_CARACTERES = 500  # o Whisper aproveita ~224 tokens da dica
 MAXIMO_NOME = 20
 
