@@ -5,10 +5,16 @@ _VERBOS_JANELA = "|".join(sorted(VERBOS, key=len, reverse=True))
 
 _LEO = r"l\.? ?[eé]\.? ?o\.?|leonidas"
 _VERBO_STATUS = r"quanto|quanta|como|qual|quais|mostre|mostra|me mostre|me mostra|veja|ver"
-_PREENCHE = (
-    r"de|da|do|dos|das|o|a|os|as|e|um|uma|meu|minha|esta|estao|estou|usando|uso|"
-    r"usado|usada|sendo|tenho|tem|livre|livres|no|na|em|agora|atual|ocupado|ocupada"
-)
+_PREENCHE = (r"de|da|do|dos|das|o|a|os|as|e|um|uma|meu|minha|esta|estao|estou|usando|uso|"
+    r"usado|usada|sendo|tenho|tem|livre|livres|no|na|em|agora|atual|ocupado|ocupada")
+_ABRE = r"abre|abra|abrir"
+_COPIA = r"copia|copie|copiar"
+_MOVE = r"move|mova|mover"
+_APAGA = (    
+    r"exclui|exclua|excluir|apaga|apague|apagar|deleta|delete|deletar|"
+    r"remove|remova|remover")
+_ITEM = r"(?:(?:o|a|os|as) )?(?P<tipo>arquivo|pasta) "
+_PARA = r" (?:para|pra) (?P<destino>.+)$"
 
 REGRAS = [
     (
@@ -24,6 +30,11 @@ REGRAS = [
         r"^(repete|repita|diga|fale) (?P<texto>.+)$",
         "eco",
     ),
+    (rf"^(?:{_ABRE}) (?:(?:a|as) )?pasta (?P<nome>.+)$", "abrir_pasta"),
+    (rf"^(?:{_ABRE}) (?:(?:o|os) )?arquivo (?P<nome>.+)$", "abrir_arquivo"),
+    (rf"^(?:{_COPIA}) {_ITEM}(?P<nome>.+?){_PARA}", "copiar"),
+    (rf"^(?:{_MOVE}) {_ITEM}(?P<nome>.+?){_PARA}", "mover"),
+    (rf"^(?:{_APAGA}) {_ITEM}(?P<nome>.+)$", "excluir"),
     (
         r"^(abre|abra|abrir|inicia|inicie|iniciar|executa|execute) "
         r"(o |a |os |as )?(?P<nome>.+)$",

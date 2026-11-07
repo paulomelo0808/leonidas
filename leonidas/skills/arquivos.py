@@ -1,0 +1,132 @@
+"""Skills de arquivos e pastas: abrir, copiar, mover e excluir (com confirmação)."""
+
+from pathlib import Path
+
+from leonidas.arquivos import acoes, alvo
+from leonidas.arquivos.abrir import abrir as abrir_caminho
+from leonidas.arquivos.acoes import ErroAcao
+from leonidas.confirmacao import Confirmacao
+from leonidas.registry import skill
+
+# Palavras que a fala coloca antes do nome ("a pasta de downloads").
+_LIGACAO = {"a", "o", "as", "os", "de", "do", "da", "pasta"}
+
+
+def _home() -> Path:
+    return Path.home()
+
+
+def _variantes(falado: str):
+    """O nome como falado e, depois, sem as palavras de ligação do começo."""
+    palavras = falado.split()
+    while palavras:
+        yield " ".join(palavras)
+        if palavras[0] not in _LIGACAO:
+            return
+        palavras = palavras[1:]
+
+
+def _resolver(tipo: str, falado: str) -> tuple[Path, ...]:
+    achar = alvo.resolver_pasta if tipo == "pasta" else alvo.resolver_arquivo
+    for variante in _variantes(falado):
+        achados = achar(variante, _home())
+        if achados:
+            return achados
+    return ()
+
+
+def _um(tipo: str, falado: str) -> Path | str:
+    """O caminho encontrado ou a resposta (nada achado, ou mais de um)."""
+    achados = _resolver(tipo, falado)
+    if not achados:
+        artigo = "a pasta" if tipo == "pasta" else "o arquivo"
+        return f"Não encontrei {artigo} {falado}."
+    if len(achados) > 1:
+        onde = ", ".join(sorted({c.parent.name for c in achados})[:3])
+        return (
+            f"Achei {len(achados)} {tipo}s chamados {falado}, em {onde}. "
+            "Não sei qual escolher."
+        )
+    return achados[0]
+
+
+def _executar(acao, sucesso: str) -> str:
+    try:
+        acao()
+    except ErroAcao as erro:
+        return str(erro)
+    return sucesso
+
+
+def _abrir(tipo: str, nome: str) -> str:
+    caminho = _um(tipo, nome)
+    if isinstance(caminho, str):
+        return caminho
+    return _executar(
+        lambda: abrir_caminho(caminho, _home()), f"Abrindo {caminho.name}."
+    )
+
+
+@skill("abrir_pasta", parametros=("nome",))
+def abrir_pasta(nome: str) -> str:
+    return _abrir("pasta", nome)
+
+
+@skill("abrir_arquivo", parametros=("nome",))
+def abrir_arquivo(nome: str) -> str:
+    return _abrir("arquivo", nome)
+
+
+def copiar_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
+    origem = _um(tipo, nome)
+    if isinstance(origem, str):
+        return origem
+    pasta = _um("pasta", destino)
+    if isinstance(pasta, str):
+        return pasta
+    home = _home()
+    return Confirmacao(
+        f"Copiar {origem.name} para {pasta.name}? Diga sim ou não.",
+        lambda: _executar(
+            lambda: acoes.copiar(origem, pasta, home),
+            f"Copiei {origem.name} para {pasta.name}.",
+        ),
+    )
+
+
+def mover_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
+    origem = _um(tipo, nome)
+    if isinstance(origem, str):
+        return origem
+    pasta = _um("pasta", destino)
+    if isinstance(pasta, str):
+        return pasta
+    home = _home()
+    return Confirmacao(
+        f"Mover {origem.name} para {pasta.name}? Diga sim ou não.",
+        lambda: _executar(
+            lambda: acoes.mover(origem, pasta, home),
+            f"Movi {origem.name} para {pasta.name}.",
+        ),
+    )
+
+
+def excluir_item(tipo: str, nome: str) -> str | Confirmacao:
+    origem = _um(tipo, nome)
+    if isinstance(origem, str):
+        return origem
+    home = _home()
+    return Confirmacao(
+        f"Mandar {origem.name} para a lixeira? Diga sim ou não.",
+        lambda: _executar(
+            lambda: acoes.lixeira(origem, home),
+            f"Mandei {origem.name} para a lixeira.",
+        ),
+    )
+
+
+# A própria skill monta a pergunta: por voz o despacho usa a prévia no lugar
+# da confirmação genérica, e por texto a skill devolve a mesma Confirmacao.
+skill("copiar", ("tipo", "nome", "destino"), True, copiar_item)(copiar_item)
+skill("mover", ("tipo", "nome", "destino"), True, mover_item)(mover_item)
+skill("excluir", ("tipo", "nome"), True, excluir_item)(excluir_item)
