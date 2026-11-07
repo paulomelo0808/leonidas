@@ -15,6 +15,11 @@ def _chave(nome: str) -> str:
     return normalizar(nome.replace("_", " "))
 
 
+def _compacta(chave: str) -> str:
+    """Sem espaços: o Whisper junta e separa palavras ("leocopia" / "leo copia")."""
+    return chave.replace(" ", "")
+ 
+
 def _percorrer(home: Path):
     """Entradas visíveis da home, sem seguir symlinks, com limites."""
     visitas = 0
@@ -38,16 +43,18 @@ def _percorrer(home: Path):
                 and entrada.name not in IGNORAR
             ):
                 fila.append((Path(entrada.path), nivel + 1))
-
+   
 
 def _casa(chave: str, entrada: os.DirEntry, quer_pasta: bool) -> bool:
     if entrada.is_dir(follow_symlinks=False) != quer_pasta:
         return False
-    if chave == _chave(entrada.name):
+    procurado = _compacta(chave)
+    if procurado == _compacta(_chave(entrada.name)):
         return True
     # Arquivo: a extensão é opcional ("relatório" acha relatorio.pdf).
-    return not quer_pasta and chave == _chave(Path(entrada.name).stem)
-
+    return not quer_pasta and procurado == _compacta(
+        _chave(Path(entrada.name).stem)
+    )
 
 def _procurar(falado: str, home: Path, quer_pasta: bool) -> tuple[Path, ...]:
     chave = _chave(falado)
@@ -64,10 +71,12 @@ def _procurar(falado: str, home: Path, quer_pasta: bool) -> tuple[Path, ...]:
 def resolver_pasta(falado: str, home: Path) -> tuple[Path, ...]:
     """Pasta padrão pelo nome ("downloads") ou pasta da home pelo nome exato."""
     home = Path(home)
-    conhecidas = pastas_conhecidas(home)
     chave = _chave(falado)
-    if chave in conhecidas:
-        return (conhecidas[chave],)
+    if chave:
+        procurado = _compacta(chave)
+        for nome, pasta in pastas_conhecidas(home).items():
+            if _compacta(nome) == procurado:
+                return (pasta,)
     return _procurar(falado, home, quer_pasta=True)
 
 

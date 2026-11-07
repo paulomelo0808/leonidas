@@ -80,6 +80,23 @@ class TestAlvo(unittest.TestCase):
         self._arquivo("a/b/c/d/relatorio.pdf")
         self.assertEqual(resolver_arquivo("relatorio", self.home), ())
 
+    def test_palavras_juntas_como_o_whisper_junta(self):
+        achado = self._arquivo("leo_copia.txt")
+        self.assertEqual(resolver_arquivo("leocopia", self.home), (achado,))
+
+    def test_palavras_separadas_como_o_whisper_separa(self):
+        pasta = self.home / "Reabilita360"
+        pasta.mkdir()
+        self.assertEqual(resolver_pasta("reabilita 360", self.home), (pasta,))
+
+    def test_pessoal_e_a_home(self):
+        self.assertEqual(resolver_pasta("pessoal", self.home), (self.home,))
+        self.assertEqual(resolver_pasta("pasta pessoal", self.home), (self.home,))
+
+    def test_juntar_nao_vira_nome_parcial(self):
+        self._arquivo("relatorio-final.pdf")
+        self.assertEqual(resolver_arquivo("relatorio", self.home), ())
+
     def test_vazio_nao_acha_nada(self):
         self._arquivo("relatorio.pdf")
         self.assertEqual(resolver_arquivo("  ", self.home), ())

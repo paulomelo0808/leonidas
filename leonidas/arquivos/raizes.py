@@ -42,7 +42,7 @@ def pastas_conhecidas(home: Path) -> dict[str, Path]:
     """Nome falado -> pasta, só das que existem e ficam dentro da home."""
     home = Path(home)
     lidas = _ler_user_dirs(home)
-    pastas = {"home": home, "pasta pessoal": home}
+    pastas = {"home": home, "pasta pessoal": home, "pessoal": home}
     for chave, nomes in _NOMES.items():
         caminho = lidas.get(chave)
         if caminho is None or caminho == home or not caminho.is_dir():

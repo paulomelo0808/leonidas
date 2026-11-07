@@ -51,6 +51,10 @@ class TestAbrir(Base):
         self.assertEqual(self.falar("abra o arquivo nota"), "Abrindo nota.txt.")
         self.assertEqual(self.aberto, [self.nota])
 
+    def test_abrir_pasta_pessoal(self):
+        self.assertEqual(self.falar("abra a pasta pessoal"), "Abrindo home.")
+        self.assertEqual(self.aberto, [self.home])
+
     def test_abrir_nao_encontrado(self):
         self.assertEqual(
             self.falar("abra a pasta fantasma"),

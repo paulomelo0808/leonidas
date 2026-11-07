@@ -55,7 +55,7 @@ class TestRaizes(unittest.TestCase):
 
     def test_sem_user_dirs_so_tem_a_home(self):
         self.assertEqual(
-            set(pastas_conhecidas(self.home)), {"home", "pasta pessoal"}
+            set(pastas_conhecidas(self.home)), {"home", "pasta pessoal", "pessoal"}
         )
 
 
