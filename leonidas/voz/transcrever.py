@@ -9,10 +9,13 @@ logger = logging.getLogger(__name__)
 
 MODELO = "small"
 IDIOMA = "pt"
+
 MINIMO_PALAVRAS_ECO = 3
-MINIMO_SEQUENCIA_ECO = 3  # palavras da dica, na ordem, para contar como eco
+MINIMO_SEQUENCIA_ECO = 4  # palavras da dica, na ordem, para contar como eco
 FRACAO_ECO = 0.8  # parte do texto que precisa vir da dica
-# Provisória: depois a lista de aplicativos virá do índice de apps.
+MINIMO_PALAVRAS_VOCABULARIO = 5  # eco embaralhado ou com blocos repetidos
+FRACAO_VOCABULARIO = 0.85  # parte do texto feita só de palavras da dica
+
 DICA_PADRAO = "Abra, feche, maximize, minimize, restaure: Chrome, Spotify, Zed, Bruno, Calculadora."
 
 
@@ -33,6 +36,15 @@ def _maior_subsequencia(a: list[str], b: list[str]) -> int:
     return anterior[-1]
 
 
+def _so_vocabulario_da_dica(palavras: list[str], palavras_dica: list[str]) -> bool:
+    """True se o texto é longo e quase todo feito de palavras da dica, em qualquer ordem."""
+    if len(palavras) < MINIMO_PALAVRAS_VOCABULARIO:
+        return False
+    vocabulario = set(palavras_dica)
+    dentro = sum(1 for p in palavras if p in vocabulario)
+    return dentro >= FRACAO_VOCABULARIO * len(palavras)
+    
+
 def repete_a_dica(texto: str, dica: str) -> bool:
     """True se a transcrição parece a dica devolvida (sinal de que não havia fala)."""
     palavras = normalizar(texto).split()
@@ -44,7 +56,9 @@ def repete_a_dica(texto: str, dica: str) -> bool:
     if f" {' '.join(palavras)} " in f" {' '.join(palavras_dica)} ":
         return True
     comuns = _maior_subsequencia(palavras, palavras_dica)
-    return comuns >= MINIMO_SEQUENCIA_ECO and comuns >= FRACAO_ECO * len(palavras)
+    if comuns >= MINIMO_SEQUENCIA_ECO and comuns >= FRACAO_ECO * len(palavras):
+        return True
+    return _so_vocabulario_da_dica(palavras, palavras_dica)
 
 
 def _carregar_whisper(nome: str):
