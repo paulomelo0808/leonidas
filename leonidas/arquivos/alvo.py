@@ -7,6 +7,7 @@ from leonidas.arquivos.raizes import dentro_da_home, pastas_conhecidas
 from leonidas.texto import normalizar
 
 PROFUNDIDADE = 3  # níveis abaixo da home
+PROFUNDIDADE_DENTRO = 2  # níveis abaixo da pasta em que se está navegando
 LIMITE_VISITAS = 5000
 IGNORAR = {"node_modules", "__pycache__", "snap", "venv"}
 
@@ -18,12 +19,12 @@ def _chave(nome: str) -> str:
 def _compacta(chave: str) -> str:
     """Sem espaços: o Whisper junta e separa palavras ("leocopia" / "leo copia")."""
     return chave.replace(" ", "")
- 
 
-def _percorrer(home: Path):
-    """Entradas visíveis da home, sem seguir symlinks, com limites."""
+
+def _percorrer(raiz: Path, profundidade: int = PROFUNDIDADE):
+    """Entradas visíveis abaixo de raiz, sem seguir symlinks, com limites."""
     visitas = 0
-    fila = [(home, 0)]
+    fila = [(Path(raiz), 0)]
     while fila:
         pasta, nivel = fila.pop(0)
         try:
@@ -39,11 +40,11 @@ def _percorrer(home: Path):
             yield entrada
             if (
                 entrada.is_dir(follow_symlinks=False)
-                and nivel + 1 < PROFUNDIDADE
+                and nivel + 1 < profundidade
                 and entrada.name not in IGNORAR
             ):
                 fila.append((Path(entrada.path), nivel + 1))
-   
+
 
 def _casa(chave: str, entrada: os.DirEntry, quer_pasta: bool) -> bool:
     if entrada.is_dir(follow_symlinks=False) != quer_pasta:
@@ -56,16 +57,40 @@ def _casa(chave: str, entrada: os.DirEntry, quer_pasta: bool) -> bool:
         _chave(Path(entrada.name).stem)
     )
 
-def _procurar(falado: str, home: Path, quer_pasta: bool) -> tuple[Path, ...]:
+
+def _procurar_em(
+    falado: str,
+    raiz: Path,
+    home: Path,
+    quer_pasta: bool,
+    profundidade: int = PROFUNDIDADE,
+) -> tuple[Path, ...]:
     chave = _chave(falado)
     if not chave:
         return ()
     achados = [
         Path(e.path)
-        for e in _percorrer(home)
+        for e in _percorrer(raiz, profundidade)
         if _casa(chave, e, quer_pasta)
     ]
     return tuple(c for c in achados if dentro_da_home(c, home))
+
+
+def _procurar(falado: str, home: Path, quer_pasta: bool) -> tuple[Path, ...]:
+    return _procurar_em(falado, home, home, quer_pasta)
+
+
+def procurar_dentro(
+    falado: str, base: Path, home: Path, quer_pasta: bool = True
+) -> tuple[Path, ...]:
+    """Itens com esse nome dentro de base (até 2 níveis), só os do nível mais raso."""
+    achados = _procurar_em(
+        falado, Path(base), Path(home), quer_pasta, PROFUNDIDADE_DENTRO
+    )
+    if not achados:
+        return ()
+    menor = min(len(c.parts) for c in achados)
+    return tuple(c for c in achados if len(c.parts) == menor)
 
 
 def resolver_pasta(falado: str, home: Path) -> tuple[Path, ...]:

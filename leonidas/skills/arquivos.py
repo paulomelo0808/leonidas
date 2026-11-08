@@ -2,11 +2,14 @@
 
 from pathlib import Path
 
-from leonidas.arquivos import acoes, alvo
+from leonidas.arquivos import acoes, alvo, navegacao
 from leonidas.arquivos.abrir import abrir as abrir_caminho
 from leonidas.arquivos.acoes import ErroAcao
 from leonidas.confirmacao import Confirmacao
 from leonidas.registry import skill
+
+# A pasta em que o usuário está navegando; vale para abrir pasta e arquivo.
+_navegacao = navegacao.Navegacao()
 
 # Palavras que a fala coloca antes do nome ("a pasta de downloads").
 _LIGACAO = {"a", "o", "as", "os", "de", "do", "da", "pasta"}
@@ -42,13 +45,32 @@ def _mais_raso(achados: tuple[Path, ...]) -> Path | None:
     return rasos[0] if len(rasos) == 1 else None
 
 
-def _um(tipo: str, falado: str, desempatar: bool = False) -> Path | str:
+def _resolver_navegando(tipo: str, falado: str) -> tuple[Path, ...]:
+    """Como _resolver, mas começando pela pasta atual e aceitando "pasta barra pasta"."""
+    achar = (
+        navegacao.resolver_pasta_falada
+        if tipo == "pasta"
+        else navegacao.resolver_arquivo_falado
+    )
+    atual = _navegacao.atual()
+    for variante in _variantes(falado):
+        achados = achar(variante, _home(), atual)
+        if achados:
+            return achados
+    return ()
+
+
+def _um(
+    tipo: str, falado: str, desempatar: bool = False, navegando: bool = False
+) -> Path | str:
     """O caminho encontrado ou a resposta (nada achado, ou mais de um).
 
     Com desempatar, o item mais perto da home vence (só para ações sem risco,
     como abrir: "a pasta leonidas" dentro de "leonidas").
     """
-    achados = _resolver(tipo, falado)
+    achados = (
+        _resolver_navegando(tipo, falado) if navegando else _resolver(tipo, falado)
+    )
     if len(achados) > 1 and desempatar:
         raso = _mais_raso(achados)
         if raso is not None:
@@ -74,12 +96,16 @@ def _executar(acao, sucesso: str) -> str:
 
 
 def _abrir(tipo: str, nome: str) -> str:
-    caminho = _um(tipo, nome, desempatar=True)
+    caminho = _um(tipo, nome, desempatar=True, navegando=True)
     if isinstance(caminho, str):
         return caminho
-    return _executar(
-        lambda: abrir_caminho(caminho, _home()), f"Abrindo {caminho.name}."
-    )
+    try:
+        abrir_caminho(caminho, _home())
+    except ErroAcao as erro:
+        return str(erro)
+    if tipo == "pasta":
+        _navegacao.lembrar(caminho)  # a próxima pasta é procurada a partir daqui
+    return f"Abrindo {caminho.name}."
 
 
 @skill("abrir_pasta", parametros=("nome",))
