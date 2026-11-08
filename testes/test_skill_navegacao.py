@@ -4,9 +4,23 @@ from pathlib import Path
 from unittest import mock
 
 from leonidas import despacho
+from leonidas.arquivos.acoes import ErroAcao
 from leonidas.arquivos.navegacao import Navegacao
 from leonidas.confirmacao import Gerente
 from leonidas.skills import arquivos as skill_arquivos
+
+
+class _JanelaFalsa:
+    """Em vez de mexer nas janelas de verdade, só registra a pasta pedida."""
+
+    def __init__(self, aberto):
+        self.aberto = aberto
+        self.erro = None
+
+    def ir_para(self, pasta):
+        if self.erro:
+            raise self.erro
+        self.aberto.append(pasta)
 
 
 class Base(unittest.TestCase):
@@ -25,8 +39,10 @@ class Base(unittest.TestCase):
         (self.home / "Imagens").mkdir()
 
         self.aberto = []
+        self.janela = _JanelaFalsa(self.aberto)
         for alvo, novo in (
             ("leonidas.skills.arquivos._home", lambda: self.home),
+            ("leonidas.skills.arquivos._janela", self.janela),
             (
                 "leonidas.skills.arquivos.abrir_caminho",
                 lambda caminho, home: self.aberto.append(caminho),
@@ -84,6 +100,14 @@ class TestNavegarPorVoz(Base):
     def test_falha_ao_abrir_nao_muda_a_pasta_atual(self):
         self.falar("abra a pasta downloads")
         self.falar("abra a pasta fantasma")
+        self.falar("abra a pasta imagens")
+        self.assertEqual(self.aberto, [self.downloads, self.imagens])
+
+    def test_falha_ao_navegar_nao_muda_a_pasta_atual(self):
+        self.falar("abra a pasta downloads")
+        self.janela.erro = ErroAcao("Não consegui navegar na janela do Arquivos.")
+        self.falar("abra a pasta imagens")
+        self.janela.erro = None
         self.falar("abra a pasta imagens")
         self.assertEqual(self.aberto, [self.downloads, self.imagens])
 

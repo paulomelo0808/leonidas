@@ -5,11 +5,16 @@ from pathlib import Path
 from leonidas.arquivos import acoes, alvo, navegacao
 from leonidas.arquivos.abrir import abrir as abrir_caminho
 from leonidas.arquivos.acoes import ErroAcao
+from leonidas.arquivos.janela_arquivos import JanelaArquivos
+from leonidas.arquivos.raizes import dentro_da_home
 from leonidas.confirmacao import Confirmacao
 from leonidas.registry import skill
 
 # A pasta em que o usuário está navegando; vale para abrir pasta e arquivo.
 _navegacao = navegacao.Navegacao()
+
+# A janela do Arquivos que é reaproveitada: só a primeira pasta abre janela nova.
+_janela = JanelaArquivos(abrir_nova=lambda pasta: abrir_caminho(pasta, _home()))
 
 # Palavras que a fala coloca antes do nome ("a pasta de downloads").
 _LIGACAO = {"a", "o", "as", "os", "de", "do", "da", "pasta"}
@@ -100,7 +105,12 @@ def _abrir(tipo: str, nome: str) -> str:
     if isinstance(caminho, str):
         return caminho
     try:
-        abrir_caminho(caminho, _home())
+        if tipo == "pasta":
+            if not (caminho.is_dir() and dentro_da_home(caminho, _home())):
+                return f"Não encontrei a pasta {nome}."
+            _janela.ir_para(caminho)
+        else:
+            abrir_caminho(caminho, _home())
     except ErroAcao as erro:
         return str(erro)
     if tipo == "pasta":

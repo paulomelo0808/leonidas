@@ -4,7 +4,21 @@ from pathlib import Path
 from unittest import mock
 
 from leonidas import despacho
+from leonidas.arquivos.acoes import ErroAcao
 from leonidas.confirmacao import Gerente
+
+
+class _JanelaFalsa:
+    """Em vez de mexer nas janelas de verdade, só registra a pasta pedida."""
+
+    def __init__(self, aberto):
+        self.aberto = aberto
+        self.erro = None
+
+    def ir_para(self, pasta):
+        if self.erro:
+            raise self.erro
+        self.aberto.append(pasta)
 
 
 class Base(unittest.TestCase):
@@ -25,7 +39,6 @@ class Base(unittest.TestCase):
         patcher = mock.patch.object(despacho, "_gerente", Gerente())
         patcher.start()
         self.addCleanup(patcher.stop)
-
         self.aberto = []
         patcher = mock.patch(
             "leonidas.skills.arquivos.abrir_caminho",
@@ -33,9 +46,17 @@ class Base(unittest.TestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
+        self.janela = _JanelaFalsa(self.aberto)
+        patcher = mock.patch(
+            "leonidas.skills.arquivos._janela",
+            self.janela,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def falar(self, frase, por_voz=True):
         return despacho.processar(frase, por_voz=por_voz)
+
 
 
 class TestAbrir(Base):
@@ -50,6 +71,13 @@ class TestAbrir(Base):
     def test_abrir_arquivo(self):
         self.assertEqual(self.falar("abra o arquivo nota"), "Abrindo nota.txt.")
         self.assertEqual(self.aberto, [self.nota])
+
+    def test_falha_ao_navegar_devolve_a_mensagem(self):
+        self.janela.erro = ErroAcao("Não consegui navegar na janela do Arquivos.")
+        self.assertEqual(
+            self.falar("abra a pasta destino"),
+            "Não consegui navegar na janela do Arquivos.",
+        )
 
     def test_abrir_pasta_pessoal(self):
         self.assertEqual(self.falar("abra a pasta pessoal"), "Abrindo home.")
