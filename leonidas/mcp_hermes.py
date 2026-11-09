@@ -8,6 +8,7 @@ import subprocess
 
 from mcp.server.mcpserver import MCPServer
 
+from leonidas.arquivos.leitura import texto as arquivo_texto
 from leonidas.projetos.git_status import texto as git_texto
 from leonidas.skills.janelas import janela
 from leonidas.skills.status import app_aberto
@@ -93,6 +94,7 @@ def janela_restaurar(alvo: str = "") -> str:
     """Restaura a janela de um programa ao tamanho normal. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
     return _janela("restaurar", alvo)
 
+
 @mcp.tool()
 def git_status(projeto: str = "") -> str:
     """Mostra o estado do git dos projetos. projeto: nome do projeto, por exemplo leonidas; vazio para resumir os projetos com alterações."""
@@ -100,6 +102,15 @@ def git_status(projeto: str = "") -> str:
         return git_texto(projeto)
     except (OSError, subprocess.SubprocessError):
         return "Não consegui consultar o git agora."
+
+
+@mcp.tool()
+def arquivo_ler(nome: str, pasta: str = "") -> str:
+    """Lê um arquivo de texto da pasta pessoal, sem alterar nada. nome: nome do arquivo, por exemplo README. pasta: nome da pasta onde ele está, por exemplo leonidas; informe quando souber."""
+    try:
+        return arquivo_texto(nome, pasta)
+    except OSError:
+        return "Não consegui ler o arquivo agora."
 
 
 if __name__ == "__main__":
