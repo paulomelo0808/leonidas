@@ -8,6 +8,7 @@ import subprocess
 
 from mcp.server.mcpserver import MCPServer
 
+from leonidas.projetos.git_status import texto as git_texto
 from leonidas.skills.janelas import janela
 from leonidas.skills.status import app_aberto
 from leonidas.status.itens import ITENS
@@ -91,6 +92,14 @@ def janela_minimizar(alvo: str = "") -> str:
 def janela_restaurar(alvo: str = "") -> str:
     """Restaura a janela de um programa ao tamanho normal. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
     return _janela("restaurar", alvo)
+
+@mcp.tool()
+def git_status(projeto: str = "") -> str:
+    """Mostra o estado do git dos projetos. projeto: nome do projeto, por exemplo leonidas; vazio para resumir os projetos com alterações."""
+    try:
+        return git_texto(projeto)
+    except (OSError, subprocess.SubprocessError):
+        return "Não consegui consultar o git agora."
 
 
 if __name__ == "__main__":
