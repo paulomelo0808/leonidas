@@ -140,5 +140,62 @@ class TestNavegarPorVoz(Base):
         self.assertIn("Copiar nota.txt para Destino?", pergunta)
 
 
+class TestVoltarEAcima(Base):
+    def test_voltar_e_avancar(self):
+        self.falar("abra a pasta downloads")
+        self.falar("abra a pasta imagens")
+        self.falar("abra a pasta print")
+        self.assertEqual(self.falar("voltar"), "Voltando para Imagens.")
+        self.assertEqual(self.falar("voltar"), "Voltando para Downloads.")
+        self.assertEqual(self.falar("voltar"), "Não tenho uma pasta anterior.")
+        self.assertEqual(self.falar("avançar"), "Avançando para Imagens.")
+        self.assertEqual(
+            self.aberto,
+            [self.downloads, self.imagens, self.print, self.imagens, self.downloads, self.imagens],
+        )
+
+    def test_depois_de_voltar_a_busca_parte_da_pasta_em_que_se_esta(self):
+        self.falar("abra a pasta downloads")
+        self.falar("abra a pasta imagens")
+        self.falar("voltar")  # de volta em Downloads
+        self.falar("abra a pasta print")
+        self.assertEqual(self.aberto[-1], self.print)
+
+    def test_sem_pasta_aberta_nao_ha_para_onde_voltar(self):
+        self.assertEqual(self.falar("voltar"), "Não tenho uma pasta anterior.")
+        self.assertEqual(self.falar("avançar"), "Não tenho uma pasta seguinte.")
+        self.assertEqual(self.aberto, [])
+
+    def test_pasta_acima(self):
+        self.falar("abra a pasta downloads barra imagens barra print")
+        self.assertEqual(self.falar("pasta acima"), "Subindo para Imagens.")
+        self.assertEqual(self.falar("suba uma pasta"), "Subindo para Downloads.")
+        self.assertEqual(self.aberto, [self.print, self.imagens, self.downloads])
+
+    def test_pasta_acima_para_na_pasta_pessoal(self):
+        self.falar("abra a pasta downloads")
+        self.assertEqual(self.falar("pasta acima"), "Subindo para home.")
+        self.assertEqual(self.falar("pasta acima"), "Já estou na pasta pessoal.")
+        self.assertEqual(self.aberto, [self.downloads, self.home])
+
+    def test_pasta_acima_sem_pasta_aberta(self):
+        self.assertEqual(self.falar("pasta acima"), "Abra uma pasta primeiro.")
+
+    def test_pasta_acima_entra_no_historico(self):
+        self.falar("abra a pasta downloads barra imagens")
+        self.falar("pasta acima")
+        self.assertEqual(self.falar("voltar"), "Voltando para Imagens.")
+
+    def test_falha_ao_voltar_nao_muda_o_historico(self):
+        self.falar("abra a pasta downloads")
+        self.falar("abra a pasta imagens")
+        self.janela.erro = ErroAcao("Não consegui navegar na janela do Arquivos.")
+        self.assertEqual(
+            self.falar("voltar"), "Não consegui navegar na janela do Arquivos."
+        )
+        self.janela.erro = None
+        self.assertEqual(self.falar("voltar"), "Voltando para Downloads.")
+        
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from leonidas.arquivos.acoes import ErroAcao
 from leonidas.arquivos.alvo import procurar_dentro
 from leonidas.arquivos.navegacao import (
     Navegacao,
@@ -63,6 +64,100 @@ class TestNavegacao(unittest.TestCase):
         nav.esquecer()
         self.assertIsNone(nav.atual())
 
+
+class TestHistorico(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        raiz = Path(self._tmp.name)
+        self.a, self.b, self.c, self.d = (raiz / n for n in "abcd")
+        for pasta in (self.a, self.b, self.c, self.d):
+            pasta.mkdir()
+        self.agora = 0.0
+        self.visitadas = []
+        self.nav = Navegacao(relogio=lambda: self.agora, tempo=10.0)
+
+    def _ir(self, pasta):
+        self.visitadas.append(pasta)
+
+    def _percorrer(self, *pastas):
+        for pasta in pastas:
+            self.nav.lembrar(pasta)
+
+    def test_voltar_anda_para_tras_no_historico(self):
+        self._percorrer(self.a, self.b, self.c)
+        self.assertEqual(self.nav.voltar(self._ir), self.b)
+        self.assertEqual(self.nav.atual(), self.b)
+        self.assertEqual(self.nav.voltar(self._ir), self.a)
+        self.assertIsNone(self.nav.voltar(self._ir))
+        self.assertEqual(self.nav.atual(), self.a)
+        self.assertEqual(self.visitadas, [self.b, self.a])
+
+    def test_avancar_desfaz_o_voltar(self):
+        self._percorrer(self.a, self.b, self.c)
+        self.nav.voltar(self._ir)
+        self.nav.voltar(self._ir)
+        self.assertEqual(self.nav.avancar(self._ir), self.b)
+        self.assertEqual(self.nav.avancar(self._ir), self.c)
+        self.assertIsNone(self.nav.avancar(self._ir))
+
+    def test_pasta_nova_depois_de_voltar_descarta_o_que_havia_para_avancar(self):
+        self._percorrer(self.a, self.b, self.c)
+        self.nav.voltar(self._ir)
+        self.nav.lembrar(self.d)
+        self.assertIsNone(self.nav.avancar(self._ir))
+        self.assertEqual(self.nav.voltar(self._ir), self.b)
+
+    def test_mesma_pasta_de_novo_nao_duplica(self):
+        self._percorrer(self.a, self.b, self.b)
+        self.assertEqual(self.nav.voltar(self._ir), self.a)
+        self.assertIsNone(self.nav.voltar(self._ir))
+
+    def test_voltar_pula_pasta_que_sumiu(self):
+        self._percorrer(self.a, self.b, self.c)
+        self.b.rmdir()
+        self.assertEqual(self.nav.voltar(self._ir), self.a)
+
+    def test_falha_ao_ir_nao_muda_o_historico(self):
+        self._percorrer(self.a, self.b)
+
+        def falha(pasta):
+            raise ErroAcao("falhou")
+
+        with self.assertRaises(ErroAcao):
+            self.nav.voltar(falha)
+        self.assertEqual(self.nav.atual(), self.b)
+        self.assertEqual(self.nav.voltar(self._ir), self.a)
+
+    def test_sem_historico_nao_ha_para_onde_voltar_nem_avancar(self):
+        self.assertIsNone(self.nav.voltar(self._ir))
+        self.assertIsNone(self.nav.avancar(self._ir))
+        self.assertEqual(self.visitadas, [])
+
+    def test_esquece_o_historico_depois_do_tempo(self):
+        self._percorrer(self.a, self.b)
+        self.agora = 11.0
+        self.assertIsNone(self.nav.voltar(self._ir))
+        self.assertIsNone(self.nav.atual())
+
+    def test_voltar_renova_o_tempo(self):
+        self._percorrer(self.a, self.b, self.c)
+        self.agora = 8.0
+        self.nav.voltar(self._ir)
+        self.agora = 15.0  # 7 s depois do voltar, ainda dentro do prazo
+        self.assertEqual(self.nav.atual(), self.b)
+
+    def test_historico_tem_limite(self):
+        raiz = Path(self._tmp.name)
+        for i in range(60):
+            pasta = raiz / f"p{i}"
+            pasta.mkdir()
+            self.nav.lembrar(pasta)
+        passos = 0
+        while self.nav.voltar(self._ir) is not None:
+            passos += 1
+        self.assertEqual(passos, 49)
+        
 
 class TestProcurarDentro(Base):
     def test_acha_filho_direto(self):

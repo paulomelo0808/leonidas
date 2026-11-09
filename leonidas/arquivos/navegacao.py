@@ -1,42 +1,78 @@
-"""Navegação por voz: lembra a última pasta aberta e entende caminhos com "barra"."""
+"""Navegação por voz: lembra as pastas abertas e entende caminhos com "barra"."""
 
 import itertools
 import time
 from pathlib import Path
+from typing import Callable
 
 from leonidas.arquivos import alvo
 from leonidas.texto import normalizar
 
 TEMPO_MEMORIA = 600.0  # segundos até esquecer a pasta em que se está
+HISTORICO_MAXIMO = 50  # pastas lembradas para o "voltar"
 SEPARADOR = "barra"
 MAXIMO_PALAVRAS_SEM_SEPARADOR = 6  # acima disso não tenta fatiar o nome em pastas
 
 
 class Navegacao:
-    """A pasta em que o usuário está, até um tempo sem uso ou ela deixar de existir."""
+    """As pastas por onde o usuário passou, como o histórico de um navegador."""
 
     def __init__(self, relogio=time.monotonic, tempo: float = TEMPO_MEMORIA):
         self._relogio = relogio
         self._tempo = tempo
-        self._pasta: Path | None = None
+        self._historico: list[Path] = []
+        self._indice = -1
         self._desde = 0.0
 
+    def _validar(self) -> None:
+        """Esquece tudo se passou o tempo ou a pasta atual deixou de existir."""
+        if not self._historico:
+            return
+        expirou = self._relogio() - self._desde > self._tempo
+        if expirou or not self._historico[self._indice].is_dir():
+            self.esquecer()
+
     def atual(self) -> Path | None:
-        if self._pasta is None:
-            return None
-        if self._relogio() - self._desde > self._tempo or not self._pasta.is_dir():
-            self._pasta = None
-            return None
-        return self._pasta
+        self._validar()
+        return self._historico[self._indice] if self._historico else None
 
     def lembrar(self, pasta: Path) -> None:
-        self._pasta = Path(pasta)
+        """Passa a estar em `pasta`; o que havia para avançar é descartado."""
+        pasta = Path(pasta)
+        self._validar()
+        if self._historico and self._historico[self._indice] == pasta:
+            self._desde = self._relogio()
+            return
+        del self._historico[self._indice + 1 :]
+        self._historico.append(pasta)
+        del self._historico[:-HISTORICO_MAXIMO]
+        self._indice = len(self._historico) - 1
         self._desde = self._relogio()
 
+    def _mover(self, indices, ir: Callable[[Path], None]) -> Path | None:
+        for i in indices:
+            if self._historico[i].is_dir():
+                ir(self._historico[i])  # se falhar, o histórico fica como estava
+                self._indice = i
+                self._desde = self._relogio()
+                return self._historico[i]
+        return None
+
+    def voltar(self, ir: Callable[[Path], None]) -> Path | None:
+        """Vai para a pasta anterior do histórico (pulando as que sumiram)."""
+        self._validar()
+        return self._mover(range(self._indice - 1, -1, -1), ir)
+
+    def avancar(self, ir: Callable[[Path], None]) -> Path | None:
+        """Desfaz um voltar: vai para a pasta seguinte do histórico."""
+        self._validar()
+        return self._mover(range(self._indice + 1, len(self._historico)), ir)
+
     def esquecer(self) -> None:
-        self._pasta = None
+        self._historico.clear()
+        self._indice = -1
 
-
+        
 def _grupos(falado: str) -> list[list[str]]:
     """As palavras do que foi falado, separadas onde houve "barra"."""
     grupos: list[list[str]] = []

@@ -128,6 +128,44 @@ def abrir_arquivo(nome: str) -> str:
     return _abrir("arquivo", nome)
 
 
+@skill("voltar")
+def voltar() -> str:
+    try:
+        destino = _navegacao.voltar(_janela.ir_para)
+    except ErroAcao as erro:
+        return str(erro)
+    if destino is None:
+        return "Não tenho uma pasta anterior."
+    return f"Voltando para {destino.name}."
+
+
+@skill("avancar")
+def avancar() -> str:
+    try:
+        destino = _navegacao.avancar(_janela.ir_para)
+    except ErroAcao as erro:
+        return str(erro)
+    if destino is None:
+        return "Não tenho uma pasta seguinte."
+    return f"Avançando para {destino.name}."
+
+
+@skill("pasta_acima")
+def pasta_acima() -> str:
+    atual = _navegacao.atual()
+    if atual is None:
+        return "Abra uma pasta primeiro."
+    pai = atual.parent
+    if not dentro_da_home(pai, _home()):
+        return "Já estou na pasta pessoal."
+    try:
+        _janela.ir_para(pai)
+    except ErroAcao as erro:
+        return str(erro)
+    _navegacao.lembrar(pai)
+    return f"Subindo para {pai.name}."
+    
+
 def copiar_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
     origem = _um(tipo, nome)
     if isinstance(origem, str):

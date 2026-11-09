@@ -30,6 +30,27 @@ REGRAS = [
         r"^(repete|repita|diga|fale) (?P<texto>.+)$",
         "eco",
     ),
+    (
+        r"^(?:volta|volte|voltar)(?: (?:para )?(?:a )?(?:pasta )?anterior)?$",
+        "voltar",
+    ),
+    (r"^(?:(?:abre|abra|abrir) )?(?:a )?pasta anterior$", "voltar"),
+    (
+        r"^(?:avanca|avance|avancar)"
+        r"(?: (?:para )?(?:a )?(?:(?:pasta )?(?:seguinte|proxima)|(?:seguinte|proxima) pasta))?$",
+        "avancar",
+    ),
+    (
+        r"^(?:(?:abre|abra|abrir) )?(?:a )?"
+        r"(?:pasta (?:seguinte|proxima)|(?:seguinte|proxima) pasta)$",
+        "avancar",
+    ),
+    (
+        r"^(?:(?:abre|abra|abrir|va|vai|ir) )?(?:(?:para|pra) )?(?:a )?"
+        r"pasta (?:acima|de cima|pai|superior)$",
+        "pasta_acima",
+    ),
+    (r"^(?:sobe|suba|subir)(?: (?:uma|um|1) (?:pasta|nivel))?$", "pasta_acima"),
     (rf"^(?:{_ABRE}) (?:(?:a|as) )?pasta (?P<nome>.+)$", "abrir_pasta"),
     (rf"^(?:{_ABRE}) (?:(?:o|os) )?arquivo (?P<nome>.+)$", "abrir_arquivo"),
     (rf"^(?:{_COPIA}) {_ITEM}(?P<nome>.+?){_PARA}", "copiar"),
