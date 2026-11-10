@@ -6,10 +6,10 @@ from leonidas.voz.laco import executar_ciclo, limpar_para_fala, rodar
 
 class TestLimparParaFala(unittest.TestCase):
     def test_porcentagem_vira_por_cento(self):
-        self.assertEqual(limpar_para_fala("RAM em 42%"), "RAM em 42 por cento.")
+        self.assertEqual(limpar_para_fala("RAM em 42%"), "ram em 42 por cento.")
 
     def test_tira_markdown(self):
-        self.assertEqual(limpar_para_fala("**RAM**: 8 GB"), "RAM: 8 GB.")
+        self.assertEqual(limpar_para_fala("**RAM**: 8 GB"), "ram: 8 gigabytes.")
 
     def test_lista_vira_frases(self):
         self.assertEqual(limpar_para_fala("- Chrome\n- Zed"), "Chrome. Zed.")
@@ -51,7 +51,7 @@ class TestCiclo(unittest.TestCase):
             falados.append,
         )
         self.assertTrue(continua)
-        self.assertEqual(falados, ["RAM em 42 por cento."])
+        self.assertEqual(falados, ["ram em 42 por cento."])
 
     def test_encerrar_fala_a_despedida_e_para(self):
         falados = []

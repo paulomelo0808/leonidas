@@ -39,7 +39,7 @@ class TestTurno(unittest.TestCase):
             lambda: b"x", lambda p: "memória", lambda t: "RAM em 42%", falados.append
         )
         self.assertEqual(resultado, CONTINUA)
-        self.assertEqual(falados, ["RAM em 42 por cento."])
+        self.assertEqual(falados, ["ram em 42 por cento."])
 
     def test_encerrar_fala_a_despedida(self):
         falados = []
