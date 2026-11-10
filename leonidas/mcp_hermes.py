@@ -97,7 +97,7 @@ def janela_restaurar(alvo: str = "") -> str:
 
 @mcp.tool()
 def git_status(projeto: str = "") -> str:
-    """Mostra o estado do git dos projetos. projeto: nome do projeto, por exemplo leonidas; vazio para resumir os projetos com alterações."""
+    """Mostra o estado do git dos projetos. projeto: nome do projeto, por exemplo leonidas; sempre informe quando o Paulo citar um projeto, e deixe vazio só para resumir todos."""
     try:
         return git_texto(projeto)
     except (OSError, subprocess.SubprocessError):
