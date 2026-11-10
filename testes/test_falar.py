@@ -9,7 +9,11 @@ from leonidas.voz import falar
 
 
 class VozFalsa:
-    def synthesize_wav(self, texto, wav_file):
+    def __init__(self):
+        self.syn_config = None
+
+    def synthesize_wav(self, texto, wav_file, syn_config=None):
+        self.syn_config = syn_config
         wav_file.setnchannels(1)
         wav_file.setsampwidth(2)
         wav_file.setframerate(22050)
@@ -22,6 +26,19 @@ class TestSintetizar(unittest.TestCase):
         with wave.open(io.BytesIO(dados)) as arquivo:
             self.assertEqual(arquivo.getframerate(), 22050)
             self.assertEqual(arquivo.getnframes(), 100)
+
+    def test_envia_a_velocidade_padrao_ao_piper(self):
+        voz = VozFalsa()
+        falar.sintetizar(voz, "olá")
+        self.assertEqual(voz.syn_config.length_scale, falar.VELOCIDADE)
+
+    def test_aceita_outra_velocidade(self):
+        voz = VozFalsa()
+        falar.sintetizar(voz, "olá", velocidade=1.2)
+        self.assertEqual(voz.syn_config.length_scale, 1.2)
+
+    def test_modelo_padrao_e_a_cadu(self):
+        self.assertEqual(falar.MODELO.name, "pt_BR-cadu-medium.onnx")
 
 
 def _resultado(codigo=0, erro=b""):
