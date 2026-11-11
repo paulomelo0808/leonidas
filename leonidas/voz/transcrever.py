@@ -1,5 +1,6 @@
 """Transcrição de fala com o faster-whisper (CPU)."""
 import logging
+import os
 
 import numpy as np
 
@@ -7,7 +8,9 @@ from leonidas.texto import normalizar
 
 logger = logging.getLogger(__name__)
 
-MODELO = "small"
+MODELO = "medium"  # o "small" é ~2,5x mais rápido, mas erra mais (e perdia o "sim")
+BEAM_SIZE = 1  # decodificação direta: mais rápida e igual nos comandos curtos
+THREADS = os.cpu_count() or 4
 IDIOMA = "pt"
 
 MINIMO_PALAVRAS_ECO = 3
@@ -75,8 +78,8 @@ def repete_a_dica(texto: str, dica: str) -> bool:
 def _carregar_whisper(nome: str):
     from faster_whisper import WhisperModel  # tardio: só quem ouve paga o custo
 
-    return WhisperModel(nome, device="cpu", compute_type="int8")
-
+    return WhisperModel(nome, device="cpu", compute_type="int8", cpu_threads=THREADS)
+    
 
 class Transcritor:
     """Carrega o modelo na primeira transcrição e o reaproveita."""
@@ -88,7 +91,7 @@ class Transcritor:
 
     def _decodificar(self, audio, dica: str) -> str:
         segmentos, _ = self._modelo.transcribe(
-            audio, language=IDIOMA, initial_prompt=dica or None
+            audio, language=IDIOMA, initial_prompt=dica or None, beam_size=BEAM_SIZE
         )
         return " ".join(s.text.strip() for s in segmentos).strip()
 

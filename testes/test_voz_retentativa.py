@@ -19,7 +19,7 @@ class _ModeloFalso:
         self._sem_dica = sem_dica
         self.dicas = []
 
-    def transcribe(self, audio, language, initial_prompt):
+    def transcribe(self, audio, language, initial_prompt, beam_size=None):
         self.dicas.append(initial_prompt)
         texto = self._com_dica if initial_prompt else self._sem_dica
         return [_Segmento(texto)], None

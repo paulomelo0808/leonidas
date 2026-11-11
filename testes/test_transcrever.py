@@ -35,7 +35,7 @@ class ModeloFalso:
         self.textos = textos
         self.chamadas = []
 
-    def transcribe(self, audio, language, initial_prompt):
+    def transcribe(self, audio, language, initial_prompt, beam_size=None):
         self.chamadas.append((len(audio), language, initial_prompt))
         return [SimpleNamespace(text=t) for t in self.textos], None
 
@@ -60,7 +60,7 @@ class TestTranscritor(unittest.TestCase):
         transcritor = Transcritor(carregar=carregar)
         transcritor.transcrever(PCM)
         transcritor.transcrever(PCM)
-        self.assertEqual(carregados, ["small"])
+        self.assertEqual(carregados, ["medium"])
 
     def test_audio_vazio_nao_carrega_o_modelo(self):
         def carregar(nome):
