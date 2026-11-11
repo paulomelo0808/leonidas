@@ -10,6 +10,7 @@ from mcp.server.mcpserver import MCPServer
 
 from leonidas.arquivos.leitura import texto as arquivo_texto
 from leonidas.memoria.busca import texto as busca_texto
+from leonidas.memoria.capacidades import texto as capacidades_texto
 from leonidas.memoria.estado import texto as estado_texto
 from leonidas.projetos.git_status import texto as git_texto
 from leonidas.skills.janelas import janela
@@ -95,6 +96,13 @@ def janela_minimizar(alvo: str = "") -> str:
 def janela_restaurar(alvo: str = "") -> str:
     """Restaura a janela de um programa ao tamanho normal. alvo: nome do programa, por exemplo chrome; vazio para a janela em foco."""
     return _janela("restaurar", alvo)
+
+
+@mcp.tool()
+async def leo_sobre(assunto: str = "") -> str:
+    """Explica o que o Leonidas consegue fazer, com exemplos de frases, lido do código real. assunto: opcional, por exemplo arquivos, janelas, cérebro ou fechar; vazio dá o resumo. Use sempre que perguntarem o que você consegue ou sabe fazer, ou como pedir algo, antes de dizer que não tem uma ferramenta."""
+    ferramentas = [(t.name, t.description or "") for t in await mcp.list_tools()]
+    return capacidades_texto(assunto, ferramentas)
 
 
 @mcp.tool()
