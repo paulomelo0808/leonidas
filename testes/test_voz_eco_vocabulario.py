@@ -19,8 +19,8 @@ class TestEcoComVocabulario(unittest.TestCase):
     def test_cinco_palavras_da_dica_contam_como_eco(self):
         self.assertTrue(repete_a_dica("Chrome Zed Vim Logs Ajuda", DICA))
 
-    def test_quatro_palavras_fora_de_ordem_ainda_nao(self):
-        self.assertFalse(repete_a_dica("Chrome Zed Vim Logs", DICA))
+    def test_quatro_nomes_de_apps_fora_de_ordem_sao_eco(self):
+        self.assertTrue(repete_a_dica("Chrome Zed Vim Logs", DICA))
 
     def test_ecos_plausiveis_da_dica_nova(self):
         for texto in (

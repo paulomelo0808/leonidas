@@ -17,6 +17,8 @@ CORRECOES = {
     "ambra": "abra",
     "avonsach": "avançar",
     "avonçar": "avançar",
+    "avonça": "avançar",
+    "homey": "home",
 }
 
 _RE = re.compile(

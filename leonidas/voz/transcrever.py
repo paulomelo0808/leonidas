@@ -13,6 +13,7 @@ IDIOMA = "pt"
 MINIMO_PALAVRAS_ECO = 3
 MINIMO_SEQUENCIA_ECO = 4  # palavras da dica, na ordem, para contar como eco
 FRACAO_ECO = 0.8  # parte do texto que precisa vir da dica
+MINIMO_PALAVRAS_SO_NOMES = 2  # texto só de nomes de apps da dica, sem verbo
 MINIMO_PALAVRAS_VOCABULARIO = 5  # eco embaralhado ou com blocos repetidos
 FRACAO_VOCABULARIO = 0.85  # parte do texto feita só de palavras da dica
 
@@ -43,6 +44,14 @@ def _so_vocabulario_da_dica(palavras: list[str], palavras_dica: list[str]) -> bo
     vocabulario = set(palavras_dica)
     dentro = sum(1 for p in palavras if p in vocabulario)
     return dentro >= FRACAO_VOCABULARIO * len(palavras)
+
+
+def _so_nomes_de_apps(palavras: list[str], dica: str) -> bool:
+    """True se o texto tem 2+ palavras, todas nomes de apps da dica (sem verbo de comando)."""
+    if len(palavras) < MINIMO_PALAVRAS_SO_NOMES:
+        return False
+    nomes = set(normalizar(dica.partition(":")[2]).split())
+    return bool(nomes) and all(p in nomes for p in palavras)
     
 
 def repete_a_dica(texto: str, dica: str) -> bool:
@@ -50,6 +59,8 @@ def repete_a_dica(texto: str, dica: str) -> bool:
     palavras = normalizar(texto).split()
     # Palavras repetidas em sequência ("restaure, restaure") contam como uma só.
     palavras = [p for i, p in enumerate(palavras) if i == 0 or p != palavras[i - 1]]
+    if _so_nomes_de_apps(palavras, dica):
+        return True
     if len(palavras) < MINIMO_PALAVRAS_ECO:
         return False
     palavras_dica = normalizar(dica).split()
