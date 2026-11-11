@@ -42,7 +42,9 @@ def limpar_transcricao(texto: str) -> str:
     texto = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", texto, flags=re.IGNORECASE)
     texto = " ".join(texto.split())
     chave = _chave(texto)
-    if chave in ALUCINACOES or any(trecho in chave for trecho in TRECHOS_ALUCINADOS):
+    if not chave or chave in ALUCINACOES or any(
+        trecho in chave for trecho in TRECHOS_ALUCINADOS
+    ):
         return ""
     return texto
 
