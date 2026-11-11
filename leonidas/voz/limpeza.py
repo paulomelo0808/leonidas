@@ -1,6 +1,7 @@
 """Limpeza da transcrição do Whisper e do texto falado."""
 import re
 import unicodedata
+from leonidas.voz.correcao import corrigir_transcricao
 
 # Frases que o Whisper inventa em silêncio ou ruído (comparadas sem acento nem pontuação).
 ALUCINACOES = {
@@ -22,6 +23,7 @@ TRECHOS_ALUCINADOS = (
     "legendas pela comunidade",
     "obrigado por assistir",
     "inscreva se no canal",
+    "conexoes com br",
 )
 
 _EMOJI = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]")
@@ -36,6 +38,7 @@ def _chave(texto: str) -> str:
 def limpar_transcricao(texto: str) -> str:
     """Tira vírgulas, junta palavras repetidas em sequência e descarta alucinações."""
     texto = re.sub(r"[,;…]+", " ", texto)
+    texto = corrigir_transcricao(texto)
     texto = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", texto, flags=re.IGNORECASE)
     texto = " ".join(texto.split())
     chave = _chave(texto)
