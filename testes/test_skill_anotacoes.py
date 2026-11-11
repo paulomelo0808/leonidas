@@ -29,7 +29,14 @@ class RotaTeste(unittest.TestCase):
                 self.assertTrue(intencao is None or intencao.skill != "anotar")
 
     def test_desfazer_tem_regra(self):
-        for frase in ("Desfaz a última anotação", "Desfazer anotação", "Cancela a anotação"):
+        for frase in (
+            "Desfaz a última anotação",
+            "Desfazer anotação",
+            "Cancela a anotação",
+            "Desfaza a anotação",
+            "Desfaça a última anotação",
+            "Desfaz a notação",
+        ):
             with self.subTest(frase=frase):
                 self.assertEqual(router.interpretar(frase).skill, "desfazer_anotacao")
 

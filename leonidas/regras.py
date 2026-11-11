@@ -44,8 +44,8 @@ REGRAS = [
         "anotar",
     ),
     (
-        r"^(?:desfaz|desfaca|desfazer|cancela|cancele|cancelar|apaga|apague|apagar) "
-        r"(?:a )?(?:ultima )?anotacao$",
+        r"^(?:desfa[cz]\w*|cancela|cancele|cancelar|apaga|apague|apagar) "
+        r"(?:a )?(?:ultima )?a?notacao$",
         "desfazer_anotacao",
     ),
     (
