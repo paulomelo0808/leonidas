@@ -19,5 +19,8 @@ def interpretar(texto: str) -> Intencao | None:
     for padrao, skill in _COMPILADAS:
         achou = padrao.match(limpo)
         if achou:
-            return Intencao(skill, achou.groupdict())
+            argumentos = achou.groupdict()
+            if "original" in argumentos:
+                argumentos["original"] = texto.strip()
+            return Intencao(skill, argumentos)
     return None

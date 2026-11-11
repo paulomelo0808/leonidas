@@ -52,3 +52,18 @@ def gravar(
             arq.write("\n")
         arq.write(linha(anotacao, agora or datetime.now()) + "\n")
     return caminho
+
+
+
+
+def desfazer(caminho: Path, linha: str) -> bool:
+    """Tira a linha gravada, só se ela ainda for a última da nota."""
+    try:
+        texto = caminho.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    final = linha + "\n"
+    if texto != final and not texto.endswith("\n" + final):
+        return False
+    caminho.write_text(texto[: -len(final)], encoding="utf-8")
+    return True

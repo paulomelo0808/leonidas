@@ -15,6 +15,11 @@ _APAGA = (
     r"remove|remova|remover")
 _ITEM = r"(?:(?:o|a|os|as) )?(?P<tipo>arquivo|pasta) "
 _PARA = r" (?:para|pra) (?P<destino>.+)$"
+_ANOTAR = r"anota|anote|anotar|registra|registre|registrar"
+_COLOCAR = r"coloca|coloque|colocar|poe|ponha|adiciona|adicione|adicionar|salva|salve|salvar"
+_NOTAS = r"decisoes|decisao|arquitetura|estado atual|proximos? passos?|proximas? etapas?"
+_COPULA = r"e|sera|serao|esta|estao|vai ser|sao"
+_NOTA_ANTES = r"(?:(?:a|o) )?(?:nota (?:de |do |da )?)?"
 
 REGRAS = [
     (
@@ -29,6 +34,19 @@ REGRAS = [
     (
         r"^(repete|repita|diga|fale) (?P<texto>.+)$",
         "eco",
+    ),
+    (
+        rf"^(?:(?:{_ANOTAR})\b"
+        rf"|(?:{_COLOCAR}) (?:em|no|na|nas|nos) {_NOTA_ANTES}(?:{_NOTAS})\b"
+        r"|(?:que )?(?:decidi|decidimos)\b"
+        rf"|(?:(?:o|a|os|as) )?(?:{_NOTAS})\b.*\b(?:{_COPULA})\b)"
+        r"(?P<original>)",
+        "anotar",
+    ),
+    (
+        r"^(?:desfaz|desfaca|desfazer|cancela|cancele|cancelar|apaga|apague|apagar) "
+        r"(?:a )?(?:ultima )?anotacao$",
+        "desfazer_anotacao",
     ),
     (
         r"^(?:volta|volte|voltar)(?: (?:para )?(?:a )?(?:pasta )?anterior)?$",
