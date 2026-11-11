@@ -9,6 +9,8 @@ import subprocess
 from mcp.server.mcpserver import MCPServer
 
 from leonidas.arquivos.leitura import texto as arquivo_texto
+from leonidas.memoria.busca import texto as busca_texto
+from leonidas.memoria.estado import texto as estado_texto
 from leonidas.projetos.git_status import texto as git_texto
 from leonidas.skills.janelas import janela
 from leonidas.skills.status import app_aberto
@@ -111,6 +113,24 @@ def arquivo_ler(nome: str, pasta: str = "") -> str:
         return arquivo_texto(nome, pasta)
     except OSError:
         return "Não consegui ler o arquivo agora."
+
+
+@mcp.tool()
+def projeto_estado(projeto: str) -> str:
+    """Informa o estado atual e os próximos passos de um projeto, lidos do cérebro (notas do Obsidian). projeto: nome do projeto, por exemplo leonidas, reabilita360 ou biovox. Use quando perguntarem como está um projeto ou o que falta fazer; para alterações de código use git_status."""
+    try:
+        return estado_texto(projeto)
+    except OSError:
+        return "Não consegui consultar o cérebro agora."
+
+
+@mcp.tool()
+def memoria_buscar(consulta: str) -> str:
+    """Procura no cérebro (notas do Obsidian) decisões, configurações e anotações feitas antes. consulta: palavras-chave, por exemplo whisper medium. Use para lembrar o que foi decidido ou anotado."""
+    try:
+        return busca_texto(consulta)
+    except OSError:
+        return "Não consegui consultar o cérebro agora."
 
 
 if __name__ == "__main__":
