@@ -73,6 +73,13 @@ def _previa(alvo: str) -> str | Confirmacao:
     return _decidir(alvo, sempre_perguntar=True)
 
 
-@skill("fechar", parametros=("alvo",), destrutiva=True, previa=_previa)
+@skill(
+    "fechar",
+    parametros=("alvo",),
+    destrutiva=True,
+    previa=_previa,
+    descricao="Fecha um programa, citando a aba ou o projeto aberto na pergunta de confirmação.",
+    exemplo="feche o Chrome",
+)
 def fechar(alvo: str) -> str | Confirmacao:
     return _decidir(alvo, sempre_perguntar=False)

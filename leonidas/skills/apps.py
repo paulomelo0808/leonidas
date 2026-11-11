@@ -13,7 +13,12 @@ def _encontrar(nome: str) -> App | None:
     return app
 
 
-@skill("abrir_app", parametros=("nome",))
+@skill(
+    "abrir_app",
+    parametros=("nome",),
+    descricao="Abre um programa instalado no computador.",
+    exemplo="abra o Zed",
+)
 def abrir_app(nome: str) -> str:
     app = _encontrar(nome)
     if app is None:

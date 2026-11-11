@@ -21,7 +21,12 @@ def _na_janela_ativa(acao: str) -> str:
         return "Não consegui identificar a janela ativa."
     return _agir(acao, janelas, "a janela ativa")
 
-@skill("janela", parametros=("acao", "alvo"))
+@skill(
+    "janela",
+    parametros=("acao", "alvo"),
+    descricao="Maximiza, minimiza ou restaura a janela de um programa.",
+    exemplo="maximize o Chrome",
+)
 def janela(acao: str, alvo: str | None) -> str:
     acao = VERBOS[acao]
     if not alvo or alvo in ALVOS_ATIVA:

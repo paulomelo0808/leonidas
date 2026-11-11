@@ -118,17 +118,31 @@ def _abrir(tipo: str, nome: str) -> str:
     return f"Abrindo {caminho.name}."
 
 
-@skill("abrir_pasta", parametros=("nome",))
+@skill(
+    "abrir_pasta",
+    parametros=("nome",),
+    descricao="Abre uma pasta no gerenciador de arquivos, sempre na mesma janela, lembrando em qual pasta está.",
+    exemplo="abra a pasta Downloads",
+)
 def abrir_pasta(nome: str) -> str:
     return _abrir("pasta", nome)
 
 
-@skill("abrir_arquivo", parametros=("nome",))
+@skill(
+    "abrir_arquivo",
+    parametros=("nome",),
+    descricao="Abre um arquivo com o programa padrão.",
+    exemplo="abra o arquivo relatório",
+)
 def abrir_arquivo(nome: str) -> str:
     return _abrir("arquivo", nome)
 
 
-@skill("voltar")
+@skill(
+    "voltar",
+    descricao="Volta para a pasta aberta antes, na navegação de pastas.",
+    exemplo="voltar",
+)
 def voltar() -> str:
     try:
         destino = _navegacao.voltar(_janela.ir_para)
@@ -139,7 +153,11 @@ def voltar() -> str:
     return f"Voltando para {destino.name}."
 
 
-@skill("avancar")
+@skill(
+    "avancar",
+    descricao="Avança para a pasta seguinte, depois de ter voltado.",
+    exemplo="avançar",
+)
 def avancar() -> str:
     try:
         destino = _navegacao.avancar(_janela.ir_para)
@@ -150,7 +168,11 @@ def avancar() -> str:
     return f"Avançando para {destino.name}."
 
 
-@skill("pasta_acima")
+@skill(
+    "pasta_acima",
+    descricao="Sobe para a pasta que contém a pasta atual.",
+    exemplo="pasta acima",
+)
 def pasta_acima() -> str:
     atual = _navegacao.atual()
     if atual is None:
@@ -216,6 +238,27 @@ def excluir_item(tipo: str, nome: str) -> str | Confirmacao:
 
 # A própria skill monta a pergunta: por voz o despacho usa a prévia no lugar
 # da confirmação genérica, e por texto a skill devolve a mesma Confirmacao.
-skill("copiar", ("tipo", "nome", "destino"), True, copiar_item)(copiar_item)
-skill("mover", ("tipo", "nome", "destino"), True, mover_item)(mover_item)
-skill("excluir", ("tipo", "nome"), True, excluir_item)(excluir_item)
+skill(
+    "copiar",
+    ("tipo", "nome", "destino"),
+    True,
+    copiar_item,
+    descricao="Copia um arquivo ou pasta para outra pasta, pedindo confirmação.",
+    exemplo="copie o arquivo relatório para Documentos",
+)(copiar_item)
+skill(
+    "mover",
+    ("tipo", "nome", "destino"),
+    True,
+    mover_item,
+    descricao="Move um arquivo ou pasta para outra pasta, pedindo confirmação.",
+    exemplo="mova o arquivo relatório para Documentos",
+)(mover_item)
+skill(
+    "excluir",
+    ("tipo", "nome"),
+    True,
+    excluir_item,
+    descricao="Manda um arquivo ou pasta para a lixeira, pedindo confirmação.",
+    exemplo="exclua o arquivo relatório",
+)(excluir_item)

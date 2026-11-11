@@ -16,7 +16,12 @@ def _resposta(a: Anotacao) -> str:
     return f"Anotei em {a.destino} do {a.projeto}: {a.texto}."
 
 
-@skill("anotar", parametros=("original",))
+@skill(
+    "anotar",
+    parametros=("original",),
+    descricao="Anota no cérebro (Obsidian), na nota certa do projeto: decisões, arquitetura, estado atual ou próximos passos; sem nota citada, vai para o Inbox.",
+    exemplo="próximo passo do Leonidas será configurar visão",
+)
 def anotar_frase(original: str) -> str:
     lista = projetos.listar()
     a = anotar.interpretar(original, lista, _caderno.projeto_atual())
@@ -34,7 +39,11 @@ def anotar_frase(original: str) -> str:
     return _resposta(a)
 
 
-@skill("desfazer_anotacao")
+@skill(
+    "desfazer_anotacao",
+    descricao="Desfaz a última anotação feita nesta execução.",
+    exemplo="desfaz a última anotação",
+)
 def desfazer_anotacao() -> str:
     ultima = _caderno.ultima()
     if ultima is None:
