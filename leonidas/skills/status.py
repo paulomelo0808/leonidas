@@ -10,7 +10,7 @@ from leonidas.status.itens import ITENS, SINONIMOS, canonico
     "status",
     parametros=("item",),
     descricao="Informa memória, CPU, disco, internet, IP e processos do computador.",
-    exemplo="mostre a memória do computador",
+    exemplo="mostre a memória",
 )
 def status(item: str) -> str:
     nome = SINONIMOS.get(canonico(item))
@@ -27,7 +27,7 @@ def status(item: str) -> str:
     "app_aberto",
     parametros=("nome",),
     descricao="Diz se um programa está aberto.",
-    exemplo="o Chrome está aberto",
+    exemplo="verifique se o Chrome está aberto",
 )
 def app_aberto(nome: str) -> str:
     resolvido = resolver(nome, obter_indice(), listar_janelas())
