@@ -1,6 +1,7 @@
 """Skills do cérebro: anotar no vault e desfazer a última anotação."""
 from datetime import datetime
 
+from leonidas.confirmacao import Pergunta
 from leonidas.memoria import anotar, gravar, projetos
 from leonidas.memoria.anotar import INBOX, Anotacao
 from leonidas.memoria.caderno import Caderno, Gravacao
@@ -22,14 +23,30 @@ def _resposta(a: Anotacao) -> str:
     descricao="Anota no cérebro (Obsidian), na nota certa do projeto: decisões, arquitetura, estado atual ou próximos passos; sem nota citada, vai para o Inbox.",
     exemplo="próximo passo do Leonidas será configurar visão",
 )
-def anotar_frase(original: str) -> str:
+def anotar_frase(original: str) -> str | Pergunta:
+    return _anotar(original, _caderno.projeto_atual())
+
+
+def _responder(original: str):
+    """Trata a resposta a "De qual projeto?": refaz a anotação com o projeto dito."""
+
+    def resposta(texto: str) -> str | None:
+        pasta = anotar.projeto_citado(texto, projetos.listar())
+        if pasta is None:
+            return None
+        return _anotar(original, pasta)
+
+    return resposta
+
+
+def _anotar(original: str, ultimo: str | None) -> str | Pergunta:
     lista = projetos.listar()
-    a = anotar.interpretar(original, lista, _caderno.projeto_atual())
+    a = anotar.interpretar(original, lista, ultimo)
     if a is None:
         return "Não entendi a anotação. Diga, por exemplo: decidi usar JWT no Reabilita360."
     if a.destino != INBOX and a.projeto is None:
         nomes = ", ".join(p.nome for p in lista)
-        return f"De qual projeto? Tenho {nomes}. Repita citando o projeto."
+        return Pergunta(f"De qual projeto? Tenho {nomes}.", _responder(original))
     agora = datetime.now()
     try:
         caminho = gravar.gravar(a, agora=agora)

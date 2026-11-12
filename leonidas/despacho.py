@@ -2,7 +2,7 @@ import logging
 
 import leonidas.skills  # noqa: F401
 from leonidas import cerebro, registry
-from leonidas.confirmacao import Confirmacao, Gerente
+from leonidas.confirmacao import Confirmacao, Gerente, Pergunta
 from leonidas.encerrar import Encerrar
 from leonidas.router import interpretar
 from leonidas.texto import normalizar
@@ -14,7 +14,7 @@ _gerente = Gerente()
 
 def _rodar(intencao) -> str:
     resultado = registry.executar(intencao.skill, intencao.argumentos)
-    if isinstance(resultado, Confirmacao):
+    if isinstance(resultado, (Confirmacao, Pergunta)):
         _gerente.registrar(resultado)
         return resultado.pergunta
     return resultado

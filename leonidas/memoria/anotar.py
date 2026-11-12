@@ -158,3 +158,8 @@ def interpretar(
         texto = _cortar_final(texto, [r for r, pasta in alvos if pasta == projeto])
     texto = _limpar(texto)
     return Anotacao(destino, projeto, texto) if texto else None
+
+
+def projeto_citado(texto: str, projetos: list[Projeto]) -> str | None:
+    """Projeto citado numa resposta curta, como "Reabilita360" ou "no reabilita 360"."""
+    return _projeto_em_qualquer_lugar(_plano(texto), 0, _alvos(projetos))
