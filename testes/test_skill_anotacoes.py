@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from leonidas import despacho, router
+from leonidas.confirmacao import Gerente
 from leonidas.memoria.caderno import Caderno, Gravacao
 from leonidas.skills import anotacoes
 
@@ -51,6 +52,8 @@ class FluxoTeste(unittest.TestCase):
         self.addCleanup(env.stop)
         self.addCleanup(setattr, anotacoes, "_caderno", anotacoes._caderno)
         anotacoes._caderno = Caderno()
+        self.addCleanup(setattr, despacho, "_gerente", despacho._gerente)
+        despacho._gerente = Gerente()
         self.nota(
             "10-Projetos/Leonidas/Leonidas.md",
             "---\ntipo: hub\naliases: [leo, l.e.o]\n---\n\n# Leonidas\n",
@@ -84,6 +87,56 @@ class FluxoTeste(unittest.TestCase):
         resposta = despacho.processar("Decidi usar JWT")
         self.assertTrue(resposta.startswith("De qual projeto?"))
         self.assertIn("Reabilita360", resposta)
+        self.assertEqual(self.ler("10-Projetos/Leonidas/Decisões.md"), "# Decisões\n\n")
+
+    def test_responder_so_o_projeto_grava_a_frase_guardada(self):
+        despacho.processar("Decidi usar JWT")
+        resposta = despacho.processar("Reabilita360")
+        self.assertEqual(resposta, "Anotei em Decisões do Reabilita360: Usar JWT.")
+        conteudo = self.ler("10-Projetos/Reabilita360/Decisões.md")
+        self.assertTrue(conteudo.endswith(": Usar JWT\n"))
+        self.assertEqual(self.ler("10-Projetos/Leonidas/Decisões.md"), "# Decisões\n\n")
+
+    def test_resposta_com_o_nome_falado_com_espaco(self):
+        despacho.processar("Decidi usar JWT")
+        resposta = despacho.processar("reabilita 360")
+        self.assertEqual(resposta, "Anotei em Decisões do Reabilita360: Usar JWT.")
+
+    def test_resposta_pelo_apelido_do_projeto(self):
+        despacho.processar("Decidi usar Ollama")
+        resposta = despacho.processar("Leo")
+        self.assertEqual(resposta, "Anotei em Decisões do Leonidas: Usar Ollama.")
+
+    def test_para_o_projeto_nao_cancela(self):
+        despacho.processar("Decidi usar JWT")
+        resposta = despacho.processar("Para o Reabilita360")
+        self.assertEqual(resposta, "Anotei em Decisões do Reabilita360: Usar JWT.")
+
+    def test_projeto_respondido_vira_o_atual(self):
+        despacho.processar("Decidi usar JWT")
+        despacho.processar("Reabilita360")
+        resposta = despacho.processar("Decidi usar Redis")
+        self.assertEqual(resposta, "Anotei em Decisões do Reabilita360: Usar Redis.")
+
+    def test_resposta_que_nao_e_projeto_repete_e_depois_cancela(self):
+        despacho.processar("Decidi usar JWT")
+        primeira = despacho.processar("banana")
+        self.assertTrue(primeira.startswith("Não entendi. De qual projeto?"))
+        self.assertEqual(despacho.processar("banana"), "Cancelado.")
+        self.assertEqual(self.ler("10-Projetos/Leonidas/Decisões.md"), "# Decisões\n\n")
+        self.assertEqual(self.ler("10-Projetos/Reabilita360/Decisões.md"), "# Decisões\n\n")
+
+    def test_cancela_a_pergunta_de_projeto(self):
+        despacho.processar("Decidi usar JWT")
+        self.assertEqual(despacho.processar("Cancela"), "Cancelado.")
+        self.assertEqual(self.ler("10-Projetos/Leonidas/Decisões.md"), "# Decisões\n\n")
+        self.assertEqual(self.ler("10-Projetos/Reabilita360/Decisões.md"), "# Decisões\n\n")
+
+    def test_comando_novo_descarta_a_pergunta_de_projeto(self):
+        despacho.processar("Decidi usar JWT")
+        resposta = despacho.processar("Anota que preciso comprar um cabo")
+        self.assertEqual(resposta, "Anotei no Inbox: Preciso comprar um cabo.")
+        self.assertEqual(self.ler("10-Projetos/Reabilita360/Decisões.md"), "# Decisões\n\n")
         self.assertEqual(self.ler("10-Projetos/Leonidas/Decisões.md"), "# Decisões\n\n")
 
     def test_anota_sem_destino_vai_ao_inbox(self):
