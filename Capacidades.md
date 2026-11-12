@@ -12,9 +12,9 @@
 - Volta para a pasta aberta antes, na navegação de pastas. Exemplo: “voltar”.
 - Avança para a pasta seguinte, depois de ter voltado. Exemplo: “avançar”.
 - Sobe para a pasta que contém a pasta atual. Exemplo: “pasta acima”.
-- Copia um arquivo ou pasta para outra pasta, pedindo confirmação. Exemplo: “copie o arquivo relatório para Documentos”. Pede confirmação.
-- Move um arquivo ou pasta para outra pasta, pedindo confirmação. Exemplo: “mova o arquivo relatório para Documentos”. Pede confirmação.
-- Manda um arquivo ou pasta para a lixeira, pedindo confirmação. Exemplo: “exclua o arquivo relatório”. Pede confirmação.
+- Copia um arquivo ou pasta para outra pasta. Exemplo: “copie o arquivo relatório para Documentos”. Pede confirmação.
+- Move um arquivo ou pasta para outra pasta. Exemplo: “mova o arquivo relatório para Documentos”. Pede confirmação.
+- Manda um arquivo ou pasta para a lixeira. Exemplo: “exclua o arquivo relatório”. Pede confirmação.
 
 ## computador
 - Informa memória, CPU, disco, internet, IP e processos do computador. Exemplo: “mostre a memória”.

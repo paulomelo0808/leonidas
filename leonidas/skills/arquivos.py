@@ -243,7 +243,7 @@ skill(
     ("tipo", "nome", "destino"),
     True,
     copiar_item,
-    descricao="Copia um arquivo ou pasta para outra pasta, pedindo confirmação.",
+    descricao="Copia um arquivo ou pasta para outra pasta.",
     exemplo="copie o arquivo relatório para Documentos",
 )(copiar_item)
 skill(
@@ -251,7 +251,7 @@ skill(
     ("tipo", "nome", "destino"),
     True,
     mover_item,
-    descricao="Move um arquivo ou pasta para outra pasta, pedindo confirmação.",
+    descricao="Move um arquivo ou pasta para outra pasta.",
     exemplo="mova o arquivo relatório para Documentos",
 )(mover_item)
 skill(
@@ -259,6 +259,6 @@ skill(
     ("tipo", "nome"),
     True,
     excluir_item,
-    descricao="Manda um arquivo ou pasta para a lixeira, pedindo confirmação.",
+    descricao="Manda um arquivo ou pasta para a lixeira.",
     exemplo="exclua o arquivo relatório",
 )(excluir_item)
