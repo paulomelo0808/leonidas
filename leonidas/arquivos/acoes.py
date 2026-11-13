@@ -1,4 +1,4 @@
-"""Copiar, mover e mandar para a lixeira, só dentro da home e sem sobrescrever."""
+"""Copiar, mover, criar, renomear e lixeira, só dentro da home e sem sobrescrever."""
 
 import shutil
 import subprocess
@@ -59,6 +59,60 @@ def mover(origem: Path, pasta: Path, home: Path) -> Path:
         shutil.move(str(origem), str(destino))
     except OSError as erro:
         raise ErroAcao(f"Não consegui mover {origem.name}.") from erro
+    return destino
+
+
+def _nome_valido(nome: str) -> str:
+    nome = nome.strip()
+    if not nome or nome in {".", ".."} or "/" in nome or "\x00" in nome:
+        raise ErroAcao("Esse nome não serve para arquivo ou pasta.")
+    if nome.startswith("."):
+        raise ErroAcao("Não crio nem renomeio para nomes ocultos.")
+    if len(nome.encode()) > 255:
+        raise ErroAcao("Esse nome é grande demais.")
+    return nome
+
+
+def _novo_caminho(nome: str, pasta: Path, home: Path) -> Path:
+    nome = _nome_valido(nome)
+    if not dentro_da_home(pasta, home):
+        raise ErroAcao("Só mexo em arquivos da sua pasta pessoal.")
+    if not pasta.is_dir():
+        raise ErroAcao(f"A pasta {pasta.name} não existe.")
+    novo = pasta / nome
+    if novo.exists() or novo.is_symlink():
+        raise ErroAcao(f"Já existe {nome} em {pasta.name}.")
+    return novo
+
+
+def criar_pasta(nome: str, pasta: Path, home: Path) -> Path:
+    pasta, home = Path(pasta), Path(home)
+    novo = _novo_caminho(nome, pasta, home)
+    try:
+        novo.mkdir()
+    except OSError as erro:
+        raise ErroAcao(f"Não consegui criar {novo.name}.") from erro
+    return novo
+
+
+def criar_arquivo(nome: str, pasta: Path, home: Path) -> Path:
+    pasta, home = Path(pasta), Path(home)
+    novo = _novo_caminho(nome, pasta, home)
+    try:
+        novo.touch(exist_ok=False)
+    except OSError as erro:
+        raise ErroAcao(f"Não consegui criar {novo.name}.") from erro
+    return novo
+
+
+def renomear(origem: Path, novo_nome: str, home: Path) -> Path:
+    origem, home = Path(origem), Path(home)
+    _verificar_origem(origem, home)
+    destino = _novo_caminho(novo_nome, origem.parent, home)
+    try:
+        origem.rename(destino)
+    except OSError as erro:
+        raise ErroAcao(f"Não consegui renomear {origem.name}.") from erro
     return destino
 
 

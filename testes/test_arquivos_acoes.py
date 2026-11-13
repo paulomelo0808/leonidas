@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from leonidas.arquivos.acoes import ErroAcao, copiar, lixeira, mover
+from leonidas.arquivos.acoes import (
+    ErroAcao, copiar, criar_arquivo, criar_pasta, lixeira, mover, renomear,
+)
 
 
 class Base(unittest.TestCase):
@@ -136,6 +138,76 @@ class TestLixeira(Base):
             lixeira(fora, self.home, rodar=lambda *a, **k: chamadas.append(a))
         self.assertEqual(chamadas, [])
 
+
+
+class TestCriar(Base):
+    def test_cria_pasta(self):
+        nova = criar_pasta("Testes", self.destino_dir, self.home)
+        self.assertEqual(nova, self.destino_dir / "Testes")
+        self.assertTrue(nova.is_dir())
+
+    def test_cria_arquivo_vazio(self):
+        novo = criar_arquivo("ideias.txt", self.destino_dir, self.home)
+        self.assertTrue(novo.is_file())
+        self.assertEqual(novo.read_text(), "")
+
+    def test_nao_sobrescreve(self):
+        with self.assertRaises(ErroAcao):
+            criar_arquivo("nota.txt", self.origem_dir, self.home)
+        self.assertEqual(self.arquivo.read_text(), "oi")
+
+    def test_pasta_ja_existente(self):
+        with self.assertRaises(ErroAcao):
+            criar_pasta("A", self.home, self.home)
+
+    def test_nomes_invalidos(self):
+        for nome in ("", "  ", ".", "..", "a/b", ".oculto", "x" * 300):
+            with self.subTest(nome=nome):
+                with self.assertRaises(ErroAcao):
+                    criar_pasta(nome, self.destino_dir, self.home)
+
+    def test_fora_da_home(self):
+        fora = self.raiz / "fora"
+        fora.mkdir()
+        with self.assertRaises(ErroAcao):
+            criar_pasta("X", fora, self.home)
+
+    def test_pasta_inexistente(self):
+        with self.assertRaises(ErroAcao):
+            criar_pasta("X", self.home / "naoexiste", self.home)
+
+
+class TestRenomear(Base):
+    def test_renomeia_arquivo(self):
+        novo = renomear(self.arquivo, "ideia.txt", self.home)
+        self.assertEqual(novo, self.origem_dir / "ideia.txt")
+        self.assertFalse(self.arquivo.exists())
+        self.assertEqual(novo.read_text(), "oi")
+
+    def test_renomeia_pasta(self):
+        novo = renomear(self.destino_dir, "C", self.home)
+        self.assertTrue(novo.is_dir())
+        self.assertFalse(self.destino_dir.exists())
+
+    def test_nao_sobrescreve(self):
+        (self.origem_dir / "outra.txt").write_text("x")
+        with self.assertRaises(ErroAcao):
+            renomear(self.arquivo, "outra.txt", self.home)
+        self.assertTrue(self.arquivo.exists())
+
+    def test_nome_invalido(self):
+        with self.assertRaises(ErroAcao):
+            renomear(self.arquivo, "a/b.txt", self.home)
+
+    def test_origem_fora_da_home(self):
+        fora = self.raiz / "fora.txt"
+        fora.write_text("x")
+        with self.assertRaises(ErroAcao):
+            renomear(fora, "y.txt", self.home)
+
+    def test_pasta_principal_protegida(self):
+        with self.assertRaises(ErroAcao):
+            renomear(self.home, "outra", self.home)
 
 if __name__ == "__main__":
     unittest.main()

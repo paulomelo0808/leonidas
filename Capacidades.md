@@ -27,6 +27,16 @@
 - Repete em voz alta o que você pedir. Exemplo: “repita bom dia”.
 - Encerra o assistente. Exemplo: “sair”.
 
+## outras
+- Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
+- Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
+- Compacta um arquivo ou pasta em zip, ao lado do original, até 500 MB. Exemplo: “compacte a pasta Projeto”.
+- Cria uma pasta ou um arquivo vazio, na pasta atual ou na pasta dita. Exemplo: “crie a pasta Testes dentro de Documentos”.
+- Esvazia a lixeira de vez, dizendo quantos itens serão apagados. Exemplo: “esvazie a lixeira”. Pede confirmação.
+- Extrai um zip ou tar para uma pasta nova ao lado dele, até 500 MB. Exemplo: “extraia o arquivo pacote”.
+- Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.
+- Renomeia um arquivo ou pasta. Exemplo: “renomeie o arquivo relatório para Final”. Pede confirmação.
+
 ## consultas do Hermes
 - status_ram: Informa quanto de memória RAM do computador está em uso.
 - status_cpu: Informa o uso atual da CPU (processador) do computador.

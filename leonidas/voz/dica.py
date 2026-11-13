@@ -9,8 +9,10 @@ VERBOS = (
     "Abra, feche, maximize, minimize, restaure, copie, mova, exclua, apague, "
     "pasta, arquivo, Downloads, Documentos, Leonidas, README, requirements, git status, "
     "anota, decidi, coloca em decisões, arquitetura, estado atual, próximo passo, "
-    "desfaz a anotação"
+    "desfaz a anotação, "
+    "crie, renomeie, compacte, extraia, recupere, esvazie, lixeira, "
 )
+
 
 LIMITE_CARACTERES = 500  # o Whisper aproveita ~224 tokens da dica
 MAXIMO_NOME = 20

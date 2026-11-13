@@ -3,25 +3,143 @@ from leonidas.status.itens import PADRAO_ITENS
 
 _VERBOS_JANELA = "|".join(sorted(VERBOS, key=len, reverse=True))
 
+
+# ============================================================
+# IDENTIFICAÇÃO DO ASSISTENTE
+# ============================================================
+
 _LEO = r"l\.? ?[eé]\.? ?o\.?|leonidas"
-_VERBO_STATUS = r"quanto|quanta|como|qual|quais|mostre|mostra|me mostre|me mostra|veja|ver"
-_PREENCHE = (r"de|da|do|dos|das|o|a|os|as|e|um|uma|meu|minha|esta|estao|estou|usando|uso|"
-    r"usado|usada|sendo|tenho|tem|livre|livres|no|na|em|agora|atual|ocupado|ocupada")
+
+
+# ============================================================
+# CONSULTA DE STATUS DO SISTEMA
+# ============================================================
+
+_VERBO_STATUS = (
+    r"quanto|quanta|como|qual|quais|"
+    r"mostre|mostra|me mostre|me mostra|veja|ver"
+)
+
+_PREENCHE = (
+    r"de|da|do|dos|das|o|a|os|as|e|um|uma|"
+    r"meu|minha|esta|estao|estou|usando|uso|"
+    r"usado|usada|sendo|tenho|tem|livre|livres|"
+    r"no|na|em|agora|atual|ocupado|ocupada"
+)
+
+
+# ============================================================
+# OPERAÇÕES COM ARQUIVOS E PASTAS
+# ============================================================
+
+# Abrir
 _ABRE = r"abre|abra|abrir"
+
+# Copiar
 _COPIA = r"copia|copie|copiar"
+
+# Mover
 _MOVE = r"move|mova|mover"
-_APAGA = (    
-    r"exclui|exclua|excluir|apaga|apague|apagar|deleta|delete|deletar|"
-    r"remove|remova|remover")
+
+# Excluir
+_APAGA = (
+    r"exclui|exclua|excluir|"
+    r"apaga|apague|apagar|"
+    r"deleta|delete|deletar|"
+    r"remove|remova|remover"
+)
+
+# Criar
+_CRIA = r"cria|crie|criar"
+
+# Renomear
+_RENOMEIA = r"renomeia|renomeie|renomear"
+
+
+# ============================================================
+# LIXEIRA E RECUPERAÇÃO
+# ============================================================
+
+# Esvaziar lixeira
+_ESVAZIA = r"esvazia|esvazie|esvaziar"
+
+# Recuperar arquivos
+_RECUPERA = r"recupera|recupere|recuperar"
+
+# Identificação do último item excluído
+_ULTIMO = (
+    r"(?:(?:o|a) )?(?:ultimo|ultima)(?: (?:arquivo|pasta|item))?"
+    r"(?: (?:excluido|excluida|apagado|apagada))?(?: da lixeira)?"
+)
+
+
+# ============================================================
+# COMPACTAÇÃO E EXTRAÇÃO
+# ============================================================
+
+_COMPACTA = r"compacta|compacte|compactar"
+
+_EXTRAI = (
+    r"extrai|extraia|extrair|"
+    r"descompacta|descompacte|descompactar"
+)
+
+
+# ============================================================
+# ESTRUTURA DOS COMANDOS DE ARQUIVOS
+# ============================================================
+
+# Identificação do tipo de item
 _ITEM = r"(?:(?:o|a|os|as) )?(?P<tipo>arquivo|pasta) "
+
+# Identificação do destino
 _PARA = r" (?:para|pra) (?P<destino>.+)$"
-_ANOTAR = r"anota|anote|anotar|registra|registre|registrar"
-_COLOCAR = r"coloca|coloque|colocar|poe|ponha|adiciona|adicione|adicionar|salva|salve|salvar"
-_NOTAS = r"decisoes|decisao|arquitetura|estado atual|proximos? passos?|proximas? etapas?"
-_COPULA = r"e|sera|serao|esta|estao|vai ser|sao"
-_NOTA_ANTES = r"(?:(?:a|o) )?(?:nota (?:de |do |da )?)?"
+
+
+# ============================================================
+# ANOTAÇÕES E REGISTROS
+# ============================================================
+
+# Verbos para registrar informações
+_ANOTAR = (
+    r"anota|anote|anotar|"
+    r"registra|registre|registrar"
+)
+
+# Verbos para adicionar ou salvar informações
+_COLOCAR = (
+    r"coloca|coloque|colocar|"
+    r"poe|ponha|"
+    r"adiciona|adicione|adicionar|"
+    r"salva|salve|salvar"
+)
+
+# Categorias de anotações reconhecidas
+_NOTAS = (
+    r"decisoes|decisao|"
+    r"arquitetura|"
+    r"estado atual|"
+    r"proximos? passos?|"
+    r"proximas? etapas?"
+)
+
+# Verbos de ligação
+_COPULA = (
+    r"e|sera|serao|"
+    r"esta|estao|"
+    r"vai ser|sao"
+)
+
+# Estrutura para identificação de notas
+_NOTA_ANTES = (
+    r"(?:(?:a|o) )?(?:nota (?:de |do |da )?)?"
+)
+
 
 REGRAS = [
+    # ============================================================
+    # ENCERRAMENTO DO ASSISTENTE
+    # ============================================================
     (
         r"^(sair|sai|desligar|desliga|desligue|encerrar|encerra|encerre|parar|pare)"
         r"(?: (?:o |a )?(?:assistente|leonidas|leo))?$",
@@ -31,10 +149,18 @@ REGRAS = [
         r"^(fecha|feche|fechar) (?:o |a )?(?:assistente|leonidas|leo)$",
         "sair",
     ),
+
+    # ============================================================
+    # REPETIÇÃO DE TEXTO
+    # ============================================================
     (
         r"^(repete|repita|diga|fale) (?P<texto>.+)$",
         "eco",
     ),
+
+    # ============================================================
+    # ANOTAÇÕES E MEMÓRIA
+    # ============================================================
     (
         rf"^(?:(?:{_ANOTAR})\b"
         rf"|(?:{_COLOCAR}) (?:em|no|na|nas|nos) {_NOTA_ANTES}(?:{_NOTAS})\b"
@@ -48,11 +174,21 @@ REGRAS = [
         r"(?:a )?(?:ultima )?a?notacao$",
         "desfazer_anotacao",
     ),
+
+    # ============================================================
+    # NAVEGAÇÃO ENTRE PASTAS
+    # ============================================================
+    # Voltar
     (
         r"^(?:volta|volte|voltar)(?: (?:para )?(?:a )?(?:pasta )?anterior)?$",
         "voltar",
     ),
-    (r"^(?:(?:abre|abra|abrir) )?(?:a )?pasta anterior$", "voltar"),
+    (
+        r"^(?:(?:abre|abra|abrir) )?(?:a )?pasta anterior$",
+        "voltar",
+    ),
+
+    # Avançar
     (
         r"^(?:avanca|avance|avancar)"
         r"(?: (?:para )?(?:a )?(?:(?:pasta )?(?:seguinte|proxima)|(?:seguinte|proxima) pasta))?$",
@@ -63,22 +199,105 @@ REGRAS = [
         r"(?:pasta (?:seguinte|proxima)|(?:seguinte|proxima) pasta)$",
         "avancar",
     ),
+
+    # Subir para a pasta superior
     (
         r"^(?:(?:abre|abra|abrir|va|vai|ir) )?(?:(?:para|pra) )?(?:a )?"
         r"pasta (?:acima|de cima|pai|superior)$",
         "pasta_acima",
     ),
-    (r"^(?:sobe|suba|subir)(?: (?:uma|um|1) (?:pasta|nivel))?$", "pasta_acima"),
-    (rf"^(?:{_ABRE}) (?:(?:a|as) )?pasta (?P<nome>.+)$", "abrir_pasta"),
-    (rf"^(?:{_ABRE}) (?:(?:o|os) )?arquivo (?P<nome>.+)$", "abrir_arquivo"),
-    (rf"^(?:{_COPIA}) {_ITEM}(?P<nome>.+?){_PARA}", "copiar"),
-    (rf"^(?:{_MOVE}) {_ITEM}(?P<nome>.+?){_PARA}", "mover"),
-    (rf"^(?:{_APAGA}) {_ITEM}(?P<nome>.+)$", "excluir"),
+    (
+        r"^(?:sobe|suba|subir)(?: (?:uma|um|1) (?:pasta|nivel))?$",
+        "pasta_acima",
+    ),
+
+    (rf"^(?:{_ABRE}) {_ITEM}(?P<resto>.+ (?:no|na|nos|nas|com|em) .+)$", "abrir_com"),
+
+    # ============================================================
+    # GERENCIAMENTO DE ARQUIVOS E PASTAS
+    # ============================================================
+    # Abrir
+    (
+        rf"^(?:{_ABRE}) (?:(?:a|as) )?pasta (?P<nome>.+)$",
+        "abrir_pasta",
+    ),
+    (
+        rf"^(?:{_ABRE}) (?:(?:o|os) )?arquivo (?P<nome>.+)$",
+        "abrir_arquivo",
+    ),
+
+    # Copiar e mover
+    (
+        rf"^(?:{_COPIA}) {_ITEM}(?P<nome>.+?){_PARA}",
+        "copiar",
+    ),
+    (
+        rf"^(?:{_MOVE}) {_ITEM}(?P<nome>.+?){_PARA}",
+        "mover",
+    ),
+
+    # Excluir
+    (
+        rf"^(?:{_APAGA}) {_ITEM}(?P<nome>.+)$",
+        "excluir",
+    ),
+
+    # Criar
+    (
+        rf"^(?:{_CRIA}) (?:(?:um|uma|a|o) )?(?:(?:novo|nova) )?(?P<tipo>pasta|arquivo) .+(?P<original>)$",
+        "criar",
+    ),
+
+    # Renomear
+    (
+        rf"^(?:{_RENOMEIA}) {_ITEM}(?P<nome>.+?) (?:para|pra) .+(?P<original>)$",
+        "renomear",
+    ),
+
+    # ============================================================
+    # LIXEIRA E RECUPERAÇÃO
+    # ============================================================
+    (
+        rf"^(?:{_ABRE}) (?:a )?lixeira$",
+        "abrir_lixeira",
+    ),
+    (
+        rf"^(?:{_ESVAZIA}) (?:a )?lixeira$",
+        "esvaziar_lixeira",
+    ),
+    (
+        rf"^(?:{_RECUPERA}) {_ULTIMO}$",
+        "recuperar_ultimo",
+    ),
+    (
+        r"^(?:desfaz|desfaca|desfazer) (?:a )?(?:ultima )?exclusao$",
+        "recuperar_ultimo",
+    ),
+
+    # ============================================================
+    # COMPACTAÇÃO E EXTRAÇÃO
+    # ============================================================
+    (
+        rf"^(?:{_COMPACTA}) {_ITEM}(?P<nome>.+)$",
+        "compactar",
+    ),
+    (
+        rf"^(?:{_EXTRAI}) (?:(?:o|os) )?arquivo (?P<nome>.+)$",
+        "extrair",
+    ),
+
+    # ============================================================
+    # ABERTURA DE APLICATIVOS
+    # ============================================================
     (
         r"^(abre|abra|abrir|inicia|inicie|iniciar|executa|execute) "
         r"(o |a |os |as )?(?P<nome>.+)$",
         "abrir_app",
     ),
+
+    # ============================================================
+    # CONTROLE DE JANELAS
+    # ============================================================
     (
         rf"^(?P<acao>{_VERBOS_JANELA})"
         r"(?: (?:(?:o|a|os|as) )?(?P<alvo>.+))?$",
@@ -88,6 +307,10 @@ REGRAS = [
         r"^(fecha|feche|fechar) (?:(?:o|a|os|as) )?(?P<alvo>.+)$",
         "fechar",
     ),
+
+    # ============================================================
+    # CONSULTA DE STATUS DO SISTEMA
+    # ============================================================
     (
         rf"^(?:{_VERBO_STATUS})(?: (?:{_PREENCHE}))* (?P<item>{PADRAO_ITENS})"
         rf"(?: (?:{_PREENCHE}|{PADRAO_ITENS}))*$",
@@ -98,6 +321,10 @@ REGRAS = [
         rf"(?P<item>internet|conex[aã]o|{_LEO}) (?:est[aá] )?funcionando$",
         "status",
     ),
+
+    # ============================================================
+    # VERIFICAÇÃO DE APLICATIVOS EM EXECUÇÃO
+    # ============================================================
     (
         r"^(?:verifique|verifica|verificar|confira|confere|conferir|veja|ve) se "
         r"(?:(?:o|a|os|as) )?(?P<nome>.+?) est[aá] (?:aberto|aberta|rodando)$",
