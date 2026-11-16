@@ -188,16 +188,45 @@ def pasta_acima() -> str:
     return f"Subindo para {pai.name}."
     
 
+# Jeitos de dizer "a pasta em que estou" e "a pasta de cima" como destino.
+_AQUI = {"aqui", "esta pasta", "essa pasta", "pasta atual", "a pasta atual"}
+_ACIMA = {
+    "cima", "pasta acima", "a pasta acima", "pasta de cima", "a pasta de cima", "pasta pai",
+}
+
+
+def _origem(tipo: str, nome: str) -> Path | str:
+    """O item a mexer: procura primeiro na pasta atual e depois no resto da home."""
+    return _um(tipo, nome, navegando=True)
+
+
+def _de(origem: Path) -> str:
+    """Onde o item está, para a pergunta de confirmação: "nota.txt, da pasta Origem,"."""
+    return f"{origem.name}, da pasta {origem.parent.name},"
+
+
+def _pasta_destino(destino: str, origem: Path) -> Path | str:
+    """A pasta de destino: "aqui", "pasta acima", um caminho com "barra" ou um nome."""
+    if destino in _AQUI:
+        return _navegacao.atual() or "Abra uma pasta primeiro."
+    if destino in _ACIMA:
+        pai = (_navegacao.atual() or origem.parent).parent
+        if not dentro_da_home(pai, _home()):
+            return "Não há pasta acima; já estou na pasta pessoal."
+        return pai
+    return _um("pasta", destino, navegando=True)
+
+
 def copiar_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
-    origem = _um(tipo, nome)
+    origem = _origem(tipo, nome)
     if isinstance(origem, str):
         return origem
-    pasta = _um("pasta", destino)
+    pasta = _pasta_destino(destino, origem)
     if isinstance(pasta, str):
         return pasta
     home = _home()
     return Confirmacao(
-        f"Copiar {origem.name} para {pasta.name}? Diga sim ou não.",
+        f"Copiar {_de(origem)} para {pasta.name}? Diga sim ou não.",
         lambda: _executar(
             lambda: acoes.copiar(origem, pasta, home),
             f"Copiei {origem.name} para {pasta.name}.",
@@ -206,15 +235,15 @@ def copiar_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
 
 
 def mover_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
-    origem = _um(tipo, nome)
+    origem = _origem(tipo, nome)
     if isinstance(origem, str):
         return origem
-    pasta = _um("pasta", destino)
+    pasta = _pasta_destino(destino, origem)
     if isinstance(pasta, str):
         return pasta
     home = _home()
     return Confirmacao(
-        f"Mover {origem.name} para {pasta.name}? Diga sim ou não.",
+        f"Mover {_de(origem)} para {pasta.name}? Diga sim ou não.",
         lambda: _executar(
             lambda: acoes.mover(origem, pasta, home),
             f"Movi {origem.name} para {pasta.name}.",
@@ -223,19 +252,19 @@ def mover_item(tipo: str, nome: str, destino: str) -> str | Confirmacao:
 
 
 def excluir_item(tipo: str, nome: str) -> str | Confirmacao:
-    origem = _um(tipo, nome)
+    origem = _origem(tipo, nome)
     if isinstance(origem, str):
         return origem
     home = _home()
     return Confirmacao(
-        f"Mandar {origem.name} para a lixeira? Diga sim ou não.",
+        f"Mandar {_de(origem)} para a lixeira? Diga sim ou não.",
         lambda: _executar(
             lambda: acoes.lixeira(origem, home),
             f"Mandei {origem.name} para a lixeira.",
         ),
     )
 
-
+    
 # A própria skill monta a pergunta: por voz o despacho usa a prévia no lugar
 # da confirmação genérica, e por texto a skill devolve a mesma Confirmacao.
 skill(
@@ -243,7 +272,7 @@ skill(
     ("tipo", "nome", "destino"),
     True,
     copiar_item,
-    descricao="Copia um arquivo ou pasta para outra pasta.",
+    descricao="Copia um arquivo ou pasta para outra pasta; também aceita 'aqui' (a pasta atual) e 'a pasta acima'.",
     exemplo="copie o arquivo relatório para Documentos",
 )(copiar_item)
 skill(
@@ -251,7 +280,7 @@ skill(
     ("tipo", "nome", "destino"),
     True,
     mover_item,
-    descricao="Move um arquivo ou pasta para outra pasta.",
+    descricao="Move um arquivo ou pasta para outra pasta; também aceita 'aqui' (a pasta atual) e 'a pasta acima'.",
     exemplo="mova o arquivo relatório para Documentos",
 )(mover_item)
 skill(
@@ -259,6 +288,6 @@ skill(
     ("tipo", "nome"),
     True,
     excluir_item,
-    descricao="Manda um arquivo ou pasta para a lixeira.",
+    descricao="Manda um arquivo ou pasta para a lixeira, dizendo de qual pasta ele sai.",
     exemplo="exclua o arquivo relatório",
 )(excluir_item)

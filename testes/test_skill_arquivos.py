@@ -118,7 +118,7 @@ class TestAbrir(Base):
 class TestCopiar(Base):
     def test_pergunta_e_depois_copia(self):
         pergunta = self.falar("copie o arquivo nota para destino")
-        self.assertEqual(pergunta, "Copiar nota.txt para Destino? Diga sim ou não.")
+        self.assertEqual(pergunta, "Copiar nota.txt, da pasta Origem, para Destino? Diga sim ou não.")
         self.assertFalse((self.destino / "nota.txt").exists())
         self.assertEqual(self.falar("sim"), "Copiei nota.txt para Destino.")
         self.assertEqual((self.destino / "nota.txt").read_text(), "oi")
@@ -165,7 +165,7 @@ class TestCopiar(Base):
 class TestMover(Base):
     def test_pergunta_e_move(self):
         pergunta = self.falar("mova o arquivo nota para destino")
-        self.assertEqual(pergunta, "Mover nota.txt para Destino? Diga sim ou não.")
+        self.assertEqual(pergunta, "Mover nota.txt, da pasta Origem, para Destino? Diga sim ou não.")
         self.assertTrue(self.nota.exists())
         self.assertEqual(self.falar("sim"), "Movi nota.txt para Destino.")
         self.assertFalse(self.nota.exists())
@@ -182,7 +182,7 @@ class TestExcluir(Base):
         with mock.patch("leonidas.arquivos.acoes.lixeira") as lixeira:
             pergunta = self.falar("exclua o arquivo nota")
             self.assertEqual(
-                pergunta, "Mandar nota.txt para a lixeira? Diga sim ou não."
+                pergunta, "Mandar nota.txt, da pasta Origem, para a lixeira? Diga sim ou não."
             )
             lixeira.assert_not_called()
             self.assertEqual(self.falar("sim"), "Mandei nota.txt para a lixeira.")

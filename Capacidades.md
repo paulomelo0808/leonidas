@@ -12,9 +12,9 @@
 - Volta para a pasta aberta antes, na navegação de pastas. Exemplo: “voltar”.
 - Avança para a pasta seguinte, depois de ter voltado. Exemplo: “avançar”.
 - Sobe para a pasta que contém a pasta atual. Exemplo: “pasta acima”.
-- Copia um arquivo ou pasta para outra pasta. Exemplo: “copie o arquivo relatório para Documentos”. Pede confirmação.
-- Move um arquivo ou pasta para outra pasta. Exemplo: “mova o arquivo relatório para Documentos”. Pede confirmação.
-- Manda um arquivo ou pasta para a lixeira. Exemplo: “exclua o arquivo relatório”. Pede confirmação.
+- Copia um arquivo ou pasta para outra pasta; também aceita 'aqui' (a pasta atual) e 'a pasta acima'. Exemplo: “copie o arquivo relatório para Documentos”. Pede confirmação.
+- Move um arquivo ou pasta para outra pasta; também aceita 'aqui' (a pasta atual) e 'a pasta acima'. Exemplo: “mova o arquivo relatório para Documentos”. Pede confirmação.
+- Manda um arquivo ou pasta para a lixeira, dizendo de qual pasta ele sai. Exemplo: “exclua o arquivo relatório”. Pede confirmação.
 
 ## computador
 - Informa memória, CPU, disco, internet, IP e processos do computador. Exemplo: “mostre a memória”.
@@ -28,10 +28,14 @@
 - Encerra o assistente. Exemplo: “sair”.
 
 ## outras
+- Abre um programa na pasta atual da navegação; o terminal abre dentro dela. Exemplo: “abra o Zed aqui”.
 - Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
 - Compacta um arquivo ou pasta em zip, ao lado do original, até 500 MB. Exemplo: “compacte a pasta Projeto”.
+- Copia para a área de transferência o caminho de um arquivo ou pasta. Exemplo: “copie o caminho do arquivo relatório”.
+- Copia para a área de transferência o caminho da pasta atual. Exemplo: “copie o caminho da pasta atual”.
 - Cria uma pasta ou um arquivo vazio, na pasta atual ou na pasta dita. Exemplo: “crie a pasta Testes dentro de Documentos”.
+- Esquece a pasta atual e o histórico da navegação por voz. Exemplo: “esqueça a pasta atual”.
 - Esvazia a lixeira de vez, dizendo quantos itens serão apagados. Exemplo: “esvazie a lixeira”. Pede confirmação.
 - Extrai um zip ou tar para uma pasta nova ao lado dele, até 500 MB. Exemplo: “extraia o arquivo pacote”.
 - Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.

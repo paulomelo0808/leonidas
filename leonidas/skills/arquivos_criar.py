@@ -46,7 +46,7 @@ def criar(tipo: str, original: str) -> str:
 
 
 def renomear_item(tipo: str, nome: str, original: str) -> str | Confirmacao:
-    origem = base._um(tipo, nome)
+    origem = base._origem(tipo, nome)
     if isinstance(origem, str):
         return origem
     novo = frase.interpretar_renomear(original, tipo)
@@ -56,7 +56,7 @@ def renomear_item(tipo: str, nome: str, original: str) -> str | Confirmacao:
         novo += origem.suffix  # sem extensão dita, fica a do arquivo
     home = base._home()
     return Confirmacao(
-        f"Renomear {origem.name} para {novo}? Diga sim ou não.",
+        f"Renomear {base._de(origem)} para {novo}? Diga sim ou não.",
         lambda: base._executar(
             lambda: acoes.renomear(origem, novo, home),
             f"Renomeei {origem.name} para {novo}.",

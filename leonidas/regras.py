@@ -286,6 +286,12 @@ REGRAS = [
         "extrair",
     ),
 
+    (r"^(?:esquece|esqueca|esquecer) (?:(?:a|essa|esta) )?(?:pasta(?: atual)?|navegacao)$", "esquecer_pasta"),
+
+    (rf"^(?:{_ABRE}) (?:(?:o|a) )?(?!(?:pasta|arquivo) )(?P<app>.+?) aqui$", "abrir_aqui"),
+    (rf"^(?:{_COPIA}) (?:o )?caminho(?: (?:da |desta |dessa )?(?:pasta )?(?:atual|aqui))?$", "copiar_caminho_atual"),
+    (rf"^(?:{_COPIA}) (?:o )?caminho (?:d[aeo]s? )?{_ITEM}(?P<nome>.+)$", "copiar_caminho"),
+
     # ============================================================
     # ABERTURA DE APLICATIVOS
     # ============================================================

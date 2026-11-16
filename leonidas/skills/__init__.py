@@ -11,4 +11,5 @@ from leonidas.skills import (  # noqa: F401
     sair,
     status,
     arquivos_abrir_com,
+    arquivos_aqui,
 )

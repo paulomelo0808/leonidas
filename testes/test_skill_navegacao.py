@@ -131,13 +131,13 @@ class TestNavegarPorVoz(Base):
         self.falar("abra a pasta imagens")
         self.assertEqual(self.aberto[-1], self.imagens)
 
-    def test_copiar_continua_exigindo_nome_global(self):
+    def test_copiar_acha_o_arquivo_fora_da_pasta_atual(self):
         (self.home / "Origem").mkdir()
         (self.home / "Origem" / "nota.txt").write_text("oi")
         (self.home / "Destino").mkdir()
         self.falar("abra a pasta destino")
         pergunta = self.falar("copie o arquivo nota para destino")
-        self.assertIn("Copiar nota.txt para Destino?", pergunta)
+        self.assertIn("Copiar nota.txt, da pasta Origem, para Destino?", pergunta)
 
 
 class TestVoltarEAcima(Base):
