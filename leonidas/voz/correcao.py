@@ -15,6 +15,7 @@ CORRECOES = {
     "baja": "barra",
     "ambrapasta": "abra pasta",
     "ambra": "abra",
+    "apasta": "a pasta",
     "avonsach": "avançar",
     "avonçar": "avançar",
     "avonça": "avançar",
