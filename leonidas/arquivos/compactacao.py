@@ -10,6 +10,7 @@ from pathlib import Path
 
 from leonidas.arquivos.acoes import ErroAcao
 from leonidas.arquivos.raizes import dentro_da_home
+from leonidas.arquivos import acoes, historico
 
 LIMITE = 500 * 1024 * 1024  # bytes; acima disso não é tarefa para fazer por voz
 _TAR = (".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".tar")
@@ -82,6 +83,14 @@ def compactar(origem: Path, home: Path, limite: int = LIMITE) -> Path:
     except OSError as erro:
         parcial.unlink(missing_ok=True)
         raise ErroAcao(f"Não consegui compactar {origem.name}.") from erro
+    historico.HISTORICO.registrar(
+        acoes.entrada_do_criado(
+            destino,
+            home,
+            f"Desfazer: mandar {destino.name}, que acabei de criar, para a lixeira?",
+            f"Mandei {destino.name} para a lixeira.",
+        )
+    )
     return destino
 
 
@@ -147,4 +156,12 @@ def extrair(arquivo: Path, home: Path, limite: int = LIMITE) -> Path:
     ) as erro:
         shutil.rmtree(temporaria, ignore_errors=True)
         raise ErroAcao(f"Não consegui extrair {arquivo.name}.") from erro
+    historico.HISTORICO.registrar(
+        acoes.entrada_do_criado(
+            destino,
+            home,
+            f"Desfazer: mandar a pasta {destino.name}, que acabei de extrair, para a lixeira?",
+            f"Mandei a pasta {destino.name} para a lixeira.",
+        )
+    )
     return destino

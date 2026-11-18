@@ -306,6 +306,7 @@ REGRAS = [
     (rf"^(?:chama|chame|chamar|salva|salve|salvar) (?:(?:esta|essa|a) )?pasta(?: atual)? (?:de|como) (?P<apelido>.+)$", "criar_atalho"),
     (r"^(?:esquece|esqueca|esquecer|apaga|apague|apagar|remove|remova|remover) (?:o )?atalho (?P<apelido>.+)$", "esquecer_atalho"),
     (r"^(?:quais|liste|lista|listar)(?: sao)?(?: (?:os|meus|os meus))? atalhos(?: (?:que )?eu tenho)?$", "listar_atalhos"),
+    (r"^(?:desfaz|desfaca|desfazer) (?:(?:(?:a|essa|esta) )?(?:ultima )?(?:acao|operacao|alteracao)|isso)$", "desfazer_acao"),
 
     (rf"^(?:{_MOVE}) {_TODOS} (?P<origem>.+?){_PARA}", "mover_lote"),
     (rf"^(?:{_COPIA}) {_TODOS} (?P<origem>.+?){_PARA}", "copiar_lote"),

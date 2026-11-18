@@ -39,6 +39,7 @@
 - Copia para outra pasta todos os arquivos de uma categoria (PDFs, imagens...) do primeiro nível de uma pasta. Exemplo: “copie todas as imagens da pasta atual para Fotos”. Pede confirmação.
 - Cria uma pasta ou um arquivo vazio, na pasta atual ou na pasta dita. Exemplo: “crie a pasta Testes dentro de Documentos”.
 - Dá um apelido à pasta atual, para abri-la ou usá-la como destino só pelo apelido. Exemplo: “chame esta pasta de projetos”.
+- Desfaz a última ação com arquivos ou pastas (copiar, mover, criar, renomear, excluir, compactar, extrair), se foi há menos de 30 minutos. Exemplo: “desfaça a última ação”. Pede confirmação.
 - Apaga um atalho de pasta; a pasta em si não é mexida. Exemplo: “esqueça o atalho projetos”.
 - Esquece a pasta atual e o histórico da navegação por voz. Exemplo: “esqueça a pasta atual”.
 - Esvazia a lixeira de vez, dizendo quantos itens serão apagados. Exemplo: “esvazie a lixeira”. Pede confirmação.

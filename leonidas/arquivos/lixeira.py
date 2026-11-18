@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
+from leonidas.arquivos import acoes, historico
 from leonidas.arquivos.acoes import ErroAcao
 from leonidas.arquivos.raizes import dentro_da_home
 
@@ -109,6 +110,13 @@ def recuperar(item: ItemLixeira, home: Path, rodar=subprocess.run) -> Path:
         ["gio", "trash", "--restore", "--", "trash:///" + quote(item.nome)],
         rodar,
         f"Não consegui recuperar {original.name}.",
+    )
+    historico.HISTORICO.registrar(
+        historico.Entrada(
+            f"Desfazer: mandar {original.name} de volta para a lixeira?",
+            f"Mandei {original.name} de volta para a lixeira.",
+            lambda: acoes.lixeira(original, home),
+        )
     )
     return original
 

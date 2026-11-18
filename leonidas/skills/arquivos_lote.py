@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from leonidas.arquivos import acoes, lote
+from leonidas.arquivos import acoes, historico, lote
 from leonidas.arquivos.raizes import dentro_da_home
 from leonidas.confirmacao import Confirmacao
 from leonidas.registry import skill
@@ -51,6 +51,24 @@ def _relatar(passado: str, tipo: lote.Categoria, total: int, resultado, alvo: Pa
     return texto
 
 
+def _executar_lote(verbo, passado, operacao, tipo, itens, pasta, alvo, home) -> str:
+    with historico.HISTORICO.agrupar() as grupo:
+        resultado = lote.executar(operacao, itens, alvo, home)
+        feitos = resultado.feitos
+        if feitos and verbo == "Mover":
+            grupo.descrever(
+                f"Desfazer: mover de volta {_quantos(tipo, feitos)} para {pasta.name}?",
+                f"Voltei {_quantos(tipo, feitos)} para {pasta.name}.",
+            )
+        elif feitos:
+            copias = "1 cópia feita" if feitos == 1 else f"{feitos} cópias feitas"
+            grupo.descrever(
+                f"Desfazer: mandar para a lixeira {copias} em {alvo.name}?",
+                "Mandei as cópias para a lixeira.",
+            )
+    return _relatar(passado, tipo, len(itens), resultado, alvo)
+
+
 def _montar(verbo, passado, operacao, categoria, origem, destino) -> str | Confirmacao:
     tipo = lote.categoria(categoria)
     if tipo is None:
@@ -71,9 +89,7 @@ def _montar(verbo, passado, operacao, categoria, origem, destino) -> str | Confi
     home = base._home()
     return Confirmacao(
         f"{verbo} {_quantos(tipo, len(itens))} de {pasta.name} para {alvo.name}? Diga sim ou não.",
-        lambda: _relatar(
-            passado, tipo, len(itens), lote.executar(operacao, itens, alvo, home), alvo
-        ),
+        lambda: _executar_lote(verbo, passado, operacao, tipo, itens, pasta, alvo, home),
     )
 
 
