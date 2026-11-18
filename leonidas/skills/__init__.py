@@ -4,6 +4,7 @@ from leonidas.skills import (  # noqa: F401
     arquivos,
     arquivos_compactar,
     arquivos_criar,
+    arquivos_lote,
     arquivos_lixeira,
     eco,
     fechar,
@@ -12,4 +13,7 @@ from leonidas.skills import (  # noqa: F401
     status,
     arquivos_abrir_com,
     arquivos_aqui,
+    arquivos_achar,
+    arquivos_atalhos,
+    arquivos_medir,
 )

@@ -55,6 +55,12 @@ _CRIA = r"cria|crie|criar"
 # Renomear
 _RENOMEIA = r"renomeia|renomeie|renomear"
 
+_TAMANHO = r"quanto (?:ocupa|pesa)|qual (?:e )?o tamanho"
+_ESTA = r"(?:(?:d?esta|d?essa|da|a) pasta(?: atual)?|aqui)"
+_QUANTOS = r"quantos (?:arquivos|itens) (?:tem|ha|existem)"
+_NESTA = r"(?:(?:na|nesta|nessa) pasta(?: atual)?|aqui)"
+_TODOS = r"(?:todos|todas) (?:(?:os|as) )?(?P<categoria>\w+)"
+
 
 # ============================================================
 # LIXEIRA E RECUPERAÇÃO
@@ -291,7 +297,18 @@ REGRAS = [
     (rf"^(?:{_ABRE}) (?:(?:o|a) )?(?!(?:pasta|arquivo) )(?P<app>.+?) aqui$", "abrir_aqui"),
     (rf"^(?:{_COPIA}) (?:o )?caminho(?: (?:da |desta |dessa )?(?:pasta )?(?:atual|aqui))?$", "copiar_caminho_atual"),
     (rf"^(?:{_COPIA}) (?:o )?caminho (?:d[aeo]s? )?{_ITEM}(?P<nome>.+)$", "copiar_caminho"),
+    (rf"^(?:{_TAMANHO}) {_ESTA}$", "tamanho_atual"),
+    (rf"^(?:{_TAMANHO}) (?:d[aeo]s? )?{_ITEM}(?P<nome>.+)$", "tamanho"),
+    (rf"^{_QUANTOS} {_NESTA}$", "contar_atual"),
+    (rf"^{_QUANTOS} (?:na|em) pasta (?P<nome>.+)$", "contar"),
+    (rf"^onde (?:esta|fica|ficam) {_ITEM}(?P<nome>.+)$", "onde_esta"),
 
+    (rf"^(?:chama|chame|chamar|salva|salve|salvar) (?:(?:esta|essa|a) )?pasta(?: atual)? (?:de|como) (?P<apelido>.+)$", "criar_atalho"),
+    (r"^(?:esquece|esqueca|esquecer|apaga|apague|apagar|remove|remova|remover) (?:o )?atalho (?P<apelido>.+)$", "esquecer_atalho"),
+    (r"^(?:quais|liste|lista|listar)(?: sao)?(?: (?:os|meus|os meus))? atalhos(?: (?:que )?eu tenho)?$", "listar_atalhos"),
+
+    (rf"^(?:{_MOVE}) {_TODOS} (?P<origem>.+?){_PARA}", "mover_lote"),
+    (rf"^(?:{_COPIA}) {_TODOS} (?P<origem>.+?){_PARA}", "copiar_lote"),
     # ============================================================
     # ABERTURA DE APLICATIVOS
     # ============================================================

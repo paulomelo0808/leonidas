@@ -5,6 +5,7 @@ from pathlib import Path
 from leonidas.arquivos import acoes, alvo, navegacao
 from leonidas.arquivos.abrir import abrir as abrir_caminho
 from leonidas.arquivos.acoes import ErroAcao
+from leonidas.arquivos.atalhos import Atalhos
 from leonidas.arquivos.janela_arquivos import JanelaArquivos
 from leonidas.arquivos.raizes import dentro_da_home
 from leonidas.confirmacao import Confirmacao
@@ -15,6 +16,8 @@ _navegacao = navegacao.Navegacao()
 
 # A janela do Arquivos que é reaproveitada: só a primeira pasta abre janela nova.
 _janela = JanelaArquivos(abrir_nova=lambda pasta: abrir_caminho(pasta, _home()))
+
+_atalhos = Atalhos(lambda: _home() / ".config" / "leonidas" / "atalhos_pastas.json")
 
 # Palavras que a fala coloca antes do nome ("a pasta de downloads").
 _LIGACAO = {"a", "o", "as", "os", "de", "do", "da", "pasta"}
@@ -34,7 +37,22 @@ def _variantes(falado: str):
         palavras = palavras[1:]
 
 
+def _por_atalho(tipo: str, falado: str) -> tuple[Path, ...]:
+    """A pasta do atalho com esse nome ("projetos"), se houver; só vale para pastas."""
+    if tipo != "pasta":
+        return ()
+    for variante in _variantes(falado):
+        pasta = _atalhos.resolver(variante, _home())
+        if pasta is not None:
+            return (pasta,)
+    return ()
+
+
 def _resolver(tipo: str, falado: str) -> tuple[Path, ...]:
+    atalho = _por_atalho(tipo, falado)
+    if atalho:
+        return atalho
+
     achar = alvo.resolver_pasta if tipo == "pasta" else alvo.resolver_arquivo
     for variante in _variantes(falado):
         achados = achar(variante, _home())
@@ -52,6 +70,10 @@ def _mais_raso(achados: tuple[Path, ...]) -> Path | None:
 
 def _resolver_navegando(tipo: str, falado: str) -> tuple[Path, ...]:
     """Como _resolver, mas começando pela pasta atual e aceitando "pasta barra pasta"."""
+    atalho = _por_atalho(tipo, falado)
+    if atalho:
+        return atalho
+
     achar = (
         navegacao.resolver_pasta_falada
         if tipo == "pasta"

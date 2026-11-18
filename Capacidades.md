@@ -32,14 +32,24 @@
 - Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
 - Compacta um arquivo ou pasta em zip, ao lado do original, até 500 MB. Exemplo: “compacte a pasta Projeto”.
+- Diz quantos arquivos e pastas há dentro de uma pasta. Exemplo: “quantos arquivos tem na pasta Downloads”.
+- Diz quantos arquivos e pastas há na pasta atual da navegação. Exemplo: “quantos arquivos tem aqui”.
 - Copia para a área de transferência o caminho de um arquivo ou pasta. Exemplo: “copie o caminho do arquivo relatório”.
 - Copia para a área de transferência o caminho da pasta atual. Exemplo: “copie o caminho da pasta atual”.
+- Copia para outra pasta todos os arquivos de uma categoria (PDFs, imagens...) do primeiro nível de uma pasta. Exemplo: “copie todas as imagens da pasta atual para Fotos”. Pede confirmação.
 - Cria uma pasta ou um arquivo vazio, na pasta atual ou na pasta dita. Exemplo: “crie a pasta Testes dentro de Documentos”.
+- Dá um apelido à pasta atual, para abri-la ou usá-la como destino só pelo apelido. Exemplo: “chame esta pasta de projetos”.
+- Apaga um atalho de pasta; a pasta em si não é mexida. Exemplo: “esqueça o atalho projetos”.
 - Esquece a pasta atual e o histórico da navegação por voz. Exemplo: “esqueça a pasta atual”.
 - Esvazia a lixeira de vez, dizendo quantos itens serão apagados. Exemplo: “esvazie a lixeira”. Pede confirmação.
 - Extrai um zip ou tar para uma pasta nova ao lado dele, até 500 MB. Exemplo: “extraia o arquivo pacote”.
+- Diz quais atalhos de pastas existem e para onde cada um leva. Exemplo: “quais são os meus atalhos”.
+- Move para outra pasta todos os arquivos de uma categoria (PDFs, imagens...) do primeiro nível de uma pasta. Exemplo: “mova todos os PDFs de Downloads para Documentos”. Pede confirmação.
+- Diz em que pasta um arquivo ou pasta está e abre essa pasta. Exemplo: “onde está o arquivo relatório”.
 - Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.
 - Renomeia um arquivo ou pasta. Exemplo: “renomeie o arquivo relatório para Final”. Pede confirmação.
+- Diz quanto espaço ocupa um arquivo ou pasta. Exemplo: “quanto ocupa a pasta Projeto”.
+- Diz quanto espaço ocupa a pasta atual da navegação. Exemplo: “quanto ocupa esta pasta”.
 
 ## consultas do Hermes
 - status_ram: Informa quanto de memória RAM do computador está em uso.

@@ -13,6 +13,10 @@ class ErroAcao(Exception):
     """Falha esperada: a mensagem já é a resposta para o usuário."""
 
 
+class ErroConflito(ErroAcao):
+    """O destino já tem um item com esse nome."""
+
+
 def _verificar_origem(origem: Path, home: Path) -> None:
     if not dentro_da_home(origem, home):
         raise ErroAcao("Só mexo em arquivos da sua pasta pessoal.")
@@ -31,7 +35,7 @@ def _destino(origem: Path, pasta: Path, home: Path) -> Path:
         raise ErroAcao(f"A pasta {pasta.name} não existe.")
     destino = pasta / origem.name
     if destino.exists() or destino.is_symlink():
-        raise ErroAcao(f"Já existe {origem.name} em {pasta.name}.")
+        raise ErroConflito(f"Já existe {origem.name} em {pasta.name}.")
     if origem.is_dir() and pasta.resolve().is_relative_to(origem.resolve()):
         raise ErroAcao("Não posso colocar uma pasta dentro dela mesma.")
     return destino
