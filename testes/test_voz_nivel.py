@@ -2,7 +2,10 @@ import struct
 import unittest
 
 from leonidas.voz.detector import DetectorFala, ParametrosFala
-from leonidas.voz.nivel import LIMIAR_MINIMO, calcular_limiar, rms
+from leonidas import configuracao
+from leonidas.voz.nivel import calcular_limiar, rms
+
+LIMIAR_MINIMO = float(configuracao.atual().valor("voz.limiar_minimo"))
 
 
 def _pcm(valor: int, n: int = 100) -> bytes:

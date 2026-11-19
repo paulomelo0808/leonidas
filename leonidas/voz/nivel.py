@@ -1,7 +1,6 @@
 """Medidas de nível de áudio (funções puras, sem microfone)."""
 import numpy as np
-
-LIMIAR_MINIMO = 300.0  # evita sensibilidade excessiva em ambientes muito silenciosos
+from leonidas import configuracao
 
 
 def rms(dados: bytes) -> float:
@@ -15,9 +14,11 @@ def rms(dados: bytes) -> float:
 
 
 def calcular_limiar(valores: list[float]) -> float:
-    """Limiar de voz a partir do ruído ambiente medido em silêncio."""
-    if not valores:
-        return LIMIAR_MINIMO
-    mediana = float(np.median(valores))
-    p90 = float(np.percentile(valores, 90))
-    return max(LIMIAR_MINIMO, mediana * 2.0, p90 * 1.5)
+     """Limiar de voz a partir do ruído ambiente medido em silêncio."""
+     minimo = float(configuracao.atual().valor("voz.limiar_minimo"))
+     if not valores:
+         return minimo
+     mediana = float(np.median(valores))
+     p90 = float(np.percentile(valores, 90))
+     return max(minimo, mediana * 2.0, p90 * 1.5)
+     

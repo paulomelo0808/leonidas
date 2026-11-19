@@ -5,10 +5,12 @@ import subprocess
 import wave
 from pathlib import Path
 
+from leonidas import configuracao
+
+
 logger = logging.getLogger(__name__)
 
 MODELO = Path.home() / ".local/share/leonidas/piper/pt_BR-cadu-medium.onnx"
-VELOCIDADE = 1.08  # length_scale do Piper: 1.0 é o normal, maior é mais lento
 TIMEOUT_TOCAR_S = 60
 
 
@@ -18,14 +20,16 @@ def _config_sintese(velocidade: float):
     return SynthesisConfig(length_scale=velocidade)
 
 
-def sintetizar(voz, texto: str, velocidade: float = VELOCIDADE) -> bytes:
-    """Gera um WAV (bytes) com o texto falado pela voz do Piper."""
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as arquivo:
+def sintetizar(voz, texto: str, velocidade: float | None = None) -> bytes:
+     """Gera um WAV (bytes) com o texto falado pela voz do Piper."""
+     if velocidade is None:
+        velocidade = configuracao.atual().valor("fala.velocidade")
+     buffer = io.BytesIO()
+     with wave.open(buffer, "wb") as arquivo:
         voz.synthesize_wav(
             texto, arquivo, syn_config=_config_sintese(velocidade)
         )
-    return buffer.getvalue()
+        return buffer.getvalue()
 
 
 def tocar(wav: bytes) -> bool:

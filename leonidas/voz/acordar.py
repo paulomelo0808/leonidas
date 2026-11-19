@@ -1,11 +1,11 @@
 """Wake word "Ei Léo": espera a ativação em um fluxo de áudio."""
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from leonidas import configuracao
 
 import numpy as np
 
 PASTA_MODELO = Path.home() / ".local/share/leonidas/wakeword"
-LIMIAR = 0.70
 LIMIAR_VERIFICADOR = 0.10
 BLOCO_S = 0.08  # 1280 amostras a 16 kHz, o que o openWakeWord espera
 AMOSTRAS_BLOCO = 1280
@@ -15,9 +15,11 @@ Predizer = Callable[[np.ndarray], float]
 
 
 def aguardar_ativacao(
-    blocos: Iterator[bytes], prever: Predizer, limiar: float = LIMIAR
+    blocos: Iterator[bytes], prever: Predizer, limiar: float | None = None
 ) -> float | None:
     """Consome blocos até a nota passar do limiar e a devolve; None se o áudio acabar."""
+    if limiar is None:
+        limiar = configuracao.atual().valor("voz.wake_limiar")
     for dados in blocos:
         nota = prever(np.frombuffer(dados, dtype=np.int16))
         if nota >= limiar:

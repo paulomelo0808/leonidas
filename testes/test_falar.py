@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from leonidas.voz import falar
+from leonidas import configuracao
 
 
 class VozFalsa:
@@ -30,7 +31,7 @@ class TestSintetizar(unittest.TestCase):
     def test_envia_a_velocidade_padrao_ao_piper(self):
         voz = VozFalsa()
         falar.sintetizar(voz, "olá")
-        self.assertEqual(voz.syn_config.length_scale, falar.VELOCIDADE)
+        self.assertEqual(voz.syn_config.length_scale, configuracao.atual().valor("fala.velocidade"))
 
     def test_aceita_outra_velocidade(self):
         voz = VozFalsa()

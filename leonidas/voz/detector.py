@@ -1,13 +1,17 @@
 """Detector de início e fim de fala por nível (máquina de estados pura)."""
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from leonidas import configuracao
 
+
+def _silencio_configurado() -> float:
+    return configuracao.atual().valor("voz.silencio_para_parar_s")
 
 @dataclass(frozen=True)
 class ParametrosFala:
     limiar: float
     chunk_s: float = 0.03
-    silencio_para_parar_s: float = 0.9
+    silencio_para_parar_s: float = field(default_factory=_silencio_configurado)
     pre_roll_s: float = 0.3
     espera_s: float = 8.0
     fala_maxima_s: float = 12.0
