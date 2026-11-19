@@ -1,0 +1,4 @@
+[voz]
+silencio_para_parar_s = 0.9
+limiar_minimo = 300
+wake_limiar = 0.70
