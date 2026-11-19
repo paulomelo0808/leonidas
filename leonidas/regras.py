@@ -1,5 +1,6 @@
 from leonidas.janelas.verbos import VERBOS
 from leonidas.status.itens import PADRAO_ITENS
+from leonidas.configuracao.frases import regras as regras_configuracao
 
 _VERBOS_JANELA = "|".join(sorted(VERBOS, key=len, reverse=True))
 
@@ -144,7 +145,12 @@ _NOTA_ANTES = (
 
 REGRAS = [
     # ============================================================
-    # ENCERRAMENTO DO ASSISTENTE
+    # CONFIGURAÇÕES POR VOZ (antes do eco: "fale mais devagar" não é para repetir)
+    # ============================================================
+    *regras_configuracao(),
+
+     # ============================================================
+     # ENCERRAMENTO DO ASSISTENTE
     # ============================================================
     (
         r"^(sair|sai|desligar|desliga|desligue|encerrar|encerra|encerre|parar|pare)"

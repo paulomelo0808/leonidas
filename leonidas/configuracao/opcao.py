@@ -13,6 +13,8 @@ class Opcao:
     passo: int | float
     descricao: str
     por_voz: bool = False
+    nome_falado: str = ""  # como o Leo fala dela: "velocidade da fala"
+    rotulos_voz: tuple[str, str] = ("", "")  # (ao diminuir o número, ao aumentar)
 
     def __post_init__(self):
         grupo, _, nome = self.chave.partition(".")
@@ -26,6 +28,8 @@ class Opcao:
             raise ValueError(f"{self.chave}: o padrão está fora de mínimo e máximo")
         if self.por_voz and grupo in GRUPOS_SO_MANUAIS:
             raise ValueError(f"{self.chave}: configuração de segurança não muda por voz")
+        if self.por_voz and not (self.nome_falado.strip() and all(self.rotulos_voz)):
+            raise ValueError(f"{self.chave}: por voz precisa de nome_falado e rotulos_voz")
 
     @property
     def grupo(self) -> str:

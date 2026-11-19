@@ -17,4 +17,5 @@ from leonidas.skills import (  # noqa: F401
     arquivos_achar,
     arquivos_atalhos,
     arquivos_medir,
+    configurar,
 )

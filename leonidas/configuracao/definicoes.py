@@ -6,6 +6,8 @@ registrar(Opcao(
     chave="fala.velocidade", padrao=1.08, minimo=0.8, maximo=1.5, passo=0.05,
     descricao="Velocidade da fala (length_scale do Piper): maior é mais lento, menor é mais rápido.",
     por_voz=True,
+    nome_falado="velocidade da fala",
+    rotulos_voz=("mais rápido", "mais devagar"),
 ))
 registrar(Opcao(
     chave="voz.silencio_para_parar_s", padrao=0.9, minimo=0.4, maximo=2.0, passo=0.1,
