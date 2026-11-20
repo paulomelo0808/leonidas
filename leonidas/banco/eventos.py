@@ -32,3 +32,24 @@ def podar(con: sqlite3.Connection, retencao_dias: int, agora: float | None = Non
             corte = momento - retencao_dias * SEGUNDOS_POR_DIA
             cursor = con.execute("DELETE FROM eventos WHERE momento < ?", (corte,))
     return cursor.rowcount
+
+
+def erros(con: sqlite3.Connection, limite: int = 3) -> list[sqlite3.Row]:
+    consulta = ("SELECT * FROM eventos WHERE sucesso = 0 "
+                "ORDER BY momento DESC, id DESC LIMIT ?")
+    return con.execute(consulta, (limite,)).fetchall()
+
+
+def resumo_desde(con: sqlite3.Connection, inicio: float) -> tuple[int, int]:
+    """(quantos comandos, quantos falharam) desde `inicio`."""
+    linha = con.execute(
+        "SELECT COUNT(*), COALESCE(SUM(sucesso = 0), 0) FROM eventos WHERE momento >= ?",
+        (inicio,),
+    ).fetchone()
+    return linha[0], linha[1]
+
+
+def desde(con: sqlite3.Connection, inicio: float, limite: int = 3) -> list[sqlite3.Row]:
+    consulta = ("SELECT * FROM eventos WHERE momento >= ? "
+                "ORDER BY momento DESC, id DESC LIMIT ?")
+    return con.execute(consulta, (inicio, limite)).fetchall()

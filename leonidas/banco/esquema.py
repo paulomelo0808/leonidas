@@ -29,6 +29,23 @@ MIGRACOES: list[tuple[str, ...]] = [
         """,
         "CREATE INDEX contexto_expira ON contexto (expira_em)",
     ),
+    (  # 2: correções aprendidas pelo reconhecimento de voz
+        """
+        CREATE TABLE correcoes (
+            errado TEXT NOT NULL,
+            certo TEXT NOT NULL,
+            vezes INTEGER NOT NULL DEFAULT 1 CHECK (vezes >= 1),
+            primeira_vez REAL NOT NULL,
+            ultima_vez REAL NOT NULL,
+            PRIMARY KEY (errado, certo),
+            CHECK (errado <> certo)
+        ) WITHOUT ROWID
+        """,
+        "CREATE INDEX correcoes_errado ON correcoes (errado)",
+    ),
+    (  # 3: a frase certa como foi dita (maiúsculas e acentos), para executá-la
+        "ALTER TABLE correcoes ADD COLUMN exemplo TEXT NOT NULL DEFAULT ''",
+    ),
 ]
 
 

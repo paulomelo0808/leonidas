@@ -148,9 +148,24 @@ REGRAS = [
     # CONFIGURAÇÕES POR VOZ (antes do eco: "fale mais devagar" não é para repetir)
     # ============================================================
     *regras_configuracao(),
+    # Consultas ao histórico por voz
+    (
+        r"^(?:(?:quais|me diz|me diga|me fala|me fale|mostra|mostre|fala|fale|diz|diga)"
+        r"(?: (?:foram|sao))?(?: os)? )?ultim[oa]s (?:erros|falhas)$",
+        "ultimos_erros",
+    ),
+    (
+        r"^(?:o que|quais comandos) (?:deu errado|falhou|falharam)(?: hoje)?$",
+        "ultimos_erros",
+    ),
+    (
+        r"^(?:o que|quais comandos|quais pedidos) (?:eu )?(?:ja )?"
+        r"(?:pedi|fiz|falei|mandei|disse)(?: hoje)?$",
+        "pedidos_de_hoje",
+    ),
 
-     # ============================================================
-     # ENCERRAMENTO DO ASSISTENTE
+    # ============================================================
+    # ENCERRAMENTO DO ASSISTENTE
     # ============================================================
     (
         r"^(sair|sai|desligar|desliga|desligue|encerrar|encerra|encerre|parar|pare)"

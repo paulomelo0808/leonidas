@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from leonidas.banco import (BancoMaisNovo, abrir, caminho_padrao, esquema,
-                            versao_do_banco, versao_do_esquema)
+                            versao_do_banco, versao_do_esquema, correcoes)
 
 INSERIR_EVENTO = ("INSERT INTO eventos (momento, ouvido, skill, sucesso, duracao_ms) "
                   "VALUES (?, ?, ?, ?, ?)")
@@ -164,3 +164,14 @@ class TestMigracao(BaseBanco):
             self.assertEqual(versao_do_banco(con), 2)
             self.assertLessEqual({"a", "b"}, self.tabelas(con))
             self.assertEqual(con.execute("SELECT x FROM a").fetchone()[0], 1)
+
+    def test_correcoes_da_versao_2_continuam_valendo_na_3(self):
+        with patch.object(esquema, "MIGRACOES", esquema.MIGRACOES[:2]):
+            antigo = abrir(self.arquivo)
+            antigo.execute("INSERT INTO correcoes (errado, certo, vezes, primeira_vez, ultima_vez) "
+                           "VALUES ('a b', 'c d', 2, 1.0, 1.0)")
+            antigo.commit()
+            antigo.close()
+        con = self.abrir()
+        self.assertEqual(versao_do_banco(con), versao_do_esquema())
+        self.assertEqual(correcoes.buscar(con, "a b"), "c d")

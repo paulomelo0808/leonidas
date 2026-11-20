@@ -5,6 +5,7 @@ import leonidas.skills  # noqa: F401
 from leonidas import cerebro, registry
 from leonidas.confirmacao import Confirmacao, Gerente, Pergunta
 from leonidas.encerrar import Encerrar
+from leonidas.falha import parece_falha
 from leonidas.router import interpretar
 from leonidas.texto import normalizar
 
@@ -69,11 +70,26 @@ def _tratar(texto: str, por_voz: bool) -> str:
         return resposta
     return _executar(texto, por_voz)
 
-def _anotar(texto: str, inicio: float, sucesso: bool) -> None:
+def _corrigir(texto: str) -> str:
+    """Troca uma frase que o Whisper já errou antes pela frase que foi corrigida."""
+    if _historico is None:
+        return texto
+    try:
+        certo = _historico.corrigir(texto)
+    except Exception:
+        logger.exception("Falha ao consultar as correções aprendidas")
+        return texto
+    if certo is None:
+        return texto
+    logger.info("Correção aprendida aplicada: %r -> %r", texto, certo)
+    return certo
+
+
+def _anotar(texto: str, executado: str, inicio: float, sucesso: bool) -> None:
     if _historico is None:
         return
     try:
-        intencao = interpretar(texto)
+        intencao = interpretar(executado)
         duracao_ms = round((time.perf_counter() - inicio) * 1000)
         _historico.registrar(texto.strip(), intencao.skill if intencao else None,
                              sucesso, duracao_ms)
@@ -83,14 +99,15 @@ def _anotar(texto: str, inicio: float, sucesso: bool) -> None:
 
 def processar(texto: str, por_voz: bool = False) -> str:
     inicio = time.perf_counter()
+    executado = _corrigir(texto) if por_voz else texto
     try:
-        resposta = _tratar(texto, por_voz)
-        sucesso = resposta != "Não entendi."
+        resposta = _tratar(executado, por_voz)
+        sucesso = not parece_falha(resposta)
     except Encerrar:
-        _anotar(texto, inicio, True)
+        _anotar(texto, executado, inicio, True)
         raise
     except Exception:
         logger.exception("Erro ao processar: %r", texto)
         resposta, sucesso = "Algo deu errado.", False
-    _anotar(texto, inicio, sucesso)
+    _anotar(texto, executado, inicio, sucesso)
     return resposta
