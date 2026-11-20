@@ -4,10 +4,8 @@ from itertools import islice
 from leonidas.voz.escuta import BLOCO_S, Escuta
 from leonidas.voz.sessao import rodar_com_ativacao
 
-ESPERA_COMANDO_S = 8.0  # quanto esperar a fala de um comando antes de voltar a dormir
 ESTABILIZACAO_S = 3.0  # o arecord demora a assentar depois de aberto
 MEDICAO_S = 1.0
-GUARDA_S = 0.2  # sobra da própria fala do Leo, descartada antes de ouvir
 
 
 def _pular(blocos, segundos: float) -> None:
@@ -20,7 +18,7 @@ def main() -> None:
 
     configurar()
 
-    from leonidas import despacho
+    from leonidas import configuracao, despacho
     from leonidas import persistencia
     from leonidas.voz import microfone
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
@@ -49,9 +47,7 @@ def main() -> None:
             print("Fique em silêncio por 4 segundos...")
             limiar = calibrar(escuta.blocos(), BLOCO_S, ESTABILIZACAO_S, MEDICAO_S)
             print(f"Limiar de voz: {limiar:.0f}.")
-            parametros = ParametrosFala(
-                limiar=limiar, chunk_s=BLOCO_S, espera_s=ESPERA_COMANDO_S
-            )
+            parametros = ParametrosFala(limiar=limiar, chunk_s=BLOCO_S)
 
             def aguardar():
                 esvaziar(prever)
@@ -62,7 +58,7 @@ def main() -> None:
             def ouvir():
                 escuta.descartar()
                 blocos = escuta.blocos()
-                _pular(blocos, GUARDA_S)
+                _pular(blocos, configuracao.atual().valor("voz.guarda_s"))
                 return gravar_frase(blocos, parametros)
 
             falador.falar("Pronto.")

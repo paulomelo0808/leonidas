@@ -3,9 +3,9 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from leonidas import configuracao
 from leonidas.banco import armazem as _armazens
 
-VALIDADE_S = 30 * 60
 CHAVE_PROJETO = "caderno.projeto"
 CHAVE_ULTIMA = "caderno.ultima"
 
@@ -17,16 +17,23 @@ class Gravacao:
 
 
 class Caderno:
-    def __init__(self, relogio=time.monotonic, validade: float = VALIDADE_S,
+    def __init__(self, relogio=time.monotonic, validade: float | None = None,
                  armazem=None, epoca=time.time):
         self._relogio = relogio
-        self._validade = validade
+        self._validade_fixa = validade
         self._armazem = armazem
         self._epoca = epoca  # relógio de parede: o monotônico zera quando o Leo reinicia
         self._carregado = False
         self._projeto: str | None = None
         self._quando = 0.0
         self._ultima: Gravacao | None = None
+
+    @property
+    def _validade(self) -> float:
+        """A validade dada na criação (usada nos testes) ou a do config."""
+        if self._validade_fixa is not None:
+            return self._validade_fixa
+        return configuracao.atual().valor("sessao.validade_caderno_s")    
 
     def _guardado(self):
         """Onde o caderno persiste, ou None (a memória só vale enquanto o Leo roda)."""

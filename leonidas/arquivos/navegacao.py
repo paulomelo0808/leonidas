@@ -6,10 +6,10 @@ from pathlib import Path
 from typing import Callable
 
 from leonidas.arquivos import alvo
+from leonidas import configuracao
 from leonidas.banco import armazem as _armazens
 from leonidas.texto import normalizar
 
-TEMPO_MEMORIA = 600.0  # segundos até esquecer a pasta em que se está
 HISTORICO_MAXIMO = 50  # pastas lembradas para o "voltar"
 SEPARADOR = "barra"
 MAXIMO_PALAVRAS_SEM_SEPARADOR = 6  # acima disso não tenta fatiar o nome em pastas
@@ -19,16 +19,23 @@ CHAVE = "navegacao.historico"
 class Navegacao:
     """As pastas por onde o usuário passou, como o histórico de um navegador."""
 
-    def __init__(self, relogio=time.monotonic, tempo: float = TEMPO_MEMORIA,
+    def __init__(self, relogio=time.monotonic, tempo: float | None = None,
                  armazem=None, epoca=time.time):
         self._relogio = relogio
-        self._tempo = tempo
+        self._tempo_fixo = tempo
         self._armazem = armazem
         self._epoca = epoca  # relógio de parede: o monotônico zera quando o Leo reinicia
         self._carregado = False
         self._historico: list[Path] = []
         self._indice = -1
         self._desde = 0.0
+
+    @property
+    def _tempo(self) -> float:
+        """O tempo dado na criação (usado nos testes) ou o do config."""
+        if self._tempo_fixo is not None:
+            return self._tempo_fixo
+        return configuracao.atual().valor("sessao.tempo_navegacao_s")        
 
     def _guardado(self):
         """Onde a navegação persiste, ou None (a memória só vale enquanto o Leo roda)."""

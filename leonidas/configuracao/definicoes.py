@@ -25,3 +25,27 @@ registrar(Opcao(
     chave="seguranca.retencao_dias", padrao=90, minimo=0, maximo=3650, passo=1,
     descricao="Dias que o histórico de comandos fica guardado no banco; 0 desliga o histórico e apaga o que existir.",
 ))
+registrar(Opcao(
+    chave="voz.espera_comando_s", padrao=8.0, minimo=2.0, maximo=30.0, passo=1.0,
+    descricao="Segundos que o Leo espera você começar a falar um comando antes de voltar a dormir.",
+))
+registrar(Opcao(
+    chave="voz.guarda_s", padrao=0.2, minimo=0.0, maximo=1.5, passo=0.1,
+    descricao="Segundos de áudio descartados depois da fala do Leo, para ele não ouvir a própria voz.",
+))
+registrar(Opcao(
+    chave="cerebro.timeout_s", padrao=90, minimo=10, maximo=600, passo=10,
+    descricao="Segundos que o Leo espera o Hermes responder a uma frase livre.",
+))
+registrar(Opcao(
+    chave="cerebro.limite_texto", padrao=500, minimo=100, maximo=2000, passo=100,
+    descricao="Máximo de caracteres de uma frase enviada ao Hermes.",
+))
+registrar(Opcao(
+    chave="sessao.validade_caderno_s", padrao=1800, minimo=60, maximo=86400, passo=60,
+    descricao="Segundos que o último projeto citado numa anotação continua valendo.",
+))
+registrar(Opcao(
+    chave="sessao.tempo_navegacao_s", padrao=600, minimo=30, maximo=86400, passo=30,
+    descricao="Segundos até o Leo esquecer a pasta em que você está navegando.",
+))

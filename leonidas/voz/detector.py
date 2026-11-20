@@ -7,13 +7,16 @@ from leonidas import configuracao
 def _silencio_configurado() -> float:
     return configuracao.atual().valor("voz.silencio_para_parar_s")
 
+def _espera_configurada() -> float:
+    return configuracao.atual().valor("voz.espera_comando_s")
+
 @dataclass(frozen=True)
 class ParametrosFala:
     limiar: float
     chunk_s: float = 0.03
     silencio_para_parar_s: float = field(default_factory=_silencio_configurado)
     pre_roll_s: float = 0.3
-    espera_s: float = 8.0
+    espera_s: float = field(default_factory=_espera_configurada)
     fala_maxima_s: float = 12.0
 
 

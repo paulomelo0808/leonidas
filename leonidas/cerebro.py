@@ -3,12 +3,12 @@ import logging
 import shutil
 import subprocess
 
+from leonidas import configuracao
+
 logger = logging.getLogger(__name__)
 
 PERFIL = "leo"
 TOOLSETS = "leonidas"
-LIMITE_TEXTO = 500
-TIMEOUT_S = 90
 ATIVO = True  # os testes desligam para não chamar o Hermes de verdade
 
 
@@ -17,14 +17,17 @@ def perguntar(texto: str) -> str | None:
     if not ATIVO:
         return None
     executavel = shutil.which("hermes")
-    pergunta = texto.strip()[:LIMITE_TEXTO]
+    config = configuracao.atual()
+    pergunta = texto.strip()[: config.valor("cerebro.limite_texto")]
     if executavel is None or not pergunta:
         return None
     comando = [executavel, "-p", PERFIL, "-t", TOOLSETS, f"--oneshot={pergunta}"]
     try:
         resultado = subprocess.run(
-            comando, capture_output=True, text=True, timeout=TIMEOUT_S, check=False
-        )
+            comando, capture_output=True, text=True,
+            timeout=config.valor("cerebro.timeout_s"), check=False,
+                     )
+    
     except (OSError, subprocess.SubprocessError):
         logger.exception("Falha ao chamar o Hermes")
         return None
