@@ -19,12 +19,20 @@ class Evento:
     momento: float
 
 
+
 def deduzir(anterior: Evento | None, atual: Evento) -> tuple[str, str] | None:
-    """(frase errada, frase certa), já normalizadas, ou None se não parece uma correção."""
-    if anterior is None or anterior.sucesso or not atual.sucesso:
+    """(frase errada, frase certa), já normalizadas, ou None se não parece uma correção.
+
+    O pedido anterior "não funcionou" se falhou ou se nenhuma regra o reconheceu
+    (skill vazia: ele foi parar no Hermes).
+    """
+    if anterior is None or not atual.sucesso:
         return None
+    if anterior.sucesso and anterior.skill is not None:
+        return None  # funcionou de verdade: era outro pedido, não um erro do Whisper
     if atual.skill is None:
         return None
+
     if {anterior.skill, atual.skill} & SKILLS_DE_TEXTO_LIVRE:
         return None
     if not 0 <= atual.momento - anterior.momento <= JANELA_S:

@@ -72,6 +72,23 @@ class TestDeduzir(unittest.TestCase):
                                           evento("anota que teste dois", skill, True, 110.0)))
                 self.assertIsNone(deduzir(FALHOU, evento("Abra a pasta downloads.", skill, True, 120.0)))
 
+    def test_pedido_que_caiu_no_hermes_conta_como_nao_reconhecido(self):
+        self.assertEqual(
+            deduzir(evento("Próximos erros.", None, True),
+                    evento("Últimos erros.", "ultimos_erros", True, 120.0)),
+            ("proximos erros", "ultimos erros"))
+        self.assertEqual(
+            deduzir(evento("O que pedir hoje?", None, True),
+                    evento("O que pedi hoje?", "pedidos_de_hoje", True, 110.0)),
+            ("o que pedir hoje", "o que pedi hoje"))
+
+    def test_conversa_com_o_hermes_nao_ensina_nada(self):
+        self.assertIsNone(deduzir(evento("como está o projeto leonidas", None, True),
+                                  evento("qual a memória do computador", "status", True, 110.0)))
+        self.assertIsNone(deduzir(evento("como está o projeto leonidas", None, True),
+                                  evento("como está o projeto biovox", None, True, 110.0)))
+
+
 
 class TestHistoricoAprende(unittest.TestCase):
     def setUp(self):
