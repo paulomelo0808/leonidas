@@ -46,6 +46,10 @@ MIGRACOES: list[tuple[str, ...]] = [
     (  # 3: a frase certa como foi dita (maiúsculas e acentos), para executá-la
         "ALTER TABLE correcoes ADD COLUMN exemplo TEXT NOT NULL DEFAULT ''",
     ),
+    (  # 4: o que foi ditado (anotar, eco) não fica no banco: só um rótulo
+        "UPDATE eventos SET ouvido = 'uma anotação' WHERE skill = 'anotar'",
+        "UPDATE eventos SET ouvido = 'uma repetição' WHERE skill = 'eco'",
+    ),
 ]
 
 

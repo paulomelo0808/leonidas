@@ -38,14 +38,14 @@ class TestRoteamento(unittest.TestCase):
         return intencao.skill if intencao else None
 
     def test_erros(self):
-        for frase in ["Últimos erros.", "quais foram os últimos erros", "me diz os últimos erros",
+        for frase in ["Últimos erros.", "Próximos erros.", "quais foram os últimos erros", "me diz os últimos erros",
                       "fale os últimos erros", "o que deu errado", "quais comandos falharam hoje"]:
             with self.subTest(frase=frase):
                 self.assertEqual(self._skill(frase), "ultimos_erros")
 
     def test_pedidos_de_hoje(self):
         for frase in ["O que pedi hoje?", "o que eu pedi hoje", "quais comandos eu fiz hoje",
-                      "o que eu já falei hoje"]:
+                      "o que eu já falei hoje", "O que pedir hoje?"]:
             with self.subTest(frase=frase):
                 self.assertEqual(self._skill(frase), "pedidos_de_hoje")
 

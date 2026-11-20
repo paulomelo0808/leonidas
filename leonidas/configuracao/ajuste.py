@@ -80,6 +80,24 @@ def consultar(chave: str, *, pasta_ajustes: Path | None = None, ambiente=None) -
     return f"{opcao.nome_falado.capitalize()} em {_falar_numero(valor)}."
 
 
+def _aplicar(opcao: Opcao, novo, atual, abertura: str, pasta_ajustes, ambiente) -> str:
+    """Grava `novo` nos ajustes e devolve a frase para o Leo falar."""
+    nome = opcao.nome_falado.capitalize()
+    pasta = _pasta_ajustes() if pasta_ajustes is None else pasta_ajustes
+    try:
+        _gravar(pasta, opcao.grupo, opcao.chave.partition(".")[2], novo)
+    except (OSError, tomllib.TOMLDecodeError, TypeError, ValueError):
+        log.exception("config: não consegui gravar o ajuste de %s", opcao.chave)
+        return "Não consegui gravar o ajuste."
+    depois = carregar(pasta_ajustes=pasta_ajustes, ambiente=ambiente)
+    if pasta_ajustes is None:
+        recarregar()  # a próxima fala já usa o valor novo
+    if depois.valor(opcao.chave) != novo:
+        return (f"Gravei o ajuste, mas uma variável de ambiente está mandando. "
+                f"{nome} continua em {_falar_numero(depois.valor(opcao.chave))}.")
+    return f"{abertura} {nome} de {_falar_numero(atual)} para {_falar_numero(novo)}."
+
+
 def ajustar(chave: str, sentido: int, *, pasta_ajustes: Path | None = None, ambiente=None) -> str:
     """sentido +1 aumenta o número e -1 diminui. Devolve a frase para o Leo falar."""
     opcao = _opcao_por_voz(chave)
@@ -89,18 +107,66 @@ def ajustar(chave: str, sentido: int, *, pasta_ajustes: Path | None = None, ambi
     novo = _proximo(opcao, atual, sentido)
     if novo == atual:
         return f"{nome} já está no limite, {_falar_numero(atual)}. Não dá para ir {rotulo}."
+    return _aplicar(opcao, novo, atual, f"Ok, {rotulo}.", pasta_ajustes, ambiente)
 
+
+def definir(chave: str, valor: float, *, pasta_ajustes: Path | None = None, ambiente=None) -> str:
+    """Define um valor exato, dentro dos limites da configuração."""
+    opcao = _opcao_por_voz(chave)
+    nome = opcao.nome_falado.capitalize()
+    valor = round(float(valor), 4)
+    if isinstance(opcao.padrao, int):
+        if valor != int(valor):
+            return f"Não dá. {nome} precisa ser um número inteiro."
+        valor = int(valor)
+    if not opcao.minimo <= valor <= opcao.maximo:
+        return (f"Não dá. {nome} vai de {_falar_numero(opcao.minimo)} "
+                f"a {_falar_numero(opcao.maximo)}.")
+    atual = carregar(pasta_ajustes=pasta_ajustes, ambiente=ambiente).valor(chave)
+    if valor == atual:
+        return f"{nome} já está em {_falar_numero(atual)}."
+    return _aplicar(opcao, valor, atual, "Ok.", pasta_ajustes, ambiente)
+
+
+def _remover(pasta: Path, grupo: str, nome: str) -> bool:
+    """Tira a chave do arquivo de ajustes (e o arquivo, se sobrar vazio). False se não estava lá."""
+    caminho = pasta / f"{grupo}.toml"
+    if not caminho.exists():
+        return False
+    with caminho.open("rb") as arquivo:
+        dados = tomllib.load(arquivo)
+    tabela = dados.get(grupo)
+    if not isinstance(tabela, dict) or nome not in tabela:
+        return False
+    del tabela[nome]
+    if not tabela:
+        del dados[grupo]
+    if dados:
+        texto = _serializar(dados)
+        temporario = caminho.with_suffix(".toml.tmp")
+        temporario.write_text(texto, encoding="utf-8")
+        os.replace(temporario, caminho)
+    else:
+        caminho.unlink()
+    return True
+
+
+def restaurar(chave: str, *, pasta_ajustes: Path | None = None, ambiente=None) -> str:
+    """Volta ao padrão: tira o ajuste do arquivo, e o valor passa a ser o dos config/*.toml."""
+    opcao = _opcao_por_voz(chave)
+    nome = opcao.nome_falado.capitalize()
     pasta = _pasta_ajustes() if pasta_ajustes is None else pasta_ajustes
     try:
-        _gravar(pasta, opcao.grupo, chave.partition(".")[2], novo)
+        tirou = _remover(pasta, opcao.grupo, chave.partition(".")[2])
     except (OSError, tomllib.TOMLDecodeError, TypeError, ValueError):
-        log.exception("config: não consegui gravar o ajuste de %s", chave)
+        log.exception("config: não consegui restaurar %s", chave)
         return "Não consegui gravar o ajuste."
-
-    depois = carregar(pasta_ajustes=pasta_ajustes, ambiente=ambiente)
     if pasta_ajustes is None:
-        recarregar()  # a próxima fala já usa o valor novo
-    if depois.valor(chave) != novo:
-        return (f"Gravei o ajuste, mas uma variável de ambiente está mandando. "
-                f"{nome} continua em {_falar_numero(depois.valor(chave))}.")
-    return f"Ok, {rotulo}. {nome} de {_falar_numero(atual)} para {_falar_numero(novo)}."
+        recarregar()
+    if not tirou:
+        return f"{nome} já está no padrão, {_falar_numero(opcao.padrao)}."
+    atual = carregar(pasta_ajustes=pasta_ajustes, ambiente=ambiente).valor(chave)
+    if atual != opcao.padrao:
+        return (f"Tirei o ajuste, mas uma variável de ambiente está mandando. "
+                f"{nome} continua em {_falar_numero(atual)}.")
+    return f"Ok. {nome} voltou ao padrão, {_falar_numero(opcao.padrao)}."

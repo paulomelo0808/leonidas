@@ -27,3 +27,33 @@ def consultar_config(alvo: str) -> str:
     if opcao is None:
         return "Não sei dizer isso."
     return ajuste.consultar(opcao.chave)
+
+
+@skill(
+    "definir_config",
+    parametros=("alvo", "numero"),
+    descricao="Define uma configuração por voz num valor exato, como a velocidade da fala.",
+    exemplo="velocidade da fala em 1,1",
+)
+def definir_config(alvo: str, numero: str) -> str:
+    opcao = frases.opcao_do_alvo(alvo)
+    if opcao is None:
+        return "Não sei ajustar isso."
+    try:
+        valor = float(".".join(numero.split()))
+    except ValueError:
+        return "Não entendi o valor."
+    return ajuste.definir(opcao.chave, valor)
+
+
+@skill(
+    "restaurar_config",
+    parametros=("alvo",),
+    descricao="Volta uma configuração por voz ao valor padrão.",
+    exemplo="volta a velocidade da fala ao padrão",
+)
+def restaurar_config(alvo: str) -> str:
+    opcao = frases.opcao_do_alvo(alvo)
+    if opcao is None:
+        return "Não sei ajustar isso."
+    return ajuste.restaurar(opcao.chave)

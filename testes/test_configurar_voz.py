@@ -56,6 +56,21 @@ class TestRoteamento(unittest.TestCase):
             self.assertTrue(alvo.descricao.strip())
             self.assertTrue(alvo.exemplo.strip())
 
+    def test_definir_e_restaurar(self):
+        self.assertEqual(self._skill("Velocidade de fala em 1 08."),
+                         ("definir_config", {"alvo": "velocidade de fala", "numero": "1 08"}))
+        self.assertEqual(self._skill("põe a velocidade da fala em 1,1")[0], "definir_config")
+        for frase in ["volta a velocidade da fala ao padrão", "velocidade da fala padrão",
+                      "deixa a velocidade da fala normal"]:
+            with self.subTest(frase=frase):
+                self.assertEqual(self._skill(frase)[0], "restaurar_config")
+
+    def test_skills_novas_tem_descricao_e_exemplo_que_caem_nelas(self):
+        for nome in ("definir_config", "restaurar_config"):
+            alvo = registry.obter(nome)
+            self.assertTrue(alvo.descricao.strip())
+            self.assertEqual(self._skill(alvo.exemplo)[0], nome)
+
 
 class TestSkills(unittest.TestCase):
     def test_pedidos_viram_sentido(self):
@@ -72,6 +87,11 @@ class TestSkills(unittest.TestCase):
         with patch.object(configurar.ajuste, "consultar", return_value="ok") as consultar:
             configurar.consultar_config("velocidade de fala")
             consultar.assert_called_with("fala.velocidade")
+
+    def test_definir_junta_as_casas_do_numero(self):
+        with patch.object(configurar.ajuste, "definir", return_value="ok") as definir:
+            configurar.definir_config("velocidade de fala", "1 08")
+            definir.assert_called_with("fala.velocidade", 1.08)
 
 
 class TestFimAFim(unittest.TestCase):
@@ -92,3 +112,10 @@ class TestFimAFim(unittest.TestCase):
         despacho.processar("fale mais rápido", por_voz=True)
         with self.arquivo.open("rb") as arquivo:
             self.assertEqual(tomllib.load(arquivo)["fala"]["velocidade"], 1.08)
+
+    def test_definir_valor_exato_e_voltar_ao_padrao(self):
+        resposta = despacho.processar("velocidade da fala em 1,1", por_voz=True)
+        self.assertEqual(resposta, "Ok. Velocidade da fala de 1,08 para 1,1.")
+        resposta = despacho.processar("volta a velocidade da fala ao padrão", por_voz=True)
+        self.assertEqual(resposta, "Ok. Velocidade da fala voltou ao padrão, 1,08.")
+        self.assertFalse(self.arquivo.exists())

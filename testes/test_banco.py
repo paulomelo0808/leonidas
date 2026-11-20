@@ -175,3 +175,18 @@ class TestMigracao(BaseBanco):
         con = self.abrir()
         self.assertEqual(versao_do_banco(con), versao_do_esquema())
         self.assertEqual(correcoes.buscar(con, "a b"), "c d")
+
+
+    def test_migracao_4_limpa_o_que_foi_ditado(self):
+        with patch.object(esquema, "MIGRACOES", esquema.MIGRACOES[:3]):
+            antigo = abrir(self.arquivo)
+            for ouvido, skill in [("anota que a senha é 1234", "anotar"),
+                                  ("repita oi", "eco"), ("abre o chrome", "abrir_app")]:
+                antigo.execute("INSERT INTO eventos (momento, ouvido, skill, sucesso) "
+                               "VALUES (1.0, ?, ?, 1)", (ouvido, skill))
+            antigo.commit()
+            antigo.close()
+        con = self.abrir()
+        textos = {r["skill"]: r["ouvido"] for r in con.execute("SELECT skill, ouvido FROM eventos")}
+        self.assertEqual(textos, {"anotar": "uma anotação", "eco": "uma repetição",
+                                  "abrir_app": "abre o chrome"})  

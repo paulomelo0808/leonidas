@@ -85,6 +85,44 @@ class TestAjuste(unittest.TestCase):
         self._ajustar(-1)
         self.assertEqual([p.name for p in self.pasta.iterdir()], ["fala.toml"])
 
+    def test_definir_valor_exato(self):
+        resposta = ajuste.definir("fala.velocidade", 1.1, pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Ok. Velocidade da fala de 1,08 para 1,1.")
+        self.assertEqual(self._gravado(), 1.1)
+
+    def test_definir_o_valor_que_ja_esta(self):
+        resposta = ajuste.definir("fala.velocidade", 1.08, pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Velocidade da fala já está em 1,08.")
+        self.assertFalse(self.arquivo.exists())
+
+    def test_definir_fora_do_limite_nao_grava(self):
+        resposta = ajuste.definir("fala.velocidade", 9, pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Não dá. Velocidade da fala vai de 0,8 a 1,5.")
+        self.assertFalse(self.arquivo.exists())
+
+    def test_restaurar_tira_o_ajuste_e_o_arquivo_vazio(self):
+        self._ajustar(+1)
+        resposta = ajuste.restaurar("fala.velocidade", pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Ok. Velocidade da fala voltou ao padrão, 1,08.")
+        self.assertFalse(self.arquivo.exists())
+
+    def test_restaurar_preserva_o_resto_do_arquivo(self):
+        self.arquivo.write_text("[outro]\nx = 1\n\n[fala]\nvelocidade = 1.2\n", encoding="utf-8")
+        ajuste.restaurar("fala.velocidade", pasta_ajustes=self.pasta, ambiente={})
+        with self.arquivo.open("rb") as arquivo:
+            self.assertEqual(tomllib.load(arquivo), {"outro": {"x": 1}})
+
+    def test_restaurar_sem_ajuste(self):
+        resposta = ajuste.restaurar("fala.velocidade", pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Velocidade da fala já está no padrão, 1,08.")
+
+    def test_restaurar_com_arquivo_quebrado_nao_mexe(self):
+        self.arquivo.write_text("[fala\nvelocidade = =", encoding="utf-8")
+        with self.assertLogs(LOG, "ERROR"):
+            resposta = ajuste.restaurar("fala.velocidade", pasta_ajustes=self.pasta, ambiente={})
+        self.assertEqual(resposta, "Não consegui gravar o ajuste.")
+        self.assertEqual(self.arquivo.read_text(encoding="utf-8"), "[fala\nvelocidade = =")
+
 
 class TestOpcaoPorVoz(unittest.TestCase):
     def test_por_voz_exige_nome_e_rotulos(self):

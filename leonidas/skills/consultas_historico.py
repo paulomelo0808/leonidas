@@ -2,11 +2,10 @@
 import time
 
 from leonidas import historico
-from leonidas.aprendizado import SKILLS_DE_TEXTO_LIVRE
+from leonidas.aprendizado import TEXTO_LIVRE
 from leonidas.registry import skill
 
 DESLIGADO = "O histórico está desligado."
-LIVRES = {"anotar": "uma anotação", "eco": "uma repetição"}  # nunca lê em voz alta o que foi ditado
 
 
 def _historico():
@@ -18,9 +17,9 @@ def _plural(n: int, singular: str, plural: str) -> str:
     return singular if n == 1 else plural
 
 
-def _texto(evento) -> str:
-    if evento["skill"] in SKILLS_DE_TEXTO_LIVRE:
-        return LIVRES.get(evento["skill"], "um comando")
+def _texto(evento) -> str: 
+    if evento["skill"] in TEXTO_LIVRE:
+        return TEXTO_LIVRE[evento["skill"]]
     return evento["ouvido"].strip().rstrip(".!?… ")
 
 

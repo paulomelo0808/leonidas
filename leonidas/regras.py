@@ -151,7 +151,7 @@ REGRAS = [
     # Consultas ao histórico por voz
     (
         r"^(?:(?:quais|me diz|me diga|me fala|me fale|mostra|mostre|fala|fale|diz|diga)"
-        r"(?: (?:foram|sao))?(?: os)? )?ultim[oa]s (?:erros|falhas)$",
+        r"(?: (?:foram|sao))?(?: os)? )?(?:ultim|proxim)[oa]s (?:erros|falhas)$",
         "ultimos_erros",
     ),
     (
@@ -160,7 +160,7 @@ REGRAS = [
     ),
     (
         r"^(?:o que|quais comandos|quais pedidos) (?:eu )?(?:ja )?"
-        r"(?:pedi|fiz|falei|mandei|disse)(?: hoje)?$",
+        "(?:pedi|pedir|fiz|falei|mandei|disse)(?: hoje)?$",
         "pedidos_de_hoje",
     ),
 

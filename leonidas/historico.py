@@ -47,6 +47,7 @@ class Historico:
             self._ultima_poda = agora
         if dias == 0:
             return  # histórico desligado: não grava nem aprende
+        ouvido = aprendizado.TEXTO_LIVRE.get(skill, ouvido)  # o que é ditado não vai para o banco
         eventos.registrar(con, ouvido, skill, sucesso, duracao_ms, agora)
         self._aprender(con, aprendizado.Evento(ouvido, skill, sucesso, agora), agora)
 

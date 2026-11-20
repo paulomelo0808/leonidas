@@ -56,3 +56,13 @@ class TestArmazem(unittest.TestCase):
         self.addCleanup(armazens.usar, None)
         armazens.usar(self.armazem)
         self.assertIs(armazens.padrao(), self.armazem)
+
+    def test_limpa_os_vencidos_sozinho_depois_de_um_dia(self):
+        self.armazem.gravar("curta", 1, 10)  # primeira gravação: já limpa, não havia nada vencido
+        self.agora += 3600
+        self.armazem.gravar("outra", 2, 10)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM contexto").fetchone()[0], 2)
+        self.agora += 24 * 3600
+        self.armazem.gravar("terceira", 3, 500)
+        chaves = {r["chave"] for r in self.con.execute("SELECT chave FROM contexto")}
+        self.assertEqual(chaves, {"terceira"})

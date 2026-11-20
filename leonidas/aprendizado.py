@@ -8,7 +8,8 @@ JANELA_S = 60.0
 SIMILARIDADE_MINIMA = 0.7
 MINIMO_PALAVRAS = 2
 MAXIMO_PALAVRAS = 8
-SKILLS_DE_TEXTO_LIVRE = frozenset({"anotar", "eco"})  # o que você dita nunca é aprendido
+TEXTO_LIVRE = {"anotar": "uma anotação", "eco": "uma repetição"}  # o que é ditado nunca é guardado
+SKILLS_DE_TEXTO_LIVRE = frozenset(TEXTO_LIVRE)
 
 
 @dataclass(frozen=True)

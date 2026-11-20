@@ -11,7 +11,18 @@ _PERGUNTA = (
     r"|(?:me )?(?:diz|diga|fala|fale|mostra|mostre) )?"
 )
 _PREPOSICOES = {"da", "de", "do", "das", "dos"}
+_VERBOS_DEFINIR = "poe|ponha|bota|bote|coloca|coloque|define|defina|muda|mude|ajusta|ajuste|deixa|deixe|fica|fique|usa|use"
+_VERBOS_RESTAURAR = _VERBOS_DEFINIR + "|volta|volte|voltar|restaura|restaure|restaurar|reseta|redefine|redefina"
 
+
+def padrao_definir(opcao: Opcao) -> str:
+    return (rf"^(?:(?:{_VERBOS_DEFINIR}) )?(?:(?:a|o) )?(?P<alvo>{_padrao_nome(opcao)})"
+            r" (?:em|para|pra|como|igual a|de) (?P<numero>\d+(?: \d+)?)$")
+
+
+def padrao_restaurar(opcao: Opcao) -> str:
+    return (rf"^(?:(?:{_VERBOS_RESTAURAR}) )?(?:(?:a|o) )?(?P<alvo>{_padrao_nome(opcao)})"
+            r" (?:(?:para|pra|ao|no|a) )?(?:o )?(?:padrao|original|normal)$")
 
 def _rotulo(opcao: Opcao, indice: int) -> str:
     return normalizar(opcao.rotulos_voz[indice])
@@ -46,6 +57,8 @@ def regras() -> list[tuple[str, str]]:
     if ajuste:
         lista.append((ajuste, "configurar"))
     lista += [(padrao_consulta(o), "consultar_config") for o in por_voz()]
+    lista += [(padrao_definir(o), "definir_config") for o in por_voz()]
+    lista += [(padrao_restaurar(o), "restaurar_config") for o in por_voz()]
     return lista
 
 

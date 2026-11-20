@@ -40,13 +40,13 @@ class TestHistorico(unittest.TestCase):
     def test_retencao_zero_nao_grava_e_apaga_o_que_havia(self):
         self._retencao(0)
         eventos.registrar(self.con, "antigo", "eco", True, 1, agora=self.agora - 5)
-        self.historico.registrar("novo", "eco", True, 1)
+        self.historico.registrar("novo", "status", True, 1)
         self.assertEqual(eventos.recentes(self.con), [])
 
     def test_poda_no_primeiro_registro(self):
         self._retencao(30)
         eventos.registrar(self.con, "velho", "eco", True, 1, agora=self.agora - 40 * DIA)
-        self.historico.registrar("novo", "eco", True, 1)
+        self.historico.registrar("novo", "status", True, 1)
         self.assertEqual([r["ouvido"] for r in eventos.recentes(self.con)], ["novo"])
 
     def test_poda_de_novo_so_depois_de_um_dia(self):
@@ -59,4 +59,11 @@ class TestHistorico(unittest.TestCase):
         self.agora += INTERVALO_PODA_S
         self.historico.registrar("c", "eco", True, 1)
         self.assertNotIn("velho", [r["ouvido"] for r in eventos.recentes(self.con, 10)])
+
+    def test_texto_ditado_nao_vai_para_o_banco(self):
+        self._retencao()
+        self.historico.registrar("anota que a senha é 1234", "anotar", True, 5)
+        self.historico.registrar("repita meu segredo", "eco", True, 5)
+        self.assertEqual([r["ouvido"] for r in eventos.recentes(self.con)],
+                         ["uma repetição", "uma anotação"])
         
