@@ -1,4 +1,5 @@
 import logging
+import time
 
 import leonidas.skills  # noqa: F401
 from leonidas import cerebro, registry
@@ -10,6 +11,12 @@ from leonidas.texto import normalizar
 logger = logging.getLogger(__name__)
 
 _gerente = Gerente()
+_historico = None  # quem guarda os eventos (leonidas/historico.py); None = não registra
+
+
+def usar_historico(historico) -> None:
+    global _historico
+    _historico = historico
 
 
 def _rodar(intencao) -> str:
@@ -62,11 +69,28 @@ def _tratar(texto: str, por_voz: bool) -> str:
         return resposta
     return _executar(texto, por_voz)
 
-def processar(texto: str, por_voz: bool = False) -> str:
+def _anotar(texto: str, inicio: float, sucesso: bool) -> None:
+    if _historico is None:
+        return
     try:
-        return _tratar(texto, por_voz)
+        intencao = interpretar(texto)
+        duracao_ms = round((time.perf_counter() - inicio) * 1000)
+        _historico.registrar(texto.strip(), intencao.skill if intencao else None,
+                             sucesso, duracao_ms)
+    except Exception:
+        logger.exception("Falha ao registrar o evento")
+
+
+def processar(texto: str, por_voz: bool = False) -> str:
+    inicio = time.perf_counter()
+    try:
+        resposta = _tratar(texto, por_voz)
+        sucesso = resposta != "Não entendi."
     except Encerrar:
+        _anotar(texto, inicio, True)
         raise
     except Exception:
         logger.exception("Erro ao processar: %r", texto)
-        return "Algo deu errado."
+        resposta, sucesso = "Algo deu errado.", False
+    _anotar(texto, inicio, sucesso)
+    return resposta

@@ -6,26 +6,70 @@ from pathlib import Path
 from typing import Callable
 
 from leonidas.arquivos import alvo
+from leonidas.banco import armazem as _armazens
 from leonidas.texto import normalizar
 
 TEMPO_MEMORIA = 600.0  # segundos até esquecer a pasta em que se está
 HISTORICO_MAXIMO = 50  # pastas lembradas para o "voltar"
 SEPARADOR = "barra"
 MAXIMO_PALAVRAS_SEM_SEPARADOR = 6  # acima disso não tenta fatiar o nome em pastas
+CHAVE = "navegacao.historico"
 
 
 class Navegacao:
     """As pastas por onde o usuário passou, como o histórico de um navegador."""
 
-    def __init__(self, relogio=time.monotonic, tempo: float = TEMPO_MEMORIA):
+    def __init__(self, relogio=time.monotonic, tempo: float = TEMPO_MEMORIA,
+                 armazem=None, epoca=time.time):
         self._relogio = relogio
         self._tempo = tempo
+        self._armazem = armazem
+        self._epoca = epoca  # relógio de parede: o monotônico zera quando o Leo reinicia
+        self._carregado = False
         self._historico: list[Path] = []
         self._indice = -1
         self._desde = 0.0
 
+    def _guardado(self):
+        """Onde a navegação persiste, ou None (a memória só vale enquanto o Leo roda)."""
+        return self._armazem if self._armazem is not None else _armazens.padrao()
+
+    def _carregar(self) -> None:
+        guardado = self._guardado()
+        if guardado is None or self._carregado:
+            return
+        self._carregado = True
+        if self._historico:
+            return
+        dados = guardado.ler(CHAVE)
+        try:
+            historico = [Path(p) for p in dados["historico"]]
+            indice = int(dados["indice"])
+            idade = max(0.0, self._epoca() - float(dados["desde"]))
+        except (KeyError, TypeError, ValueError):
+            return
+        if not historico or len(historico) > HISTORICO_MAXIMO:
+            return
+        if not 0 <= indice < len(historico) or idade > self._tempo:
+            return
+        self._historico, self._indice = historico, indice
+        self._desde = self._relogio() - idade
+
+    def _salvar(self) -> None:
+        guardado = self._guardado()
+        if guardado is None:
+            return
+        desde = self._epoca() - (self._relogio() - self._desde)
+        guardado.gravar(
+            CHAVE,
+            {"historico": [str(p) for p in self._historico],
+             "indice": self._indice, "desde": desde},
+            self._tempo,
+        )
+
     def _validar(self) -> None:
         """Esquece tudo se passou o tempo ou a pasta atual deixou de existir."""
+        self._carregar()
         if not self._historico:
             return
         expirou = self._relogio() - self._desde > self._tempo
@@ -42,12 +86,14 @@ class Navegacao:
         self._validar()
         if self._historico and self._historico[self._indice] == pasta:
             self._desde = self._relogio()
+            self._salvar()
             return
         del self._historico[self._indice + 1 :]
         self._historico.append(pasta)
         del self._historico[:-HISTORICO_MAXIMO]
         self._indice = len(self._historico) - 1
         self._desde = self._relogio()
+        self._salvar()
 
     def _mover(self, indices, ir: Callable[[Path], None]) -> Path | None:
         for i in indices:
@@ -55,6 +101,7 @@ class Navegacao:
                 ir(self._historico[i])  # se falhar, o histórico fica como estava
                 self._indice = i
                 self._desde = self._relogio()
+                self._salvar()
                 return self._historico[i]
         return None
 
@@ -71,6 +118,9 @@ class Navegacao:
     def esquecer(self) -> None:
         self._historico.clear()
         self._indice = -1
+        guardado = self._guardado()
+        if guardado is not None:
+            guardado.apagar(CHAVE)
 
         
 def _grupos(falado: str) -> list[list[str]]:

@@ -21,3 +21,7 @@ registrar(Opcao(
     chave="voz.wake_limiar", padrao=0.70, minimo=0.30, maximo=0.95, passo=0.05,
     descricao="Confiança mínima do openWakeWord para aceitar o 'Ei Léo'.",
 ))
+registrar(Opcao(
+    chave="seguranca.retencao_dias", padrao=90, minimo=0, maximo=3650, passo=1,
+    descricao="Dias que o histórico de comandos fica guardado no banco; 0 desliga o histórico e apaga o que existir.",
+))

@@ -69,6 +69,7 @@ def rodar(ouvir, transcrever, processar, falar) -> None:
 
 def main() -> None:
     from leonidas import despacho
+    from leonidas import persistencia
     from leonidas.voz import microfone
     from leonidas.voz.calibracao import calibrar
     from leonidas.voz.detector import ParametrosFala

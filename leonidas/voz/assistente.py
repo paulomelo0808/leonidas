@@ -21,6 +21,7 @@ def main() -> None:
     configurar()
 
     from leonidas import despacho
+    from leonidas import persistencia
     from leonidas.voz import microfone
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
     from leonidas.voz.calibracao import calibrar
@@ -31,8 +32,9 @@ def main() -> None:
     from leonidas.voz.gravacao import gravar_frase
     from leonidas.voz.transcrever import Transcritor
 
+    persistencia.ativar()
     dica = dica_dos_apps()
-
+    
     falador = Falador()
     transcritor = Transcritor()
     print("Carregando voz, Whisper e wake word...")
