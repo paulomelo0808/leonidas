@@ -165,6 +165,31 @@ REGRAS = [
     ),
 
     # ============================================================
+    # CLIMA E PREVISÃO DO TEMPO
+    # ============================================================
+    (
+        r"^(?:vai|ira) (?:chover|ter chuva)(?: (?P<quando>hoje|amanha))?$",
+        "clima_chuva",
+    ),
+    (
+        r"^(?:(?:qual|como) (?:e |esta |ta )?)?(?:a )?previsao(?: do tempo)?"
+        r"(?: (?:para|pra|de))?(?: (?P<quando>hoje|amanha))?$",
+        "clima_previsao",
+    ),
+    (
+        r"^como vai (?:estar|ficar) o tempo(?: (?P<quando>hoje|amanha))?$",
+        "clima_previsao",
+    ),
+    (
+        r"^(?:como (?:esta|ta) (?:o )?tempo(?: (?:agora|hoje|la fora))?"
+        r"|que tempo (?:esta fazendo|faz)(?: agora)?"
+        r"|(?:qual|que) (?:e )?(?:a )?temperatura(?: (?:agora|atual|la fora|hoje))?"
+        r"|que temperatura (?:esta fazendo|faz)(?: agora)?"
+        r"|quantos graus (?:esta fazendo|faz)(?: agora| la fora)?)$",
+        "clima_agora",
+    ),
+
+    # ============================================================
     # ENCERRAMENTO DO ASSISTENTE
     # ============================================================
     (

@@ -49,3 +49,15 @@ registrar(Opcao(
     chave="sessao.tempo_navegacao_s", padrao=600, minimo=30, maximo=86400, passo=30,
     descricao="Segundos até o Leo esquecer a pasta em que você está navegando.",
 ))
+registrar(Opcao(
+    chave="clima.latitude", padrao=-16.73, minimo=-90.0, maximo=90.0, passo=0.01,
+    descricao="Latitude do local da previsão do tempo (padrão: Montes Claros, MG).",
+))
+registrar(Opcao(
+    chave="clima.longitude", padrao=-43.86, minimo=-180.0, maximo=180.0, passo=0.01,
+    descricao="Longitude do local da previsão do tempo (padrão: Montes Claros, MG).",
+))
+registrar(Opcao(
+    chave="clima.timeout_s", padrao=8, minimo=2, maximo=30, passo=1,
+    descricao="Segundos que o Leo espera o Open-Meteo responder antes de desistir.",
+))

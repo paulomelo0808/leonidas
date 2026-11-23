@@ -31,6 +31,9 @@
 - Abre um programa na pasta atual da navegação; o terminal abre dentro dela. Exemplo: “abra o Zed aqui”.
 - Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
+- Diz a temperatura e o tempo de agora em Montes Claros. Exemplo: “como está o tempo”.
+- Diz se vai chover hoje ou amanhã. Exemplo: “vai chover amanhã”.
+- Diz a previsão do tempo de hoje ou de amanhã. Exemplo: “qual a previsão para amanhã”.
 - Compacta um arquivo ou pasta em zip, ao lado do original, até 500 MB. Exemplo: “compacte a pasta Projeto”.
 - Ajusta configurações que podem mudar por voz, como a velocidade da fala. Exemplo: “fala mais devagar”.
 - Diz o valor atual de uma configuração, como a velocidade da fala. Exemplo: “qual a velocidade da fala”.
@@ -41,6 +44,7 @@
 - Copia para outra pasta todos os arquivos de uma categoria (PDFs, imagens...) do primeiro nível de uma pasta. Exemplo: “copie todas as imagens da pasta atual para Fotos”. Pede confirmação.
 - Cria uma pasta ou um arquivo vazio, na pasta atual ou na pasta dita. Exemplo: “crie a pasta Testes dentro de Documentos”.
 - Dá um apelido à pasta atual, para abri-la ou usá-la como destino só pelo apelido. Exemplo: “chame esta pasta de projetos”.
+- Define uma configuração por voz num valor exato, como a velocidade da fala. Exemplo: “velocidade da fala em 1,1”.
 - Desfaz a última ação com arquivos ou pastas (copiar, mover, criar, renomear, excluir, compactar, extrair), se foi há menos de 30 minutos. Exemplo: “desfaça a última ação”. Pede confirmação.
 - Apaga um atalho de pasta; a pasta em si não é mexida. Exemplo: “esqueça o atalho projetos”.
 - Esquece a pasta atual e o histórico da navegação por voz. Exemplo: “esqueça a pasta atual”.
@@ -52,6 +56,7 @@
 - Resume o que você pediu ao Leo hoje. Exemplo: “o que pedi hoje”.
 - Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.
 - Renomeia um arquivo ou pasta. Exemplo: “renomeie o arquivo relatório para Final”. Pede confirmação.
+- Volta uma configuração por voz ao valor padrão. Exemplo: “volta a velocidade da fala ao padrão”.
 - Diz quanto espaço ocupa um arquivo ou pasta. Exemplo: “quanto ocupa a pasta Projeto”.
 - Diz quanto espaço ocupa a pasta atual da navegação. Exemplo: “quanto ocupa esta pasta”.
 - Diz os últimos comandos que falharam. Exemplo: “quais foram os últimos erros”.

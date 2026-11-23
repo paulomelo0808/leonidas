@@ -19,4 +19,5 @@ from leonidas.skills import (  # noqa: F401
     arquivos_medir,
     configurar,
     consultas_historico,
+    tempo,
 )

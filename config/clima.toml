@@ -1,0 +1,6 @@
+# Local da previsão do tempo (padrão: Montes Claros, MG).
+# Para mudar sem mexer no código, copie para ~/.config/leonidas/clima.toml.
+[clima]
+latitude = -16.73
+longitude = -43.86
+timeout_s = 8
