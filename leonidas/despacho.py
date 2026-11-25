@@ -8,12 +8,21 @@ from leonidas.encerrar import Encerrar
 from leonidas.falha import parece_falha
 from leonidas.router import interpretar
 from leonidas.texto import normalizar
+from leonidas.reacao import escolher as _escolher_reacao
 
 logger = logging.getLogger(__name__)
 
 _gerente = Gerente()
 _historico = None  # quem guarda os eventos (leonidas/historico.py); None = não registra
+_ultima_skill = None  # skill que rodou de verdade no último processar
+_reacao = None        # expressão do rosto para o último resultado
 
+
+def retirar_reacao():
+    """Devolve a expressão do último resultado e a esquece: vale uma vez só."""
+    global _reacao
+    reacao, _reacao = _reacao, None
+    return reacao
 
 def usar_historico(historico) -> None:
     global _historico
@@ -21,10 +30,12 @@ def usar_historico(historico) -> None:
 
 
 def _rodar(intencao) -> str:
+    global _ultima_skill
     resultado = registry.executar(intencao.skill, intencao.argumentos)
     if isinstance(resultado, (Confirmacao, Pergunta)):
         _gerente.registrar(resultado)
         return resultado.pergunta
+    _ultima_skill = intencao.skill
     return resultado
 
 def _destrutiva(intencao) -> bool:
@@ -98,6 +109,8 @@ def _anotar(texto: str, executado: str, inicio: float, sucesso: bool) -> None:
 
 
 def processar(texto: str, por_voz: bool = False) -> str:
+    global _ultima_skill, _reacao
+    _ultima_skill = _reacao = None
     inicio = time.perf_counter()
     executado = _corrigir(texto) if por_voz else texto
     try:
@@ -109,5 +122,6 @@ def processar(texto: str, por_voz: bool = False) -> str:
     except Exception:
         logger.exception("Erro ao processar: %r", texto)
         resposta, sucesso = "Algo deu errado.", False
+    _reacao = _escolher_reacao(_ultima_skill, resposta, sucesso)
     _anotar(texto, executado, inicio, sucesso)
     return resposta

@@ -1,4 +1,6 @@
 """Assistente de voz completo: espera "Ei Léo", ouve o comando e responde por voz."""
+import os
+
 from itertools import islice
 
 from leonidas.voz.escuta import BLOCO_S, Escuta
@@ -29,8 +31,16 @@ def main() -> None:
     from leonidas.voz.fonte import aguardar_fonte
     from leonidas.voz.gravacao import gravar_frase
     from leonidas.voz.transcrever import Transcritor
+    from leonidas.dispositivo.display import (Display, com_conversa, com_estado, falar_com_rosto,)
+    from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
+
 
     persistencia.ativar()
+    display = Display(porta=os.environ.get("LEONIDAS_DISPLAY_PORTA"))
+    display.conectar()
+    display.estado("pensando")  # enquanto carrega voz, Whisper e wake word
+    repouso = Repouso(display, temperatura_do_clima)
+    repouso.iniciar()
     dica = dica_dos_apps()
     
     falador = Falador()
@@ -64,14 +74,24 @@ def main() -> None:
             falador.falar("Pronto.")
             print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
             rodar_com_ativacao(
-                aguardar,
-                ouvir,
-                lambda pcm: transcritor.transcrever(pcm, dica),
-                lambda texto: despacho.processar(texto, por_voz=True),
-                falador.falar,
+                com_estado(display, "neutro", aguardar),
+                com_estado(display, "ouvindo", ouvir),
+                com_estado(
+                    display, "pensando",
+                    lambda pcm: transcritor.transcrever(pcm, dica),
+                ),
+                com_conversa(
+                    display,
+                    lambda texto: despacho.processar(texto, por_voz=True),
+                ),
+                falar_com_rosto(display, falador.falar, despacho.retirar_reacao),
             )
     except KeyboardInterrupt:
         print("\nEncerrado.")
+    finally:
+        repouso.parar()
+        display.estado("neutro")
+        display.fechar()
 
 
 if __name__ == "__main__":
