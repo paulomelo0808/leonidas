@@ -201,43 +201,54 @@ void montaLinhas() {
                  / LINHAS_POR_PAGINA;
 }
 
+void desenhaWifi(uint16_t cor) {
+  tft.drawLine(136, 5, 140, 2, cor);
+  tft.drawLine(140, 2, 145, 1, cor);
+  tft.drawLine(145, 1, 150, 2, cor);
+  tft.drawLine(150, 2, 154, 5, cor);
+
+  tft.drawLine(140, 8, 142, 6, cor);
+  tft.drawLine(142, 6, 145, 5, cor);
+  tft.drawLine(145, 5, 148, 6, cor);
+  tft.drawLine(148, 6, 150, 8, cor);
+
+  tft.fillCircle(145, 11, 1, cor);
+}
+
 void desenhaPagina() {
+  const uint16_t AMBAR = tft.color565(255, 170, 0);
+  const uint16_t SOLAR = tft.color565(255, 210, 0);
+
   tft.fillScreen(ST77XX_BLACK);
   tft.setTextWrap(false);
-
-  // Título
   tft.setTextSize(1);
-  tft.setTextColor(ST77XX_CYAN);
+
+  tft.setTextColor(SOLAR);
   tft.setCursor(4, 4);
-  tft.print(tituloAtual);
+  tft.print("L.E.O.");
 
-  tft.drawFastHLine(4, 16, 152, ST77XX_CYAN);
+  desenhaWifi(SOLAR);
 
-  // Conteúdo
+  tft.drawFastHLine(4, 16, 152, AMBAR);
+
   tft.setTextColor(ST77XX_WHITE);
-
   int inicio = paginaAtual * LINHAS_POR_PAGINA;
 
   for (int i = 0; i < LINHAS_POR_PAGINA; i++) {
     int indice = inicio + i;
-
     if (indice >= totalLinhas) break;
 
     tft.setCursor(4, 22 + (i * 10));
     tft.print(linhasTela[indice]);
   }
 
-  // Indicador de página
-  tft.drawFastHLine(4, 114, 152, ST77XX_BLUE);
-
-  tft.setTextColor(ST77XX_YELLOW);
+  tft.drawFastHLine(4, 114, 152, AMBAR);
+  tft.setTextColor(SOLAR);
   tft.setCursor(120, 117);
-
   tft.print(paginaAtual + 1);
   tft.print("/");
   tft.print(totalPaginas);
 }
-
 void mostraTela(String titulo, String texto) {
   mostrandoRepouso = false;
   ultimaTelaTexto = millis();
@@ -274,29 +285,42 @@ int xCentro(int colunas, int tamanho) {
 }
 
 void desenhaRepouso() {
+  const uint16_t AMBAR = tft.color565(255, 170, 0);
+  const uint16_t SOLAR = tft.color565(255, 210, 0);
+
   mostrandoRepouso = true;
   tft.fillScreen(ST77XX_BLACK);
   tft.setTextWrap(false);
 
-  tft.setTextColor(ST77XX_WHITE);
+  tft.setTextSize(1);
+  tft.setTextColor(SOLAR);
+  tft.setCursor(4, 4);
+  tft.print("L.E.O.");
+
+  desenhaWifi(SOLAR);
+
+  tft.drawFastHLine(4, 16, 152, AMBAR);
+
+  tft.setTextColor(SOLAR);
   tft.setTextSize(4);
-  tft.setCursor(xCentro(repHora.length(), 4), 18);
+  tft.setCursor(xCentro(repHora.length(), 4), 28);
   tft.print(repHora);
 
-  tft.setTextColor(ST77XX_CYAN);
+  tft.setTextColor(ST77XX_WHITE);
   tft.setTextSize(2);
-  tft.setCursor(xCentro(repData.length(), 2), 64);
+  tft.setCursor(xCentro(repData.length(), 2), 72);
   tft.print(repData);
 
   if (repTemp.length() > 0) {
-    tft.setTextColor(ST77XX_YELLOW);
-    tft.setCursor(xCentro(repTemp.length() + 2, 2), 90);
+    tft.setTextColor(AMBAR);
+    tft.setCursor(xCentro(repTemp.length() + 2, 2), 99);
     tft.print(repTemp);
-    tft.write(247);  // símbolo de grau
+    tft.write(247);
     tft.print("C");
   }
-}
 
+  tft.drawFastHLine(4, 119, 152, AMBAR);
+}
 void atualizaRepouso() {
   bool deveMostrar = temRepouso &&
                      (estado == NEUTRO || estado == DORMINDO) &&
@@ -390,7 +414,7 @@ void setup() {
   tft.fillScreen(ST77XX_BLACK);
   Wire.begin(21, 22);
   oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);
-  mostraTela("L.E.O.", "online!");
+  mostraTela("Sistema", "Assistente pronto");
 }
 
 void loop() {
