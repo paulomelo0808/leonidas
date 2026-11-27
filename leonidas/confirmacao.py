@@ -73,6 +73,10 @@ class Gerente:
         self._pendente = None
         return "Cancelado."
 
+    def aguardando(self) -> bool:
+        """True se há confirmação ou pergunta pendente e ainda válida."""
+        return self._pendencia_valida() is not None
+
     def _resolver_pergunta(
         self, pendente: Pergunta, texto: str, e_comando: Callable[[str], bool]
     ) -> str | None:

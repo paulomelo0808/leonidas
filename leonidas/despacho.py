@@ -125,3 +125,7 @@ def processar(texto: str, por_voz: bool = False) -> str:
     _reacao = _escolher_reacao(_ultima_skill, resposta, sucesso)
     _anotar(texto, executado, inicio, sucesso)
     return resposta
+
+def aguardando_resposta() -> bool:
+    """True se o Leo fez uma pergunta e espera a resposta da pessoa."""
+    return _gerente.aguardando()

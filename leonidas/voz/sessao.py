@@ -1,11 +1,11 @@
-"""Sessão de voz com wake word: ativa por "Ei Léo" e conversa até o silêncio."""
+"""Sessão de voz com wake word: "Ei Léo" abre uma sessão de uma única pergunta."""
 from leonidas.encerrar import Encerrar
 from leonidas.voz.laco import limpar_para_fala
 from leonidas.voz.limpeza import limpar_transcricao
 
 SAUDACAO = "Sim?"
 SILENCIO = "silencio"
-CONTINUA = "continua"
+CONTINUA = "continua"  # o Leo respondeu; a sessão só segue se ele esperar uma resposta
 ENCERRAR = "encerrar"
 
 
@@ -28,20 +28,29 @@ def executar_turno(ouvir, transcrever, processar, falar) -> str:
     return CONTINUA
 
 
-def executar_sessao(ouvir, transcrever, processar, falar) -> bool:
-    """Conversa sem wake word até o silêncio. False se o assistente deve desligar."""
+def executar_sessao(
+    ouvir, transcrever, processar, falar, aguardando=lambda: False
+) -> bool:
+    """Uma pergunta, uma resposta, fim. False se o assistente deve desligar.
+
+    Exceção: se o Leo acabou de fazer uma pergunta (confirmação de sim/não ou
+    pergunta aberta), a sessão continua para receber a resposta. `aguardando`
+    diz se há uma pergunta pendente.
+    """
     while True:
         resultado = executar_turno(ouvir, transcrever, processar, falar)
         if resultado == ENCERRAR:
             return False
-        if resultado == SILENCIO:
+        if resultado == SILENCIO or not aguardando():
             return True
 
 
-def rodar_com_ativacao(aguardar, ouvir, transcrever, processar, falar) -> None:
-    """Espera a wake word, diz "Sim?" e conversa; repete até o comando de desligar."""
+def rodar_com_ativacao(
+    aguardar, ouvir, transcrever, processar, falar, aguardando=lambda: False
+) -> None:
+    """Espera a wake word, diz "Sim?", atende uma pergunta; repete até desligar."""
     while True:
         aguardar()
         falar(SAUDACAO)
-        if not executar_sessao(ouvir, transcrever, processar, falar):
+        if not executar_sessao(ouvir, transcrever, processar, falar, aguardando):
             return

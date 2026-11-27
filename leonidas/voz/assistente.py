@@ -33,6 +33,7 @@ def main() -> None:
     from leonidas.voz.transcrever import Transcritor
     from leonidas.dispositivo.display import (Display, com_conversa, com_estado, falar_com_rosto,)
     from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
+    from leonidas.integracoes.spotify.ouvindo import controle as spotify_ouvindo
 
 
     persistencia.ativar()
@@ -60,10 +61,12 @@ def main() -> None:
             parametros = ParametrosFala(limiar=limiar, chunk_s=BLOCO_S)
 
             def aguardar():
+                spotify_ouvindo.ao_voltar()  # devolve o play, se foi o Leo que pausou
                 esvaziar(prever)
                 escuta.descartar()
                 nota = aguardar_ativacao(escuta.blocos(), prever)
                 print(f"Ativado (nota {nota:.2f}).")
+                spotify_ouvindo.ao_ativar()  # pausa a música para ouvir você
 
             def ouvir():
                 escuta.descartar()
@@ -73,6 +76,12 @@ def main() -> None:
 
             falador.falar("Pronto.")
             print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
+            falar = falar_com_rosto(display, falador.falar, despacho.retirar_reacao)
+
+            def falar_e_retomar(texto):
+                falar(texto)
+                spotify_ouvindo.ao_voltar()  # devolve a música assim que o Leo termina de responder
+                
             rodar_com_ativacao(
                 com_estado(display, "neutro", aguardar),
                 com_estado(display, "ouvindo", ouvir),
@@ -85,10 +94,12 @@ def main() -> None:
                     lambda texto: despacho.processar(texto, por_voz=True),
                 ),
                 falar_com_rosto(display, falador.falar, despacho.retirar_reacao),
+                aguardando=despacho.aguardando_resposta,
             )
     except KeyboardInterrupt:
         print("\nEncerrado.")
     finally:
+        spotify_ouvindo.ao_voltar()
         repouso.parar()
         display.estado("neutro")
         display.fechar()
