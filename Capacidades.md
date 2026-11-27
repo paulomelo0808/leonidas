@@ -31,6 +31,7 @@
 - Abre um programa na pasta atual da navegação; o terminal abre dentro dela. Exemplo: “abra o Zed aqui”.
 - Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
+- Manda um aviso de teste para o celular, pelo ntfy. Exemplo: “mande um aviso de teste para o celular”.
 - Diz a temperatura e o tempo de agora em Montes Claros. Exemplo: “como está o tempo”.
 - Diz se vai chover hoje ou amanhã. Exemplo: “vai chover amanhã”.
 - Diz a previsão do tempo de hoje ou de amanhã. Exemplo: “qual a previsão para amanhã”.
@@ -57,6 +58,15 @@
 - Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.
 - Renomeia um arquivo ou pasta. Exemplo: “renomeie o arquivo relatório para Final”. Pede confirmação.
 - Volta uma configuração por voz ao valor padrão. Exemplo: “volta a velocidade da fala ao padrão”.
+- Volta para a música anterior do Spotify. Exemplo: “música anterior”.
+- Diz qual música está tocando no Spotify. Exemplo: “que música é essa”.
+- Pausa a música do Spotify. Exemplo: “pausa a música”.
+- Passa para a próxima música do Spotify. Exemplo: “próxima música”.
+- Retoma a música pausada no Spotify. Exemplo: “continua a música”.
+- Pesquisa uma música no Spotify e toca; abre o Spotify se estiver fechado. Exemplo: “toca Legião Urbana”.
+- Define o volume do Spotify de 0 a 100 (aceita 'máximo' e 'metade'). Exemplo: “volume em 40”.
+- Aumenta o volume do Spotify. Exemplo: “aumenta o volume”.
+- Diminui o volume do Spotify. Exemplo: “diminui o volume”.
 - Diz quanto espaço ocupa um arquivo ou pasta. Exemplo: “quanto ocupa a pasta Projeto”.
 - Diz quanto espaço ocupa a pasta atual da navegação. Exemplo: “quanto ocupa esta pasta”.
 - Diz os últimos comandos que falharam. Exemplo: “quais foram os últimos erros”.

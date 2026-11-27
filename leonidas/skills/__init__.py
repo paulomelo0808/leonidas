@@ -20,4 +20,6 @@ from leonidas.skills import (  # noqa: F401
     configurar,
     consultas_historico,
     tempo,
+    avisos,
+    spotify,
 )

@@ -61,3 +61,19 @@ registrar(Opcao(
     chave="clima.timeout_s", padrao=8, minimo=2, maximo=30, passo=1,
     descricao="Segundos que o Leo espera o Open-Meteo responder antes de desistir.",
 ))
+registrar(Opcao(
+    chave="spotify.timeout_s", padrao=8, minimo=2, maximo=30, passo=1,
+    descricao="Segundos que o Leo espera o Spotify responder antes de desistir.",
+))
+registrar(Opcao(
+    chave="spotify.volume_passo", padrao=10, minimo=5, maximo=50, passo=5,
+    descricao="Quanto o volume do Spotify sobe ou desce em 'aumenta/diminui o volume'.",
+))
+registrar(Opcao(
+    chave="spotify.espera_abrir_s", padrao=15, minimo=5, maximo=60, passo=5,
+    descricao="Segundos que o Leo espera o Spotify abrir antes de repetir o comando.",
+))
+registrar(Opcao(
+    chave="spotify.pausar_ao_ouvir", padrao=1, minimo=0, maximo=1, passo=1,
+    descricao="1 pausa a música quando você diz 'Ei Léo' e retoma depois; 0 desliga.",
+))

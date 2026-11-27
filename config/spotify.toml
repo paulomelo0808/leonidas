@@ -1,0 +1,7 @@
+# Ajustes do Spotify. Para mudar sem mexer no código, copie para ~/.config/leonidas/spotify.toml.
+# O Client ID fica em segredos.toml (spotify_client_id), nunca aqui.
+[spotify]
+timeout_s = 8
+volume_passo = 10
+espera_abrir_s = 15
+pausar_ao_ouvir = 1

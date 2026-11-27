@@ -11,6 +11,7 @@ VERBOS = (
     "anota, decidi, coloca em decisões, arquitetura, estado atual, próximo passo, "
     "desfaz a anotação, "
     "crie, renomeie, compacte, extraia, recupere, esvazie, lixeira, "
+    "toca, pausa, próxima, anterior, volume, Spotify, que música é essa, "
 )
 
 

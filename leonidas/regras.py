@@ -1,6 +1,7 @@
 from leonidas.janelas.verbos import VERBOS
 from leonidas.status.itens import PADRAO_ITENS
 from leonidas.configuracao.frases import regras as regras_configuracao
+from leonidas.integracoes.spotify.frases import regras as regras_spotify
 
 _VERBOS_JANELA = "|".join(sorted(VERBOS, key=len, reverse=True))
 
@@ -187,6 +188,21 @@ REGRAS = [
         r"|que temperatura (?:esta fazendo|faz)(?: agora)?"
         r"|quantos graus (?:esta fazendo|faz)(?: agora| la fora)?)$",
         "clima_agora",
+    ),
+
+# ============================================================
+    # SPOTIFY
+    # ============================================================
+    *regras_spotify(),
+
+    # ============================================================
+    # AVISOS NO CELULAR (ntfy)
+    # ============================================================
+    
+    (
+        r"^(?:manda|mande|envia|envie) (?:um |uma )?(?:aviso|teste|notificacao)"
+        r"(?: de teste)? (?:pro|para(?: o)?|pra|no) (?:meu )?celular$",
+        "aviso_teste",
     ),
 
     # ============================================================
