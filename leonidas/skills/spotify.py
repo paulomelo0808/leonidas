@@ -1,14 +1,23 @@
-"""Skills de voz do Spotify: tocar, pausar, trocar de faixa, volume e música atual."""
+"""Skills de voz do Spotify: tocar, pausar, trocar de faixa, volume e música atual.
+
+Pausa, retomada e troca de faixa usam primeiro o controle local (MPRIS), que é
+instantâneo; a Web API fica como reserva (Spotify em outro aparelho, por exemplo).
+"""
 import time
 
 from leonidas.apps.busca import buscar
 from leonidas.apps.indice import obter_indice
 from leonidas.apps.lancador import lancar
 from leonidas.configuracao import leitor
-from leonidas.integracoes.spotify import autenticacao, cliente, ouvindo
+from leonidas.integracoes.spotify import autenticacao, cliente, mpris, ouvindo
 from leonidas.registry import skill
 
 _INTERVALO_S = 2.0
+_ESPERA_LOCAL_S = 1.0  # intervalo para o Spotify recém-aberto aparecer no sistema
+_REINICIO_S = 3.0  # depois disso, o "anterior" do Spotify só reinicia a faixa
+_ENTRE_ANTERIORES_S = 0.4
+_PLAY_NORMAL = (2, 0.3)  # (tentativas, espera entre elas)
+_PLAY_APOS_ABRIR = (8, 1.0)  # o app recém-aberto demora a aceitar o play
 _GENERICAS = {"musica", "som", "spotify", "faixa"}
 _VOLUMES_FALADOS = {"maximo": 100, "metade": 50}
 _SEM_SPOTIFY = "Não há Spotify aberto em nenhum dispositivo."
@@ -49,6 +58,34 @@ def _rodar(acao, frase, abrir: bool = False) -> str:
     except autenticacao.ErroSpotify as erro:
         return str(erro)
     return frase(resultado)
+
+
+def _abrir_e_esperar() -> bool:
+    """Abre o Spotify e espera ele aparecer no sistema. True se apareceu."""
+    if not _abrir_spotify():
+        return False
+    limite = time.monotonic() + leitor.atual().valor("spotify.espera_abrir_s")
+    while time.monotonic() < limite:
+        time.sleep(_ESPERA_LOCAL_S)
+        if mpris.estado() is not None:
+            return True
+    return False
+
+
+def _dar_play_local(tentativas: int, espera_s: float) -> bool:
+    """Manda o play pelo sistema e confere se começou a tocar."""
+    for _ in range(tentativas):
+        if not mpris.retomar():
+            return False
+        time.sleep(espera_s)
+        if mpris.estado() == "Playing":
+            return True
+    return False
+
+
+def _garantir_tocando() -> None:
+    if mpris.estado() != "Playing":
+        _dar_play_local(*_PLAY_NORMAL)
 
 
 def _frase_faixa(faixa: dict) -> str:
@@ -111,12 +148,29 @@ def spotify_tocar_artista(consulta: str) -> str:
 
 @skill(
     "spotify_retomar",
-    descricao="Retoma a música pausada no Spotify.",
+    descricao="Retoma a música no Spotify; se estiver fechado, abre e volta na última música.",
     exemplo="continua a música",
 )
 def spotify_retomar() -> str:
     ouvindo.controle.cancelar()
-    return _rodar(lambda s: s.tocar(), lambda _: "Retomando.", abrir=True)
+
+    def pela_api() -> str:
+        return _rodar(lambda s: s.tocar(), lambda _: "Retomando.")
+
+    estado = mpris.estado()
+    if estado == "Playing":
+        return "Já está tocando."
+
+    recem_aberto = False
+    if estado is None:  # Spotify fechado: abre e volta na última música
+        recem_aberto = _abrir_e_esperar()
+        if not recem_aberto:
+            return pela_api()
+
+    tentativas = _PLAY_APOS_ABRIR if recem_aberto else _PLAY_NORMAL
+    if _dar_play_local(*tentativas):
+        return "Retomando."
+    return pela_api()
 
 
 @skill(
@@ -126,6 +180,13 @@ def spotify_retomar() -> str:
 )
 def spotify_pausar() -> str:
     if ouvindo.controle.cancelar():  # o Leo já pausou ao ouvir você
+        return "Pausado."
+    estado = mpris.estado()
+    if estado == "Paused":
+        return "Já está pausado."
+    if estado == "Stopped":
+        return "Não há nada tocando."
+    if estado == "Playing" and mpris.pausar():
         return "Pausado."
     return _rodar(lambda s: s.pausar(), lambda _: "Pausado.")
 
@@ -137,6 +198,10 @@ def spotify_pausar() -> str:
 )
 def spotify_proxima() -> str:
     reativar = ouvindo.controle.cancelar()
+
+    if mpris.estado() is not None and mpris.proxima():
+        _garantir_tocando()  # com a música pausada, "próxima" também começa a tocar
+        return "Próxima."
 
     def acao(spotify):
         spotify.proxima()
@@ -153,6 +218,17 @@ def spotify_proxima() -> str:
 )
 def spotify_anterior() -> str:
     reativar = ouvindo.controle.cancelar()
+
+    if mpris.estado() is not None:
+        posicao = mpris.posicao_s()
+        if mpris.anterior():
+            # Passados uns segundos, o Spotify só reinicia a faixa: volta de novo
+            # para chegar de fato na anterior.
+            if posicao is not None and posicao > _REINICIO_S:
+                time.sleep(_ENTRE_ANTERIORES_S)
+                mpris.anterior()
+            _garantir_tocando()
+            return "Anterior."
 
     def acao(spotify):
         spotify.anterior()

@@ -62,7 +62,7 @@
 - Diz qual música está tocando no Spotify. Exemplo: “que música é essa”.
 - Pausa a música do Spotify. Exemplo: “pausa a música”.
 - Passa para a próxima música do Spotify. Exemplo: “próxima música”.
-- Retoma a música pausada no Spotify. Exemplo: “continua a música”.
+- Retoma a música no Spotify; se estiver fechado, abre e volta na última música. Exemplo: “continua a música”.
 - Pesquisa uma música no Spotify e toca; abre o Spotify se estiver fechado. Exemplo: “toca Legião Urbana”.
 - Pesquisa um álbum no Spotify e toca; abre o Spotify se estiver fechado. Exemplo: “toca o álbum Dois”.
 - Toca as músicas de um artista ou banda no Spotify; abre o Spotify se estiver fechado. Exemplo: “toca a banda Legião Urbana”.

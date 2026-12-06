@@ -14,6 +14,42 @@ LEITOR = SimpleNamespace(atual=lambda: SimpleNamespace(valor=CONFIG.__getitem__)
 FAIXA = {"name": "Pais e Filhos", "artists": [{"name": "Legião Urbana"}]}
 
 
+class MprisFalso:
+    """Controle local falso: nunca fala com o Spotify de verdade."""
+
+    def __init__(self, estado=None, posicao=None, ok=True):
+        self.estado_atual = estado
+        self.posicao = posicao
+        self.ok = ok
+        self.chamadas = []
+
+    def estado(self):
+        return self.estado_atual
+
+    def posicao_s(self):
+        return self.posicao
+
+    def pausar(self):
+        self.chamadas.append("pausar")
+        if self.ok:
+            self.estado_atual = "Paused"
+        return self.ok
+
+    def retomar(self):
+        self.chamadas.append("retomar")
+        if self.ok:
+            self.estado_atual = "Playing"
+        return self.ok
+
+    def proxima(self):
+        self.chamadas.append("proxima")
+        return self.ok
+
+    def anterior(self):
+        self.chamadas.append("anterior")
+        return self.ok
+
+
 class Falso:
     """Cliente Spotify falso: nunca toca música de verdade."""
 
@@ -67,7 +103,9 @@ class SkillSpotifyTest(unittest.TestCase):
     def setUp(self):
         ouvindo.controle._pausou = False
         self.addCleanup(setattr, ouvindo.controle, "_pausou", False)
+        self.mpris = MprisFalso()  # por padrão o Spotify local está fechado
         for alvo in (
+            mock.patch.object(sk, "mpris", self.mpris),
             mock.patch.object(sk, "leitor", LEITOR),
             mock.patch.object(sk.time, "sleep"),
         ):
@@ -189,6 +227,101 @@ class SkillSpotifyTest(unittest.TestCase):
         ouvindo.controle._pausou = True
         sk.spotify_tocar("queen")
         self.assertFalse(ouvindo.controle._pausou)
+
+    # --- controle local (MPRIS) ---
+
+    def test_pausar_pelo_sistema(self):
+        self.mpris.estado_atual = "Playing"
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_pausar(), "Pausado.")
+        self.assertEqual(self.mpris.chamadas, ["pausar"])
+        self.assertEqual(falso.chamadas, [])
+
+    def test_pausar_quando_ja_esta_pausado(self):
+        self.mpris.estado_atual = "Paused"
+        self.com(Falso())
+        self.assertEqual(sk.spotify_pausar(), "Já está pausado.")
+        self.assertEqual(self.mpris.chamadas, [])
+
+    def test_pausar_sem_nada_tocando(self):
+        self.mpris.estado_atual = "Stopped"
+        self.com(Falso())
+        self.assertEqual(sk.spotify_pausar(), "Não há nada tocando.")
+
+    def test_pausar_cai_para_a_api_se_o_sistema_falha(self):
+        self.mpris.estado_atual = "Playing"
+        self.mpris.ok = False
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_pausar(), "Pausado.")
+        self.assertEqual(falso.chamadas, [("pausar",)])
+
+    def test_retomar_pelo_sistema(self):
+        self.mpris.estado_atual = "Paused"
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_retomar(), "Retomando.")
+        self.assertEqual(self.mpris.chamadas, ["retomar"])
+        self.assertEqual(falso.chamadas, [])
+
+    def test_retomar_quando_ja_esta_tocando(self):
+        self.mpris.estado_atual = "Playing"
+        self.com(Falso())
+        self.assertEqual(sk.spotify_retomar(), "Já está tocando.")
+        self.assertEqual(self.mpris.chamadas, [])
+
+    def test_toca_musica_abre_o_spotify_e_volta_na_ultima(self):
+        falso = Falso()
+        abrir = self.com(falso)
+        abrir.side_effect = lambda: setattr(self.mpris, "estado_atual", "Paused") or True
+        with mock.patch.dict(CONFIG, {"spotify.espera_abrir_s": 5}):
+            self.assertEqual(sk.spotify_tocar("musica"), "Retomando.")
+        abrir.assert_called_once()
+        self.assertEqual(self.mpris.chamadas, ["retomar"])
+        self.assertEqual(falso.chamadas, [])
+
+    def test_retomar_com_o_spotify_que_nao_abre_cai_para_a_api(self):
+        falso = Falso()
+        self.com(falso, abre=False)
+        self.assertEqual(sk.spotify_retomar(), "Retomando.")
+        self.assertEqual(falso.chamadas, [("tocar",)])
+
+    def test_proxima_pelo_sistema(self):
+        self.mpris.estado_atual = "Playing"
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_proxima(), "Próxima.")
+        self.assertEqual(self.mpris.chamadas, ["proxima"])
+        self.assertEqual(falso.chamadas, [])
+
+    def test_proxima_com_a_musica_pausada_comeca_a_tocar(self):
+        self.mpris.estado_atual = "Paused"
+        self.com(Falso())
+        self.assertEqual(sk.spotify_proxima(), "Próxima.")
+        self.assertEqual(self.mpris.chamadas, ["proxima", "retomar"])
+
+    def test_proxima_cai_para_a_api_se_o_sistema_falha(self):
+        self.mpris.estado_atual = "Playing"
+        self.mpris.ok = False
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_proxima(), "Próxima.")
+        self.assertEqual(falso.chamadas, [("proxima",)])
+
+    def test_anterior_depois_de_alguns_segundos_volta_duas_vezes(self):
+        self.mpris.estado_atual = "Playing"
+        self.mpris.posicao = 42.0
+        self.com(Falso())
+        self.assertEqual(sk.spotify_anterior(), "Anterior.")
+        self.assertEqual(self.mpris.chamadas, ["anterior", "anterior"])
+
+    def test_anterior_no_comeco_da_faixa_volta_uma_vez(self):
+        self.mpris.estado_atual = "Playing"
+        self.mpris.posicao = 1.0
+        self.com(Falso())
+        self.assertEqual(sk.spotify_anterior(), "Anterior.")
+        self.assertEqual(self.mpris.chamadas, ["anterior"])
 
     def test_erro_de_autorizacao_vira_frase(self):
         erro = autenticacao.ErroSpotify("Spotify ainda não autorizado. Execute a autenticação primeiro.")
