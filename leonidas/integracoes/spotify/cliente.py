@@ -379,32 +379,56 @@ class SpotifyCliente:
     # Busca
     # ------------------------------------------------------------------
 
-    def buscar_faixa(self, consulta: str, limite: int = 5) -> list:
-        """Pesquisa faixas no catálogo do Spotify."""
-        if not consulta.strip():
-            raise autenticacao.ErroSpotify("Informe o nome da música.")
-
+    def _buscar(self, consulta: str, tipo: str, limite: int = 5) -> list:
+        """Pesquisa no catálogo. tipo: track, album ou artist."""
         resposta = self.requisitar(
             "GET",
             "search",
             parametros={
                 "q": consulta,
-                "type": "track",
+                "type": tipo,
                 "limit": max(1, min(limite, LIMITE_BUSCA)),
             },
         )
 
-        return (resposta or {}).get("tracks", {}).get("items", [])
+        return (resposta or {}).get(f"{tipo}s", {}).get("items", [])
+
+    def _tocar_primeiro(self, consulta: str, tipo: str, sem_resultado: str) -> dict:
+        """Pesquisa e toca o primeiro resultado (faixa, álbum ou artista)."""
+        resultados = self._buscar(consulta, tipo)
+
+        if not resultados:
+            raise autenticacao.ErroSpotify(f"{sem_resultado}: {consulta}")
+
+        item = resultados[0]
+        self.tocar(item["uri"])
+        return item
+
+    def buscar_faixa(self, consulta: str, limite: int = 5) -> list:
+        """Pesquisa faixas no catálogo do Spotify."""
+        if not consulta.strip():
+            raise autenticacao.ErroSpotify("Informe o nome da música.")
+
+        return self._buscar(consulta, "track", limite)
 
     def tocar_faixa(self, consulta: str) -> dict:
         """Pesquisa uma música e inicia sua reprodução."""
-        resultados = self.buscar_faixa(consulta)
+        if not consulta.strip():
+            raise autenticacao.ErroSpotify("Informe o nome da música.")
+        return self._tocar_primeiro(
+            consulta, "track", "Nenhuma faixa encontrada para"
+        )
 
-        if not resultados:
-            raise autenticacao.ErroSpotify(
-                f"Nenhuma faixa encontrada para: {consulta}"
-            )
+    def tocar_album(self, consulta: str) -> dict:
+        """Pesquisa um álbum e toca do começo."""
+        if not consulta.strip():
+            raise autenticacao.ErroSpotify("Informe o nome do álbum.")
+        return self._tocar_primeiro(consulta, "album", "Nenhum álbum encontrado para")
 
-        faixa = resultados[0]
-        self.tocar(faixa["uri"])
-        return faixa
+    def tocar_artista(self, consulta: str) -> dict:
+        """Pesquisa um artista ou banda e toca as músicas dele."""
+        if not consulta.strip():
+            raise autenticacao.ErroSpotify("Informe o nome do artista.")
+        return self._tocar_primeiro(
+            consulta, "artist", "Nenhum artista encontrado para"
+        )

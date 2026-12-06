@@ -71,6 +71,44 @@ def spotify_tocar(consulta: str) -> str:
     return _rodar(lambda s: s.tocar_faixa(consulta), _frase_faixa, abrir=True)
 
 
+def _artistas(item: dict) -> str:
+    return ", ".join(a["name"] for a in item.get("artists", []))
+
+
+def _frase_album(album: dict) -> str:
+    nome = album.get("name", "o álbum")
+    artistas = _artistas(album)
+    if artistas:
+        return f"Tocando o álbum {nome}, de {artistas}."
+    return f"Tocando o álbum {nome}."
+
+
+@skill(
+    "spotify_tocar_album",
+    parametros=("consulta",),
+    descricao="Pesquisa um álbum no Spotify e toca; abre o Spotify se estiver fechado.",
+    exemplo="toca o álbum Dois",
+)
+def spotify_tocar_album(consulta: str) -> str:
+    ouvindo.controle.cancelar()
+    return _rodar(lambda s: s.tocar_album(consulta.strip()), _frase_album, abrir=True)
+
+
+@skill(
+    "spotify_tocar_artista",
+    parametros=("consulta",),
+    descricao="Toca as músicas de um artista ou banda no Spotify; abre o Spotify se estiver fechado.",
+    exemplo="toca a banda Legião Urbana",
+)
+def spotify_tocar_artista(consulta: str) -> str:
+    ouvindo.controle.cancelar()
+    return _rodar(
+        lambda s: s.tocar_artista(consulta.strip()),
+        lambda artista: f"Tocando {artista.get('name', 'o artista')}.",
+        abrir=True,
+    )
+
+
 @skill(
     "spotify_retomar",
     descricao="Retoma a música pausada no Spotify.",

@@ -33,6 +33,14 @@ class Falso:
         self._passo("tocar_faixa", consulta)
         return FAIXA
 
+    def tocar_album(self, consulta):
+        self._passo("tocar_album", consulta)
+        return {"name": "Dois", "artists": [{"name": "Legião Urbana"}]}
+
+    def tocar_artista(self, consulta):
+        self._passo("tocar_artista", consulta)
+        return {"name": "Legião Urbana"}
+
     def tocar(self, uri=None):
         self._passo("tocar")
 
@@ -103,6 +111,24 @@ class SkillSpotifyTest(unittest.TestCase):
     def test_tocar_desiste_depois_do_tempo_de_espera(self):
         self.com(Falso(falhas=99))
         self.assertEqual(sk.spotify_tocar("queen"), "Não há Spotify aberto em nenhum dispositivo.")
+
+    def test_tocar_album(self):
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_tocar_album(" dois "), "Tocando o álbum Dois, de Legião Urbana.")
+        self.assertEqual(falso.chamadas, [("tocar_album", "dois")])
+
+    def test_tocar_artista(self):
+        falso = Falso()
+        self.com(falso)
+        self.assertEqual(sk.spotify_tocar_artista("legiao urbana"), "Tocando Legião Urbana.")
+        self.assertEqual(falso.chamadas, [("tocar_artista", "legiao urbana")])
+
+    def test_album_abre_o_spotify_se_estiver_fechado(self):
+        falso = Falso(falhas=1)
+        abrir = self.com(falso)
+        self.assertEqual(sk.spotify_tocar_album("dois"), "Tocando o álbum Dois, de Legião Urbana.")
+        abrir.assert_called_once()
 
     def test_pausar_nao_abre_o_spotify(self):
         abrir = self.com(Falso(falhas=1))

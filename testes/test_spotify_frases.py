@@ -21,6 +21,25 @@ class FrasesSpotifyTest(unittest.TestCase):
         self.assertEqual(casar("toca queen no spotify"), ("spotify_tocar", {"consulta": "queen"}))
         self.assertEqual(casar("bota pitty"), ("spotify_tocar", {"consulta": "pitty"}))
 
+    def test_album_e_artista(self):
+        self.assertEqual(casar("toca o album dois"), ("spotify_tocar_album", {"consulta": "dois"}))
+        self.assertEqual(
+            casar("toca o disco acustico mtv no spotify"),
+            ("spotify_tocar_album", {"consulta": "acustico mtv"}),
+        )
+        self.assertEqual(
+            casar("toca a banda legiao urbana"),
+            ("spotify_tocar_artista", {"consulta": "legiao urbana"}),
+        )
+        self.assertEqual(casar("toca o artista djavan"), ("spotify_tocar_artista", {"consulta": "djavan"}))
+        self.assertEqual(casar("toca musicas do djavan"), ("spotify_tocar_artista", {"consulta": "djavan"}))
+        # no singular continua sendo uma faixa
+        self.assertEqual(casar("toca musica do djavan"), ("spotify_tocar", {"consulta": "djavan"}))
+
+    def test_exemplos_das_skills_novas_casam_com_a_regra(self):
+        self.assertEqual(casar("toca o album dois")[0], "spotify_tocar_album")
+        self.assertEqual(casar("toca a banda legiao urbana")[0], "spotify_tocar_artista")
+
     def test_retomar(self):
         for frase in ("toca", "toca a musica", "continua", "continua a musica", "da play", "play", "volta a tocar"):
             self.assertEqual(casar(frase), ("spotify_retomar", {}), frase)

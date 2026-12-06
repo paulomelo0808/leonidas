@@ -64,6 +64,8 @@
 - Passa para a próxima música do Spotify. Exemplo: “próxima música”.
 - Retoma a música pausada no Spotify. Exemplo: “continua a música”.
 - Pesquisa uma música no Spotify e toca; abre o Spotify se estiver fechado. Exemplo: “toca Legião Urbana”.
+- Pesquisa um álbum no Spotify e toca; abre o Spotify se estiver fechado. Exemplo: “toca o álbum Dois”.
+- Toca as músicas de um artista ou banda no Spotify; abre o Spotify se estiver fechado. Exemplo: “toca a banda Legião Urbana”.
 - Define o volume do Spotify de 0 a 100 (aceita 'máximo' e 'metade'). Exemplo: “volume em 40”.
 - Aumenta o volume do Spotify. Exemplo: “aumenta o volume”.
 - Diminui o volume do Spotify. Exemplo: “diminui o volume”.

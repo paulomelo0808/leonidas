@@ -65,6 +65,23 @@ def regras() -> list[tuple[str, str]]:
             r"|qual (?:e )?a musica atual)$",
             "spotify_atual",
         ),
+        # Álbum e artista (antes do "toca <música>", que aceita qualquer texto)
+        (
+            r"^(?:toca|toque|tocar|bota|bote|poe|ponha|reproduz|reproduza)"
+            r"(?: (?:o|um))? (?:album|disco) (?P<consulta>.+?)(?: no spotify)?$",
+            "spotify_tocar_album",
+        ),
+        (
+            r"^(?:toca|toque|tocar|bota|bote|poe|ponha|reproduz|reproduza)"
+            r"(?: (?:o|a|um|uma))? (?:artista|banda|cantor|cantora|grupo)"
+            r" (?P<consulta>.+?)(?: no spotify)?$",
+            "spotify_tocar_artista",
+        ),
+        (
+            r"^(?:toca|toque|tocar|bota|bote|poe|ponha)(?: (?:as|umas))? musicas"
+            r" (?:de|do|da|dos|das) (?P<consulta>.+?)(?: no spotify)?$",
+            "spotify_tocar_artista",
+        ),
         # Tocar uma música (por último: aceita qualquer texto depois do verbo)
         (
             r"^(?:toca|toque|tocar|reproduz|reproduza|bota|bote|poe|ponha)"
