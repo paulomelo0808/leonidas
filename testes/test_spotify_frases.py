@@ -69,6 +69,13 @@ class FrasesSpotifyTest(unittest.TestCase):
         for frase in ("que musica e essa", "qual musica esta tocando", "o que esta tocando"):
             self.assertEqual(casar(frase), ("spotify_atual", {}), frase)
 
+    def test_aceita_muleta_no_comeco_da_frase(self):
+        self.assertEqual(casar("e continua"), ("spotify_retomar", {}))
+        self.assertEqual(casar("ai pausa"), ("spotify_pausar", {}))
+        self.assertEqual(casar("entao proxima musica"), ("spotify_proxima", {}))
+        self.assertEqual(casar("e toca queen"), ("spotify_tocar", {"consulta": "queen"}))
+        self.assertIsNone(casar("e"))
+
     def test_nao_rouba_outros_comandos(self):
         # "pare" sozinho encerra o Leo; navegação e anotações não podem virar Spotify.
         for frase in (
