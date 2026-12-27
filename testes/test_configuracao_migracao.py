@@ -3,13 +3,11 @@ import unittest
 import wave
 from pathlib import Path
 from unittest.mock import patch
-from types import SimpleNamespace
 
 from leonidas import configuracao
 from leonidas.configuracao.leitor import PASTA_PADROES
 from leonidas.voz import acordar, falar, nivel
 from leonidas.voz.detector import ParametrosFala
-from leonidas import cerebro
 from leonidas.arquivos.navegacao import Navegacao
 from leonidas.memoria.caderno import Caderno, Gravacao
 
@@ -78,16 +76,6 @@ class TestMigracao(unittest.TestCase):
         self._com(LEONIDAS_VOZ_ESPERA_COMANDO_S="12")
         self.assertEqual(ParametrosFala(limiar=1.0).espera_s, 12.0)
         self.assertEqual(ParametrosFala(limiar=1.0, espera_s=3.0).espera_s, 3.0)
-
-    def test_cerebro_usa_timeout_e_limite_do_config(self):
-        self._com(LEONIDAS_CEREBRO_TIMEOUT_S="30", LEONIDAS_CEREBRO_LIMITE_TEXTO="100")
-        resultado = SimpleNamespace(stdout="ok", returncode=0, stderr="")
-        with patch.object(cerebro, "ATIVO", True), \
-                patch("leonidas.cerebro.shutil.which", return_value="/usr/bin/hermes"), \
-                patch("leonidas.cerebro.subprocess.run", return_value=resultado) as rodar:
-            self.assertEqual(cerebro.perguntar("x" * 300), "ok")
-        self.assertEqual(rodar.call_args.kwargs["timeout"], 30)
-        self.assertEqual(len(rodar.call_args.args[0][-1]), len("--oneshot=") + 100)
 
     def test_caderno_usa_a_validade_do_config(self):
         self._com(LEONIDAS_SESSAO_VALIDADE_CADERNO_S="120")

@@ -40,13 +40,13 @@ class TestNomes(unittest.TestCase):
         self.assertEqual(p("pythonic"), "pythonic")
 
     def test_underscore_entre_palavras(self):
-        self.assertEqual(p("mcp_hermes"), "mcp hermes")
+        self.assertEqual(p("janela_arquivos"), "janela arquivos")
 
 
 class TestNoLaco(unittest.TestCase):
     def test_underscore_nao_some_mais(self):
         self.assertEqual(
-            limpar_para_fala("O arquivo mcp_hermes"), "O arquivo mcp hermes."
+            limpar_para_fala("O arquivo janela_arquivos"), "O arquivo janela arquivos."
         )
 
     def test_italico_com_underscore_continua_limpo(self):

@@ -2,12 +2,11 @@ import logging
 import time
 
 import leonidas.skills  # noqa: F401
-from leonidas import cerebro, registry
+from leonidas import registry
 from leonidas.confirmacao import Confirmacao, Gerente, Pergunta
 from leonidas.encerrar import Encerrar
 from leonidas.falha import parece_falha
 from leonidas.router import interpretar
-from leonidas.texto import normalizar
 from leonidas.reacao import escolher as _escolher_reacao
 
 logger = logging.getLogger(__name__)
@@ -62,15 +61,10 @@ def _pedir_confirmacao(texto: str, intencao) -> str:
     _gerente.registrar(Confirmacao(pergunta, lambda: _rodar(intencao)))
     return pergunta
 
-def _uma_palavra(texto: str) -> bool:
-    return len(normalizar(texto).split()) < 2
-
 def _executar(texto: str, por_voz: bool) -> str:
     intencao = interpretar(texto)
     if intencao is None:
-        if por_voz and _uma_palavra(texto):
-            return "Não entendi."  # a voz erra palavras soltas; não vale chamar o Hermes
-        return cerebro.perguntar(texto) or "Não entendi."
+        return "Não entendi."
     if por_voz and _destrutiva(intencao):
         return _pedir_confirmacao(texto, intencao)
     return _rodar(intencao)

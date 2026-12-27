@@ -12,11 +12,7 @@
 #   libglib2.0-bin   gio launch (abrir aplicativos)
 #   pipewire-bin     pw-dump (escolha do microfone)
 #   wireplumber      wpctl (fonte padrão de áudio)
-#   hermes           CLI do Hermes Agent, com o perfil "leo"
 # Modelo de voz do Piper: ~/.local/share/leonidas/piper/pt_BR-jeff-medium.onnx (e o .json)
-
-# Protocolo MCP (ferramentas do Hermes)
-mcp==2.3.0
 
 # Voz: fala e transcrição
 piper-tts==1.8.0

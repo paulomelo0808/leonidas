@@ -56,29 +56,16 @@ class TestRepeticao(unittest.TestCase):
 
 
 class TestDespachoPorVoz(unittest.TestCase):
-    def test_resposta_estranha_nao_vai_ao_hermes_e_o_sim_seguinte_confirma(self):
+    def test_resposta_estranha_repete_a_pergunta_e_o_sim_seguinte_confirma(self):
         gerente = Gerente()
         gerente.registrar(Confirmacao("Confirma?", lambda: "feito"))
-        with mock.patch.object(despacho, "_gerente", gerente), mock.patch.object(
-            despacho.cerebro, "perguntar"
-        ) as perguntar:
+        with mock.patch.object(despacho, "_gerente", gerente):
             self.assertEqual(despacho.processar("Seen.", por_voz=True), REPETIR)
             self.assertEqual(despacho.processar("Sim!", por_voz=True), "feito")
-            perguntar.assert_not_called()
 
-    def test_palavra_solta_por_voz_nao_vai_ao_hermes(self):
-        with mock.patch.object(despacho.cerebro, "perguntar") as perguntar:
-            self.assertEqual(despacho.processar("Fum", por_voz=True), "Não entendi.")
-            perguntar.assert_not_called()
-
-    def test_frase_livre_por_voz_ainda_vai_ao_hermes(self):
-        with mock.patch.object(
-            despacho.cerebro, "perguntar", return_value="resposta"
-        ) as perguntar:
-            self.assertEqual(
-                despacho.processar("o que é uma api rest", por_voz=True), "resposta"
-            )
-            perguntar.assert_called_once()
+    def test_frase_sem_regra_nao_e_entendida(self):
+        for frase in ("Fum", "o que é uma api rest"):
+            self.assertEqual(despacho.processar(frase, por_voz=True), "Não entendi.")
 
 
 if __name__ == "__main__":

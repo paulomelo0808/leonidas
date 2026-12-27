@@ -25,7 +25,7 @@ def deduzir(anterior: Evento | None, atual: Evento) -> tuple[str, str] | None:
     """(frase errada, frase certa), já normalizadas, ou None se não parece uma correção.
 
     O pedido anterior "não funcionou" se falhou ou se nenhuma regra o reconheceu
-    (skill vazia: ele foi parar no Hermes).
+    (skill vazia).
     """
     if anterior is None or not atual.sucesso:
         return None

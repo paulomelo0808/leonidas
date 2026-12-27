@@ -34,14 +34,6 @@ registrar(Opcao(
     descricao="Segundos de áudio descartados depois da fala do Leo, para ele não ouvir a própria voz.",
 ))
 registrar(Opcao(
-    chave="cerebro.timeout_s", padrao=90, minimo=10, maximo=600, passo=10,
-    descricao="Segundos que o Leo espera o Hermes responder a uma frase livre.",
-))
-registrar(Opcao(
-    chave="cerebro.limite_texto", padrao=500, minimo=100, maximo=2000, passo=100,
-    descricao="Máximo de caracteres de uma frase enviada ao Hermes.",
-))
-registrar(Opcao(
     chave="sessao.validade_caderno_s", padrao=1800, minimo=60, maximo=86400, passo=60,
     descricao="Segundos que o último projeto citado numa anotação continua valendo.",
 ))

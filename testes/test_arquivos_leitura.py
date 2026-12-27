@@ -78,7 +78,7 @@ class TravasTest(_Base):
         self.assertNotIn("segredo de fora", saida)
 
     def test_ocultos(self):
-        for rel in (".ssh/config", ".hermes/profiles/leo/config.yaml",
+        for rel in (".ssh/config", ".aws/config",
                     "projeto/.env", "projeto/.git/config"):
             caminho = self.escrever(rel, "conteudo oculto")
             with self.subTest(rel=rel):
