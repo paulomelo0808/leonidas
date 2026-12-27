@@ -33,11 +33,15 @@ def main() -> None:
     from leonidas.voz.transcrever import Transcritor
     from leonidas.dispositivo.display import (Display, com_conversa, com_estado, falar_com_rosto,)
     from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
+    from leonidas.interface.estado import DisplayComEstado, Publicador
     from leonidas.integracoes.spotify.ouvindo import controle as spotify_ouvindo
 
 
     persistencia.ativar()
-    display = Display(porta=os.environ.get("LEONIDAS_DISPLAY_PORTA"))
+    publicador = Publicador()  # a interface vai assinar aqui
+    display = DisplayComEstado(
+        Display(porta=os.environ.get("LEONIDAS_DISPLAY_PORTA")), publicador
+    )
     display.conectar()
     display.estado("pensando")  # enquanto carrega voz, Whisper e wake word
     repouso = Repouso(display, temperatura_do_clima)
