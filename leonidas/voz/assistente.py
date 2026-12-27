@@ -80,12 +80,6 @@ def main() -> None:
 
             falador.falar("Pronto.")
             print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
-            falar = falar_com_rosto(display, falador.falar, despacho.retirar_reacao)
-
-            def falar_e_retomar(texto):
-                falar(texto)
-                spotify_ouvindo.ao_voltar()  # devolve a música assim que o Leo termina de responder
-                
             rodar_com_ativacao(
                 com_estado(display, "neutro", aguardar),
                 com_estado(display, "ouvindo", ouvir),
