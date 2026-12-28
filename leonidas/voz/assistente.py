@@ -34,11 +34,14 @@ def main() -> None:
     from leonidas.dispositivo.display import (Display, com_conversa, com_estado, falar_com_rosto,)
     from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
     from leonidas.interface.estado import DisplayComEstado, Publicador
+    from leonidas.interface.servidor import Servidor
     from leonidas.integracoes.spotify.ouvindo import controle as spotify_ouvindo
 
 
     persistencia.ativar()
-    publicador = Publicador()  # a interface vai assinar aqui
+    publicador = Publicador()
+    interface = Servidor(publicador)
+    interface.iniciar()  # se falhar, só avisa: a voz não depende dela
     display = DisplayComEstado(
         Display(porta=os.environ.get("LEONIDAS_DISPLAY_PORTA")), publicador
     )
@@ -101,6 +104,7 @@ def main() -> None:
         repouso.parar()
         display.estado("neutro")
         display.fechar()
+        interface.parar()
 
 
 if __name__ == "__main__":

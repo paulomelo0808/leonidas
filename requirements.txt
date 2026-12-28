@@ -26,6 +26,9 @@ requests==2.34.2
 tqdm==4.70.1
 scikit-learn==1.9.1  # também carrega o verificador da wake word
 
+# Servidor local da interface
+websockets==16.1.1
+
 # Medidas do sistema (status)
 psutil==7.2.2
 

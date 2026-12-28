@@ -1,0 +1,154 @@
+"""Servidor local da interface: WebSocket só em 127.0.0.1, com Origin, Host e token.
+
+Por enquanto só informa o estado; nenhuma mensagem recebida executa nada.
+"""
+import hmac
+import logging
+import os
+import queue
+import threading
+from http import HTTPStatus
+
+from leonidas import configuracao
+from leonidas.interface import chave, mensagens
+
+log = logging.getLogger(__name__)
+
+ENDERECO = "127.0.0.1"  # fixo de propósito: a interface nunca fica exposta na rede
+ORIGENS_PADRAO = ("https://boletimdiario.vercel.app",)
+PRAZO_AUTENTICAR_S = 5.0
+TAMANHO_MAXIMO = 4096
+FILA_MAXIMA = 32
+
+
+def origens_permitidas(ambiente=None) -> tuple[str, ...]:
+    """LEONIDAS_INTERFACE_ORIGENS (separadas por vírgula) substitui o padrão."""
+    ambiente = os.environ if ambiente is None else ambiente
+    texto = ambiente.get("LEONIDAS_INTERFACE_ORIGENS", "")
+    pedidas = tuple(o.strip().rstrip("/") for o in texto.split(",") if o.strip())
+    return pedidas or ORIGENS_PADRAO
+
+
+def _colocar(fila: queue.Queue, item) -> None:
+    """Nunca bloqueia: com a fila cheia, descarta o mais antigo."""
+    while True:
+        try:
+            fila.put_nowait(item)
+            return
+        except queue.Full:
+            try:
+                fila.get_nowait()
+            except queue.Empty:
+                pass
+
+
+class Servidor:
+    def __init__(self, publicador, porta: int | None = None, origens=None,
+                 arquivo_token=None):
+        self._publicador = publicador
+        self._porta = porta
+        self._origens = tuple(origens or origens_permitidas())
+        self._arquivo_token = arquivo_token
+        self._token = ""
+        self._servidor = None
+        self._conexoes = set()
+        self._trava = threading.Lock()
+
+    @property
+    def porta(self) -> int:
+        return self._porta
+
+    def iniciar(self) -> bool:
+        """Sobe num fio à parte. Qualquer falha só avisa: a voz segue sem a interface."""
+        try:
+            from websockets.sync.server import serve  # tardio: a voz não depende dele
+
+            if self._porta is None:
+                self._porta = configuracao.atual().valor("interface.porta")
+            self._token = chave.obter(self._arquivo_token)
+            silencioso = logging.getLogger(f"{__name__}.websockets")
+            silencioso.setLevel(logging.CRITICAL)  # recusas não poluem os "últimos erros"
+            self._servidor = serve(
+                self._atender, ENDERECO, self._porta,
+                origins=list(self._origens),
+                process_request=self._conferir_host,
+                max_size=TAMANHO_MAXIMO,
+                compression=None,
+                logger=silencioso,
+            )
+            self._porta = self._servidor.socket.getsockname()[1]
+            threading.Thread(
+                target=self._servidor.serve_forever, name="interface", daemon=True
+            ).start()
+        except Exception as erro:
+            log.warning("Interface desligada: %s", erro)
+            return False
+        log.info("Interface em ws://%s:%s", ENDERECO, self._porta)
+        return True
+
+    def parar(self) -> None:
+        if self._servidor is None:
+            return
+        self._servidor.shutdown()
+        self._servidor = None
+        with self._trava:
+            conexoes = tuple(self._conexoes)
+        for conexao in conexoes:
+            conexao.close()
+
+    def _conferir_host(self, conexao, pedido):
+        # Um site que aponte o próprio domínio para 127.0.0.1 chega com outro Host.
+        aceitos = [f"{ENDERECO}:{self._porta}", f"localhost:{self._porta}"]
+        hosts = pedido.headers.get_all("Host")
+        if len(hosts) != 1 or hosts[0] not in aceitos:
+            return conexao.respond(HTTPStatus.FORBIDDEN, "Host recusado.\n")
+        return None
+
+    def _autenticado(self, conexao) -> bool:
+        try:
+            recebido = mensagens.token_recebido(conexao.recv(timeout=PRAZO_AUTENTICAR_S))
+        except TimeoutError:
+            recebido = None
+        return recebido is not None and hmac.compare_digest(
+            recebido.encode(), self._token.encode()
+        )
+
+    def _atender(self, conexao) -> None:
+        from websockets.exceptions import ConnectionClosed
+
+        try:
+            if not self._autenticado(conexao):
+                conexao.send(mensagens.montar(
+                    "erro", codigo="nao_autorizado", mensagem="Token inválido."))
+                conexao.close(1008)
+                return
+            self._conversar(conexao)
+        except ConnectionClosed:
+            pass
+
+    def _conversar(self, conexao) -> None:
+        fila: queue.Queue = queue.Queue(maxsize=FILA_MAXIMA)
+        cancelar = self._publicador.assinar(lambda estado: _colocar(fila, estado))
+        with self._trava:
+            self._conexoes.add(conexao)
+        try:
+            conexao.send(mensagens.montar("ola", estado=self._publicador.estado, historico=[]))
+            threading.Thread(target=self._enviar, args=(conexao, fila), daemon=True).start()
+            for _ in conexao:  # nada é executado nesta etapa
+                conexao.send(mensagens.montar(
+                    "erro", codigo="nao_permitido",
+                    mensagem="Esta versão só informa o estado."))
+        finally:
+            cancelar()
+            _colocar(fila, None)
+            with self._trava:
+                self._conexoes.discard(conexao)
+
+    def _enviar(self, conexao, fila: queue.Queue) -> None:
+        from websockets.exceptions import ConnectionClosed
+
+        while (estado := fila.get()) is not None:
+            try:
+                conexao.send(mensagens.montar("estado", estado=estado))
+            except ConnectionClosed:
+                return

@@ -1,0 +1,3 @@
+# Porta local da interface. Para mudar sem mexer no código, copie para ~/.config/leonidas/interface.toml.
+[interface]
+porta = 8765

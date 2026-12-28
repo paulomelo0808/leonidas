@@ -69,3 +69,7 @@ registrar(Opcao(
     chave="spotify.pausar_ao_ouvir", padrao=1, minimo=0, maximo=1, passo=1,
     descricao="1 pausa a música quando você diz 'Ei Léo' e retoma depois; 0 desliga.",
 ))
+registrar(Opcao(
+    chave="interface.porta", padrao=8765, minimo=1024, maximo=65535, passo=1,
+    descricao="Porta em 127.0.0.1 onde a interface acompanha o Leo.",
+))
