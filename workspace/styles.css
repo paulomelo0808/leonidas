@@ -73,3 +73,14 @@ main { padding-left: clamp(1rem, 3vw, 3rem) !important; padding-right: clamp(1re
 body { display: flex; flex-direction: column; }
 main { flex: 1; }
 .ws-rodape { padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #F2E2A0; text-align: center; font-size: .72rem; line-height: 1.7; color: #776A3C; }
+
+/* Estado do LEO */
+.leo { display: inline-flex; align-items: center; gap: .5rem; flex-shrink: 0; padding: .4rem .9rem; border-radius: 999px; background: #fff; color: #241C08; font-size: .75rem; font-weight: 800; cursor: pointer; }
+.leo-ponto { width: .6rem; height: .6rem; border-radius: 50%; background: #B9AE85; }
+.leo[data-estado="ocioso"] .leo-ponto { background: #0F6B4F; }
+.leo[data-estado="ouvindo"] .leo-ponto { background: #B4232F; }
+.leo[data-estado="processando"] .leo-ponto { background: #FFC800; box-shadow: 0 0 0 2px #241C08; }
+.leo[data-estado="falando"] .leo-ponto { background: #2456B4; }
+.leo[data-estado="ouvindo"] .leo-ponto, .leo[data-estado="processando"] .leo-ponto, .leo[data-estado="falando"] .leo-ponto { animation: leoPulso 1s ease-in-out infinite alternate; }
+.leo[data-estado="recusado"] .leo-ponto { background: #B4232F; }
+@keyframes leoPulso { to { transform: scale(1.5); } }
