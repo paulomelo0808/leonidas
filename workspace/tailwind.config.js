@@ -1,4 +1,7 @@
-tailwind.config = {
+// Gera o tailwind.css. Rode nesta pasta depois de criar classes novas:
+//   npx tailwindcss@3.4.17 -i tailwind.entrada.css -o tailwind.css --minify
+module.exports = {
+  content: ['./index.html', './app.js', './live.js', './spotify.js', './login.js', './leo.js'],
   theme: {
     extend: {
       colors: {
