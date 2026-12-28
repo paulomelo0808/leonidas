@@ -69,13 +69,26 @@ async function lerConta(token) {
   const emails = await Promise.all((lista.messages || []).map(m => g(token, `${gm}messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`)));
   return { email: perfil.emailAddress, eventos: agenda.items || [], emails, arquivos: drive.files || [] };
 }
-function conectar() {
+// O script do Google só entra na página quando você vai conectar uma conta.
+let carregandoGoogle = null;
+function carregarGoogle() {
+  carregandoGoogle ||= new Promise((ok, falhou) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = ok;
+    s.onerror = () => { s.remove(); carregandoGoogle = null; falhou(); };
+    document.head.appendChild(s);
+  });
+  return carregandoGoogle;
+}
+async function conectar() {
   const id = document.getElementById('clientId')?.value.trim() || ler('bd_client', '');
   if (!id) return showToast('Informe o Client ID do Google.');
-  if (!window.google) return showToast('Login do Google ainda carregando.');
+  try { await carregarGoogle(); } catch { return showToast('Não consegui carregar o login do Google.'); }
   gravar('bd_client', id);
   google.accounts.oauth2.initTokenClient({
     client_id: id, scope: ESCOPOS, prompt: 'select_account',
+    error_callback: () => showToast('A janela do Google não abriu. Clique de novo.'),
     callback: async t => {
       if (!t.access_token) return showToast('Acesso não autorizado.');
       try {
