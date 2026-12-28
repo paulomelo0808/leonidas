@@ -1,4 +1,4 @@
-"""Acompanha o estado do Leo pelo terminal, como a interface fará.
+"""Acompanha o Leo pelo terminal, como a interface fará.
 
 Uso: .venv/bin/python -m leonidas.interface.cliente   (Ctrl+C para sair)
 """
@@ -19,7 +19,7 @@ def main() -> None:
             conexao.send(mensagens.montar("autenticar", token=chave.obter()))
             for texto in conexao:
                 dados = json.loads(texto)
-                print(dados["tipo"], dados.get("estado") or dados.get("mensagem", ""))
+                print(dados["tipo"], dados.get("estado") or dados.get("texto") or dados.get("mensagem", ""))
     except KeyboardInterrupt:
         print()
     except (OSError, WebSocketException) as erro:

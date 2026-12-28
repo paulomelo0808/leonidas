@@ -84,3 +84,10 @@ main { flex: 1; }
 .leo[data-estado="ouvindo"] .leo-ponto, .leo[data-estado="processando"] .leo-ponto, .leo[data-estado="falando"] .leo-ponto { animation: leoPulso 1s ease-in-out infinite alternate; }
 .leo[data-estado="recusado"] .leo-ponto { background: #B4232F; }
 @keyframes leoPulso { to { transform: scale(1.5); } }
+.leo-painel { max-height: 40vh; overflow-y: auto; padding: .75rem 1rem; border-radius: 16px; background: #fff; color: #241C08; font-size: .85rem; line-height: 1.5; }
+.leo-painel[hidden] { display: none; }
+.leo-painel li + li { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #F2E2A0; }
+.leo-pedido, .leo-resposta { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.leo-pedido { color: #776A3C; }
+.leo-resposta:empty { display: none; }
+.leo-vazio { color: #776A3C !important; }

@@ -71,6 +71,19 @@ class TestServidor(unittest.TestCase):
             aviso = self._ler(conexao)
             self.assertEqual((aviso["tipo"], aviso["estado"]), ("estado", "falando"))
 
+    def test_entrega_historico_e_conversa_nova(self):
+        processar = self.publicador.conversa(lambda texto: f"Ouvi {texto}")
+        processar("antes")
+        with self._conectar() as conexao:
+            conexao.send(mensagens.montar("autenticar", token=self.token))
+            [item] = self._ler(conexao)["historico"]
+            self.assertEqual((item["texto"], item["resposta"]), ("antes", "Ouvi antes"))
+            processar("depois")
+            pedido, resposta = self._ler(conexao), self._ler(conexao)
+        self.assertEqual((pedido["tipo"], pedido["texto"]), ("transcricao", "depois"))
+        self.assertEqual((resposta["tipo"], resposta["texto"]), ("resposta", "Ouvi depois"))
+        self.assertEqual(pedido["id"], resposta["id"])
+
     def test_nao_executa_comando(self):
         with self._conectar() as conexao:
             conexao.send(mensagens.montar("autenticar", token=self.token))

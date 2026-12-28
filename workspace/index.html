@@ -52,11 +52,16 @@
           </svg>
           API / Vercel
         </button>
-        <button id="leo" type="button" class="leo" data-estado="sem_token">
+        <button id="leo" type="button" class="leo" data-estado="sem_token" aria-controls="leoPainel" aria-expanded="false">
           <span class="leo-ponto" aria-hidden="true"></span>
           <span class="leo-rotulo" role="status">Conectar LEO</span>
         </button>
       </div>
+
+      <section id="leoPainel" class="leo-painel" aria-label="Conversa com o LEO" hidden>
+        <p class="leo-vazio">Nenhuma conversa ainda. Diga “Ei Léo”.</p>
+        <ol class="leo-conversa"></ol>
+      </section>
 
       <!-- Seletor Horizontal Deslizável (4 Espaços) -->
       <nav aria-label="Espaços da Central" class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">

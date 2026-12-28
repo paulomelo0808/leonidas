@@ -90,10 +90,10 @@ def main() -> None:
                     display, "pensando",
                     lambda pcm: transcritor.transcrever(pcm, dica),
                 ),
-                com_conversa(
+                publicador.conversa(com_conversa(
                     display,
                     lambda texto: despacho.processar(texto, por_voz=True),
-                ),
+                )),
                 falar_com_rosto(display, falador.falar, despacho.retirar_reacao),
                 aguardando=despacho.aguardando_resposta,
             )

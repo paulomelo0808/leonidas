@@ -1,6 +1,10 @@
-"""Estado do Leo para a interface: ocioso, ouvindo, processando ou falando."""
+"""O que a interface acompanha: o estado do Leo e a conversa desde que ele ligou."""
 import logging
 import threading
+from collections import deque
+from datetime import datetime
+
+from leonidas.encerrar import Encerrar
 
 log = logging.getLogger(__name__)
 
@@ -8,6 +12,9 @@ OCIOSO = "ocioso"
 OUVINDO = "ouvindo"
 PROCESSANDO = "processando"
 FALANDO = "falando"
+
+HISTORICO_MAXIMO = 50  # só na memória: some quando o Leo reinicia
+TEXTO_MAXIMO = 2000
 
 # Os nomes do display que viram estado. As expressões do rosto (feliz, confuso)
 # não mudam o que o Leo está fazendo, então ficam de fora.
@@ -20,7 +27,7 @@ _DO_DISPLAY = {
 
 
 class Publicador:
-    """Guarda o estado atual e avisa os assinantes quando ele muda.
+    """Guarda o estado e a conversa, e avisa os assinantes: assinante(tipo, campos).
 
     O assinante roda no mesmo fio da voz: ele não pode bloquear.
     """
@@ -28,6 +35,8 @@ class Publicador:
     def __init__(self):
         self._estado = OCIOSO
         self._assinantes = []
+        self._historico = deque(maxlen=HISTORICO_MAXIMO)
+        self._ultimo_id = 0
         self._trava = threading.Lock()
 
     @property
@@ -46,17 +55,61 @@ class Publicador:
 
         return cancelar
 
+    def historico(self) -> list[dict]:
+        with self._trava:
+            return [dict(item) for item in self._historico]
+
     def publicar(self, estado: str) -> None:
         with self._trava:
             if estado == self._estado:
                 return
             self._estado = estado
+        self._avisar("estado", {"estado": estado})
+
+    def conversa(self, processar, origem: str = "voz"):
+        """Envolve `processar`: registra o que foi pedido e o que o Leo respondeu."""
+        def envolvida(texto):
+            numero = self._ouviu(texto, origem)
+            try:
+                resposta = processar(texto)
+            except Encerrar as despedida:
+                self._respondeu(numero, str(despedida))
+                raise
+            self._respondeu(numero, str(resposta))
+            return resposta
+
+        return envolvida
+
+    def _ouviu(self, texto: str, origem: str) -> int:
+        with self._trava:
+            self._ultimo_id += 1
+            item = {
+                "id": self._ultimo_id,
+                "ts": datetime.now().astimezone().isoformat(timespec="seconds"),
+                "origem": origem,
+                "texto": texto[:TEXTO_MAXIMO],
+                "resposta": None,
+            }
+            self._historico.append(item)
+        self._avisar("transcricao", {k: item[k] for k in ("id", "origem", "texto")})
+        return item["id"]
+
+    def _respondeu(self, numero: int, resposta: str) -> None:
+        resposta = resposta[:TEXTO_MAXIMO]
+        with self._trava:
+            for item in self._historico:
+                if item["id"] == numero:
+                    item["resposta"] = resposta
+        self._avisar("resposta", {"id": numero, "texto": resposta})
+
+    def _avisar(self, tipo: str, campos: dict) -> None:
+        with self._trava:
             assinantes = tuple(self._assinantes)
         for assinante in assinantes:
             try:
-                assinante(estado)
+                assinante(tipo, campos)
             except Exception:  # a interface nunca derruba a voz
-                log.exception("Interface: falha ao avisar o estado %s", estado)
+                log.exception("Interface: falha ao avisar %s", tipo)
 
 
 class DisplayComEstado:

@@ -1,6 +1,6 @@
 """Servidor local da interface: WebSocket só em 127.0.0.1, com Origin, Host e token.
 
-Por enquanto só informa o estado; nenhuma mensagem recebida executa nada.
+Informa o estado e a conversa; nenhuma mensagem recebida executa nada.
 """
 import hmac
 import logging
@@ -128,16 +128,18 @@ class Servidor:
 
     def _conversar(self, conexao) -> None:
         fila: queue.Queue = queue.Queue(maxsize=FILA_MAXIMA)
-        cancelar = self._publicador.assinar(lambda estado: _colocar(fila, estado))
+        cancelar = self._publicador.assinar(lambda tipo, campos: _colocar(fila, (tipo, campos)))
         with self._trava:
             self._conexoes.add(conexao)
         try:
-            conexao.send(mensagens.montar("ola", estado=self._publicador.estado, historico=[]))
+            conexao.send(mensagens.montar(
+                "ola", estado=self._publicador.estado,
+                historico=self._publicador.historico()))
             threading.Thread(target=self._enviar, args=(conexao, fila), daemon=True).start()
             for _ in conexao:  # nada é executado nesta etapa
                 conexao.send(mensagens.montar(
                     "erro", codigo="nao_permitido",
-                    mensagem="Esta versão só informa o estado."))
+                    mensagem="Esta versão não aceita comandos."))
         finally:
             cancelar()
             _colocar(fila, None)
@@ -147,8 +149,9 @@ class Servidor:
     def _enviar(self, conexao, fila: queue.Queue) -> None:
         from websockets.exceptions import ConnectionClosed
 
-        while (estado := fila.get()) is not None:
+        while (evento := fila.get()) is not None:
+            tipo, campos = evento
             try:
-                conexao.send(mensagens.montar("estado", estado=estado))
+                conexao.send(mensagens.montar(tipo, **campos))
             except ConnectionClosed:
                 return
