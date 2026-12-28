@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace · LEO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-bgDeep text-textPrimary selection:bg-iceBlue selection:text-bgDeep">
+
+  <!-- Toast de Notificação (sem alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-full bg-iceBlue text-bgDeep text-xs font-semibold shadow-xl text-center transition-all duration-300">
+    Mensagem
+  </div>
+
+  <!-- Modal de Configuração / Importação -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-bgCard border border-borderSubtle p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="font-serif text-xl font-bold text-textPrimary">Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-full text-textMuted hover:text-textPrimary hover:bg-bgDeep cursor-pointer" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="space-y-3 text-sm text-textSecondary"></div>
+    </div>
+  </div>
+
+  <!-- Barra Superior Fixa com Seletor de Espaços -->
+  <header class="sticky top-0 z-40 bg-bgDeep/90 backdrop-blur-md border-b border-borderSubtle/80">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-bgCard border border-borderSubtle flex items-center justify-center text-iceBlue shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8-4.9-3.6h6.1L12 3z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="ws-titulo">Workspace</p>
+            <p class="ws-sub">LEO</p>
+          </div>
+        </div>
+        <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bgCard hover:bg-bgCardHover border border-borderSubtle text-[11px] font-medium text-textSecondary hover:text-iceBlue transition-colors cursor-pointer shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          API / Vercel
+        </button>
+      </div>
+
+      <!-- Seletor Horizontal Deslizável (4 Espaços) -->
+      <nav aria-label="Espaços da Central" class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
+        <button data-space="painel" onclick="switchSpace('painel')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
+          <span>Painel do Dia</span>
+        </button>
+        <button data-space="engenharia" onclick="switchSpace('engenharia')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
+          <span>Engenharia da Computação</span>
+        </button>
+        <button data-space="geo" onclick="switchSpace('geo')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
+          <span>Geotecnologias</span>
+        </button>
+        <button data-space="musicas" onclick="switchSpace('musicas')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
+          <span>Músicas & Artistas</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Container Principal -->
+  <main id="appRoot" class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">
+    <!-- Renderizado dinamicamente via JS -->
+  </main>
+
+  <footer class="ws-rodape">
+    <p>Projeto Leônidas · Versão 1.0</p>
+    <p>Ambiente experimental do ecossistema LEO.</p>
+  </footer>
+
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script src="app.js"></script>
+  <script src="live.js"></script>
+  <script src="spotify.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
