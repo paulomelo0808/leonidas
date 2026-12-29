@@ -13,10 +13,10 @@ log = logging.getLogger(__name__)
 
 PERMITIDAS = frozenset({
     "status", "app_aberto", "clima_agora", "clima_previsao", "clima_chuva",
-    "abrir_app",
+    "abrir_app", "agenda",
 })
-RECUSA = ("Por aqui só abro programas e consulto memória, processador, disco, "
-          "internet e clima. Um pedido por vez.")
+RECUSA = ("Por aqui só abro programas e consulto agenda, memória, processador, "
+          "disco, internet e clima. Um pedido por vez.")
 
 
 def preparar(texto: str):

@@ -1,4 +1,5 @@
 from leonidas.skills import (  # noqa: F401
+    agenda,
     anotacoes,
     apps,
     arquivos,

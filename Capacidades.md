@@ -31,6 +31,7 @@
 - Abre um programa na pasta atual da navegação; o terminal abre dentro dela. Exemplo: “abra o Zed aqui”.
 - Abre um arquivo ou pasta num programa específico. Exemplo: “abra a pasta Leonidas no Zed”.
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
+- Diz os compromissos de hoje ou de amanhã no Google Calendar. Exemplo: “o que tenho hoje”.
 - Manda um aviso de teste para o celular, pelo ntfy. Exemplo: “mande um aviso de teste para o celular”.
 - Diz a temperatura e o tempo de agora em Montes Claros. Exemplo: “como está o tempo”.
 - Diz se vai chover hoje ou amanhã. Exemplo: “vai chover amanhã”.

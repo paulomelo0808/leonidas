@@ -146,6 +146,26 @@ _NOTA_ANTES = (
 
 REGRAS = [
     # ============================================================
+    # AGENDA DO GOOGLE (antes das outras: "tenho" aparece em várias)
+    # ============================================================
+    (
+        r"^o que (?:e que )?(?:eu )?tenho(?: (?:marcado|para fazer|pra fazer))?"
+        r"(?: (?:para|pra))? (?P<quando>hoje|amanha)$",
+        "agenda",
+    ),
+    (
+        r"^(?:(?:mostre|mostra|ver|qual|como) (?:e |esta |ta )?)?(?:a )?minha agenda"
+        r"(?: (?:de|para|pra))?(?: (?P<quando>hoje|amanha))?$",
+        "agenda",
+    ),
+    (
+        r"^(?:(?:quais|que)(?: sao)?(?: os)?(?: meus)? compromissos(?: (?:eu )?tenho)?"
+        r"|(?:eu )?tenho (?:algum )?compromissos?|meus compromissos)"
+        r"(?: (?:de|para|pra))?(?: (?P<quando>hoje|amanha))?$",
+        "agenda",
+    ),
+
+    # ============================================================
     # CONFIGURAÇÕES POR VOZ (antes do eco: "fale mais devagar" não é para repetir)
     # ============================================================
     *regras_configuracao(),
