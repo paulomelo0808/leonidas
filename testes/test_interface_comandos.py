@@ -12,10 +12,15 @@ class TestComandosDoSite(unittest.TestCase):
                 self.assertFalse(registry.obter(nome).destrutiva)
 
     def test_recusa_tudo_que_nao_e_consulta(self):
-        for texto in ("sair", "desligar", "fecha o chrome", "abre o terminal",
+        for texto in ("sair", "desligar", "fecha o chrome", "abre a pasta downloads",
                       "sim", "diga oi", "o que é uma api", ""):
             with self.subTest(texto=texto):
                 self.assertIsNone(comandos.preparar(texto))
+
+    def test_aceita_abrir_programa(self):
+        with mock.patch.object(registry, "executar", return_value="Abrindo Spotify.") as executar:
+            comandos.preparar("abra o Spotify")("abra o Spotify")
+        executar.assert_called_once_with("abrir_app", {"nome": "spotify"})
 
     def test_consulta_permitida_executa_a_skill(self):
         with mock.patch.object(registry, "executar", return_value="4 GB livres.") as executar:

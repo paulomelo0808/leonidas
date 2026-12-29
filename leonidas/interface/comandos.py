@@ -1,4 +1,4 @@
-"""O que o site pode pedir ao Leo por texto. Só consultas, e só as desta lista.
+"""O que o site pode pedir ao Leo por texto. Consultas e abrir programas; só o que está nesta lista.
 
 Não passa pelo despacho de propósito: um texto digitado nunca responde a uma
 pergunta feita por voz, não confirma nada e não ensina correções ao Leo.
@@ -11,11 +11,12 @@ from leonidas.router import interpretar
 
 log = logging.getLogger(__name__)
 
-PERMITIDAS = frozenset(
-    {"status", "app_aberto", "clima_agora", "clima_previsao", "clima_chuva"}
-)
-RECUSA = ("Por aqui só faço consultas: memória, processador, disco, internet, "
-          "clima e se um programa está aberto.")
+PERMITIDAS = frozenset({
+    "status", "app_aberto", "clima_agora", "clima_previsao", "clima_chuva",
+    "abrir_app",
+})
+RECUSA = ("Por aqui só abro programas e consulto memória, processador, disco, "
+          "internet e clima. Um pedido por vez.")
 
 
 def preparar(texto: str):
