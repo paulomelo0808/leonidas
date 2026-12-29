@@ -1,6 +1,6 @@
 """Servidor local da interface: WebSocket só em 127.0.0.1, com Origin, Host e token.
 
-Informa o estado e a conversa; nenhuma mensagem recebida executa nada.
+Informa o estado e a conversa. Um comando digitado só roda se `preparar` o aceitar.
 """
 import hmac
 import logging
@@ -10,7 +10,8 @@ import threading
 from http import HTTPStatus
 
 from leonidas import configuracao
-from leonidas.interface import chave, mensagens
+from leonidas.interface import chave, comandos, mensagens
+from leonidas.interface.estado import OCIOSO
 
 log = logging.getLogger(__name__)
 
@@ -44,11 +45,13 @@ def _colocar(fila: queue.Queue, item) -> None:
 
 class Servidor:
     def __init__(self, publicador, porta: int | None = None, origens=None,
-                 arquivo_token=None):
+                 arquivo_token=None, preparar=comandos.preparar):
         self._publicador = publicador
         self._porta = porta
         self._origens = tuple(origens or origens_permitidas())
         self._arquivo_token = arquivo_token
+        self._preparar = preparar
+        self._um_comando = threading.Lock()
         self._token = ""
         self._servidor = None
         self._conexoes = set()
@@ -136,15 +139,29 @@ class Servidor:
                 "ola", estado=self._publicador.estado,
                 historico=self._publicador.historico()))
             threading.Thread(target=self._enviar, args=(conexao, fila), daemon=True).start()
-            for _ in conexao:  # nada é executado nesta etapa
-                conexao.send(mensagens.montar(
-                    "erro", codigo="nao_permitido",
-                    mensagem="Esta versão não aceita comandos."))
+            for mensagem in conexao:
+                self._comando(conexao, mensagem)
         finally:
             cancelar()
             _colocar(fila, None)
             with self._trava:
                 self._conexoes.discard(conexao)
+
+    def _comando(self, conexao, mensagem) -> None:
+        def recusar(codigo, texto):
+            conexao.send(mensagens.montar("erro", codigo=codigo, mensagem=texto))
+
+        frase = mensagens.comando_recebido(mensagem)
+        responder = None if frase is None else self._preparar(frase)
+        if responder is None:
+            return recusar("nao_permitido", comandos.RECUSA)
+        # A voz tem prioridade: comando digitado só entra com o Leo parado.
+        if self._publicador.estado != OCIOSO or not self._um_comando.acquire(blocking=False):
+            return recusar("ocupado", "O Leo está ocupado. Tente de novo.")
+        try:
+            self._publicador.conversa(responder, origem="web")(frase)
+        finally:
+            self._um_comando.release()
 
     def _enviar(self, conexao, fila: queue.Queue) -> None:
         from websockets.exceptions import ConnectionClosed

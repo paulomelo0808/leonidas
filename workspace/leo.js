@@ -13,6 +13,10 @@
   const painel = document.getElementById('leoPainel');
   const lista = painel.querySelector('.leo-conversa');
   const vazio = painel.querySelector('.leo-vazio');
+  const rolagem = painel.querySelector('.leo-rolagem');
+  const aviso = painel.querySelector('.leo-aviso');
+  const formulario = painel.querySelector('.leo-form');
+  const campo = formulario.querySelector('input');
   const itens = new Map(); // id -> linha da conversa
   let conexao = null, agendado = null, espera = 2000, token = lerToken();
 
@@ -45,7 +49,7 @@
     if (typeof texto === 'string') pedido.textContent = 'Você: ' + texto;
     if (typeof resposta === 'string') volta.textContent = 'LEO: ' + resposta;
     vazio.hidden = true;
-    painel.scrollTop = painel.scrollHeight;
+    rolagem.scrollTop = rolagem.scrollHeight;
   }
   function recomecar(historico) {
     itens.clear();
@@ -67,7 +71,10 @@
       try { m = JSON.parse(evento.data); } catch { return; }
       if (!m || m.v !== 1) return;
       if (m.tipo === 'ola' && Array.isArray(m.historico)) recomecar(m.historico);
-      if (m.tipo === 'transcricao') anotar(m.id, m.texto);
+      if (m.tipo === 'transcricao') {
+        anotar(m.id, m.texto);
+        if (m.origem === 'web') campo.value = aviso.textContent = '';
+      }
       else if (m.tipo === 'resposta') anotar(m.id, undefined, m.texto);
       else if ((m.tipo === 'ola' || m.tipo === 'estado') && ESTADOS.includes(m.estado)) {
         espera = 2000;
@@ -75,6 +82,8 @@
       } else if (m.tipo === 'erro' && m.codigo === 'nao_autorizado') {
         recusado = true;
         guardarToken('');
+      } else if (m.tipo === 'erro' && typeof m.mensagem === 'string') {
+        aviso.textContent = m.mensagem;
       }
     };
     ws.onclose = () => {
@@ -90,8 +99,22 @@
   function abrirPainel(aberto) {
     painel.hidden = !aberto;
     botao.setAttribute('aria-expanded', String(aberto));
-    if (aberto) painel.scrollTop = painel.scrollHeight;
+    if (!aberto) return;
+    rolagem.scrollTop = rolagem.scrollHeight;
+    campo.focus();
   }
+
+  formulario.onsubmit = evento => {
+    evento.preventDefault();
+    const texto = campo.value.trim();
+    if (!texto) return;
+    if (!conexao || conexao.readyState !== WebSocket.OPEN) {
+      aviso.textContent = 'LEO desconectado.';
+      return;
+    }
+    aviso.textContent = '';
+    conexao.send(JSON.stringify({ v: 1, tipo: 'comando', texto }));
+  };
 
   // Conectado, o botão abre e fecha a conversa; sem conexão, tenta conectar.
   botao.onclick = () => {

@@ -3,10 +3,12 @@ import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 from websockets.sync.client import connect
 
+from leonidas import registry
 from leonidas.interface import chave, mensagens, servidor
 from leonidas.interface.estado import Publicador
 
@@ -83,6 +85,27 @@ class TestServidor(unittest.TestCase):
         self.assertEqual((pedido["tipo"], pedido["texto"]), ("transcricao", "depois"))
         self.assertEqual((resposta["tipo"], resposta["texto"]), ("resposta", "Ouvi depois"))
         self.assertEqual(pedido["id"], resposta["id"])
+
+    def _autenticar(self, conexao):
+        conexao.send(mensagens.montar("autenticar", token=self.token))
+        self._ler(conexao)
+
+    def test_consulta_digitada_responde(self):
+        with mock.patch.object(registry, "executar", return_value="Tudo livre."), \
+                self._conectar() as conexao:
+            self._autenticar(conexao)
+            conexao.send(mensagens.montar("comando", texto="mostre a memória"))
+            pedido, resposta = self._ler(conexao), self._ler(conexao)
+        self.assertEqual((pedido["origem"], pedido["texto"]), ("web", "mostre a memória"))
+        self.assertEqual(resposta["texto"], "Tudo livre.")
+
+    def test_comando_com_o_leo_ocupado_nao_roda(self):
+        self.publicador.publicar("ouvindo")
+        with mock.patch.object(registry, "executar") as executar, self._conectar() as conexao:
+            self._autenticar(conexao)
+            conexao.send(mensagens.montar("comando", texto="mostre a memória"))
+            self.assertEqual(self._ler(conexao)["codigo"], "ocupado")
+        executar.assert_not_called()
 
     def test_nao_executa_comando(self):
         with self._conectar() as conexao:

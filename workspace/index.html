@@ -59,8 +59,15 @@
       </div>
 
       <section id="leoPainel" class="leo-painel" aria-label="Conversa com o LEO" hidden>
-        <p class="leo-vazio">Nenhuma conversa ainda. Diga “Ei Léo”.</p>
-        <ol class="leo-conversa"></ol>
+        <div class="leo-rolagem">
+          <p class="leo-vazio">Nenhuma conversa ainda. Diga “Ei Léo” ou digite abaixo.</p>
+          <ol class="leo-conversa"></ol>
+        </div>
+        <p class="leo-aviso" role="status"></p>
+        <form class="leo-form">
+          <input type="text" maxlength="200" autocomplete="off" aria-label="Comando para o LEO" placeholder="Ex.: mostre a memória">
+          <button type="submit">Enviar</button>
+        </form>
       </section>
 
       <!-- Seletor Horizontal Deslizável (4 Espaços) -->
