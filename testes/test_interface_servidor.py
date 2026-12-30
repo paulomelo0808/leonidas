@@ -107,6 +107,14 @@ class TestServidor(unittest.TestCase):
             self.assertEqual(self._ler(conexao)["codigo"], "ocupado")
         executar.assert_not_called()
 
+    def test_entrega_os_dados_do_inicio(self):
+        self.servidor._coletar = lambda: {"clima": None, "pc": {"cpu": 5}}
+        with self._conectar() as conexao:
+            self._autenticar(conexao)
+            conexao.send(mensagens.montar("painel"))
+            resposta = self._ler(conexao)
+        self.assertEqual((resposta["tipo"], resposta["pc"]), ("painel", {"cpu": 5}))
+
     def test_nao_executa_comando(self):
         with self._conectar() as conexao:
             conexao.send(mensagens.montar("autenticar", token=self.token))

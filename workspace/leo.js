@@ -18,6 +18,13 @@
   const formulario = painel.querySelector('.leo-form');
   const campo = formulario.querySelector('input');
   const itens = new Map(); // id -> linha da conversa
+  // Clima e computador: pede ao conectar e de tempos em tempos, com a aba visível.
+  function pedirPainel() {
+    if (conexao?.readyState === WebSocket.OPEN && !globalThis.document.hidden) {
+      conexao.send(JSON.stringify({ v: 1, tipo: 'painel' }));
+    }
+  }
+  setInterval(pedirPainel, 15000);
   let conexao = null, agendado = null, espera = 2000, token = lerToken();
 
   function lerToken() { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } }
@@ -74,6 +81,8 @@
       try { m = JSON.parse(evento.data); } catch { return; }
       if (!m || m.v !== 1) return;
       if (m.tipo === 'ola' && Array.isArray(m.historico)) recomecar(m.historico);
+      if (m.tipo === 'ola') pedirPainel();
+      if (m.tipo === 'painel') return mostrarDadosLeo(m);
       if (m.tipo === 'transcricao') {
         anotar(m.id, m.texto);
         if (m.origem === 'web') campo.value = aviso.textContent = '';
@@ -91,6 +100,7 @@
     };
     ws.onclose = () => {
       conexao = null;
+      mostrarDadosLeo(null);
       if (recusado) return mostrar('recusado');
       mostrar('desconectado');
       // O LEO pode estar reiniciando: tenta de novo, cada vez mais espaçado.

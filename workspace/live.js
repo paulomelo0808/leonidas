@@ -101,6 +101,29 @@ async function conectar() {
   }).requestAccessToken();
 }
 // ---------- Início ----------
+let dadosLeo = null; // clima e computador, enviados pelo LEO deste PC
+const num = v => Number(v).toLocaleString('pt-BR');
+function htmlClima() {
+  const c = dadosLeo?.clima;
+  return c ? `<strong>${num(c.temperatura)}°</strong><small>${esc(c.descricao)} · ${num(c.minima)}° a ${num(c.maxima)}°${c.chuva == null ? '' : ' · chuva ' + num(c.chuva) + '%'}</small>` : '';
+}
+function htmlPc() {
+  const p = dadosLeo?.pc;
+  if (!p) return '<p class="vazio">LEO desconectado.</p>';
+  const barra = (nome, texto, pct) => `<div class="medida"><span>${nome}</span><small>${texto}</small><progress max="100" value="${Math.round(pct) || 0}"></progress></div>`;
+  const min = Math.floor(p.ligado_s / 60), usado = p.disco_total - p.disco_livre;
+  return barra('Processador', num(p.cpu) + '%', p.cpu) +
+    barra('Memória', `${num(p.ram_usada)} de ${num(p.ram_total)} GB`, p.ram_usada / p.ram_total * 100) +
+    barra('Armazenamento', `${num(p.disco_livre)} GB livres de ${num(p.disco_total)}`, usado / p.disco_total * 100) +
+    `<p class="vazio">Ligado há ${Math.floor(min / 60)} h ${min % 60} min</p>`;
+}
+// Atualiza só os dois blocos, sem redesenhar a tela.
+function mostrarDadosLeo(dados) {
+  dadosLeo = dados;
+  const clima = document.getElementById('clima'), pc = document.getElementById('pc');
+  if (clima) clima.innerHTML = htmlClima();
+  if (pc) pc.innerHTML = htmlPc();
+}
 const NA_TELA = 5;
 const aberto = {}; // cartões mostrando a lista toda
 const agora = () => new Date();
@@ -142,18 +165,20 @@ function renderPainel() {
   const arquivos = junta('arquivos').sort((a, b) => b.modifiedTime.localeCompare(a.modifiedTime)).map(f =>
     linha(f.webViewLink, f.name, deQuem(f.conta).slice(3), quandoFoi(f.modifiedTime)));
 
-  let corpo = '<p class="vazio">Conecte sua conta do Google para ver agenda, e-mails e arquivos.</p>';
+  const computador = `<article class="cartao"><div class="cab"><h2>Computador</h2></div><div id="pc">${htmlPc()}</div></article>`;
+  let corpo = `<p class="vazio">Conecte sua conta do Google para ver agenda, e-mails e arquivos.</p><div class="grade">${computador}</div>`;
   if (contas.length) {
     const nAgenda = destaque && !agenda.length ? '' : agenda.join('') || '<p class="vazio">Nenhum compromisso hoje.</p>';
     corpo = `<div class="grade">
-      <article class="cartao largo"><div class="cab"><h2>Agenda de hoje</h2><span><a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">Abrir</a></span></div>${destaque}${nAgenda}</article>
+      <article class="cartao"><div class="cab"><h2>Agenda de hoje</h2><span><a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">Abrir</a></span></div>${destaque}${nAgenda}</article>
+      ${computador}
       ${cartao('emails', 'E-mails recentes', emails, 'https://mail.google.com')}
       ${cartao('arquivos', 'Arquivos recentes', arquivos, 'https://drive.google.com')}
     </div>`;
   }
   return `<section class="inicio">
     <div class="topo"><div><h1>${saudacao()}, Paulo</h1><p>${dataLonga()}</p></div>
-      <div class="lado"><time id="relogio">${hora(agora())}</time>${contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : ''}</div></div>
+      <div class="lado"><div id="clima">${htmlClima()}</div><time id="relogio">${hora(agora())}</time>${contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : ''}</div></div>
     ${ler('bd_client', '') ? '' : '<input id="clientId" placeholder="Client ID OAuth do Google" class="campo">'}
     ${corpo}
   </section>`;

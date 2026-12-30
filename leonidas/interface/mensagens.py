@@ -28,6 +28,10 @@ def token_recebido(texto) -> str | None:
     return token if isinstance(token, str) else None
 
 
+def pede_painel(texto) -> bool:
+    return bool(_ler(texto, "painel"))
+
+
 def comando_recebido(texto) -> str | None:
     """A frase de uma mensagem `comando` bem formada, ou None."""
     frase = _ler(texto, "comando").get("texto")

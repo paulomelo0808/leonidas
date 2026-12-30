@@ -10,7 +10,7 @@ import threading
 from http import HTTPStatus
 
 from leonidas import configuracao
-from leonidas.interface import chave, comandos, mensagens
+from leonidas.interface import chave, comandos, mensagens, painel
 from leonidas.interface.estado import OCIOSO
 
 log = logging.getLogger(__name__)
@@ -45,12 +45,13 @@ def _colocar(fila: queue.Queue, item) -> None:
 
 class Servidor:
     def __init__(self, publicador, porta: int | None = None, origens=None,
-                 arquivo_token=None, preparar=comandos.preparar):
+                 arquivo_token=None, preparar=comandos.preparar, coletar=painel.coletar):
         self._publicador = publicador
         self._porta = porta
         self._origens = tuple(origens or origens_permitidas())
         self._arquivo_token = arquivo_token
         self._preparar = preparar
+        self._coletar = coletar
         self._um_comando = threading.Lock()
         self._token = ""
         self._servidor = None
@@ -151,6 +152,8 @@ class Servidor:
         def recusar(codigo, texto):
             conexao.send(mensagens.montar("erro", codigo=codigo, mensagem=texto))
 
+        if mensagens.pede_painel(mensagem):
+            return conexao.send(mensagens.montar("painel", **self._coletar()))
         frase = mensagens.comando_recebido(mensagem)
         responder = None if frase is None else self._preparar(frase)
         if responder is None:
