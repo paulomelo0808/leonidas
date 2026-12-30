@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workspace · LEO</title>
+  <title>Projeto Leônidas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23D99400%22%20stroke-width%3D%221.8%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M19%205l-2%202M7%2017l-2%202%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
@@ -34,16 +35,9 @@
   <header class="sticky top-0 z-40 bg-bgDeep/90 backdrop-blur-md border-b border-borderSubtle/80">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-7 h-7 rounded-full bg-bgCard border border-borderSubtle flex items-center justify-center text-iceBlue shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8-4.9-3.6h6.1L12 3z"/>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <p class="ws-titulo">Workspace</p>
-            <p class="ws-sub">LEO</p>
-          </div>
+        <div class="marca">
+          <span class="marca-sol"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+          <p>PROJETO LEÔNIDAS</p>
         </div>
         <button onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bgCard hover:bg-bgCardHover border border-borderSubtle text-[11px] font-medium text-textSecondary hover:text-iceBlue transition-colors cursor-pointer shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -70,23 +64,18 @@
         </form>
       </section>
 
-      <!-- Seletor Horizontal Deslizável (4 Espaços) -->
-      <nav aria-label="Espaços da Central" class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
-        <button data-space="painel" onclick="switchSpace('painel')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
-          <span>Painel do Dia</span>
-        </button>
-        <button data-space="engenharia" onclick="switchSpace('engenharia')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
-          <span>Engenharia da Computação</span>
-        </button>
-        <button data-space="geo" onclick="switchSpace('geo')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
-          <span>Geotecnologias</span>
-        </button>
-        <button data-space="musicas" onclick="switchSpace('musicas')" class="space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer">
-          <span>Músicas & Artistas</span>
-        </button>
+      <nav aria-label="Seções" class="menu-lista">
+        <button type="button" class="menu" data-menu="painel" onclick="switchSpace('painel')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Início</span></button>
+        <button type="button" class="menu" data-menu="engenharia" onclick="switchSpace('engenharia')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><span>Notícias</span></button>
+        <button type="button" class="menu" data-menu="musicas" onclick="switchSpace('musicas')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="18" r="3"/><path d="M10 18V5l9-2v12"/><circle cx="16" cy="15" r="3"/></svg><span>Música</span></button>
       </nav>
     </div>
   </header>
+
+  <nav id="subNoticias" class="sub-abas" aria-label="Notícias" hidden>
+    <button type="button" class="space-pill" data-space="engenharia" onclick="switchSpace('engenharia')">Engenharia da Computação</button>
+    <button type="button" class="space-pill" data-space="geo" onclick="switchSpace('geo')">Geotecnologias</button>
+  </nav>
 
   <!-- Container Principal -->
   <main id="appRoot" class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">

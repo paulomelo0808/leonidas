@@ -444,12 +444,11 @@ async function triggerRefresh(spaceKey, btnId) {
 // 5. NAVEGAÇÃO ENTRE ESPAÇOS
 // =========================================================================
 function updateSpacePills() {
-  document.querySelectorAll('.space-pill').forEach(btn => {
-    const active = btn.dataset.space === state.activeSpace;
-    btn.className = active
-      ? 'space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer bg-iceBlue text-bgDeep shadow-sm'
-      : 'space-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer bg-bgCard text-textSecondary border border-borderSubtle hover:text-textPrimary';
-  });
+  const ativo = state.activeSpace;
+  const secao = ativo === 'geo' ? 'engenharia' : ativo; // as duas notícias ficam em "Notícias"
+  document.querySelectorAll('.menu').forEach(b => b.setAttribute('aria-current', String(b.dataset.menu === secao)));
+  document.querySelectorAll('.space-pill').forEach(b => b.setAttribute('aria-current', String(b.dataset.space === ativo)));
+  document.getElementById('subNoticias').hidden = secao !== 'engenharia';
 }
 
 function switchSpace(space) {

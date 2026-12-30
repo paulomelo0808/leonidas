@@ -1,8 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 html, body {
-  background-color: #FFFBEA;
-  color: #241C08;
-  font-family: 'Nunito', system-ui, sans-serif;
+  background-color: #FFFBF0;
+  color: #1F1A10;
+  font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -26,28 +25,39 @@ html, body {
   overflow: hidden;
 }
 
-/* Tema amarelo */
-header { background: #FFC800 !important; border: 0 !important; border-radius: 0 0 28px 28px; }
-header p { color: #241C08 !important; }
-.space-pill { background: #fff !important; color: #241C08 !important; border: 0 !important; font-weight: 800 !important; padding: .5rem 1rem !important; }
-.space-pill.bg-iceBlue { background: #241C08 !important; color: #FFD93D !important; }
-.bg-iceBlue { background-color: #FFC800 !important; color: #241C08 !important; }
-.bg-iceBlue\/80 { background-color: #FFC800 !important; }
-#toast { background: #241C08 !important; color: #FFD93D !important; }
-#appRoot h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
-#appRoot .rounded-2xl { border-width: 2px; border-radius: 22px; }
-#appRoot button { font-weight: 800; transition: transform .12s; }
-#appRoot button:hover { background-color: #FFE566; color: #241C08; }
-#appRoot button:active { transform: scale(.95); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #241C08; outline-offset: 2px; }
+/* Tema solar: creme, branco e âmbar só nos destaques */
+.bg-iceBlue { background-color: #F5B700 !important; color: #1F1A10 !important; }
+.bg-iceBlue\/80 { background-color: #E5A200 !important; }
+#toast { background: #1F1A10 !important; color: #FFD666 !important; }
+#appRoot h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+#appRoot .rounded-2xl { border-width: 1px; border-radius: 10px; background: #fff; }
+#appRoot button { border-radius: 8px; font-weight: 600; }
+#appRoot button:hover { background-color: #FDF0C2; color: #1F1A10; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #1F1A10; outline-offset: 2px; }
+
+header { position: sticky; top: 0; background: #fff !important; border: 0 !important; border-bottom: 1px solid #EEE5CC !important; }
+.marca { display: flex; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; }
+.marca-sol { color: #D99400; display: flex; }
+.menu-lista { display: flex; gap: .25rem; overflow-x: auto; }
+.menu, .space-pill { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: 0 .9rem; border-radius: 8px; color: #4A4332; font-size: .9rem; white-space: nowrap; cursor: pointer; }
+.menu:hover, .space-pill:hover { background: #FBF5E3; }
+.menu[aria-current="true"], .space-pill[aria-current="true"] { background: #FDF0C2; color: #1F1A10; font-weight: 600; }
+.sub-abas { display: flex; gap: .5rem; flex-wrap: wrap; padding: 1.25rem clamp(1rem, 3vw, 3rem) 0; }
+.sub-abas[hidden] { display: none; }
+@media (min-width: 900px) {
+  body { padding-left: 230px; }
+  body > header.sticky { position: fixed; inset: 0 auto 0 0; width: 230px; border-bottom: 0 !important; border-right: 1px solid #EEE5CC !important; }
+  body > header > div { padding: 1.5rem .85rem !important; }
+  .menu-lista { flex-direction: column; margin-top: 1.5rem !important; }
+}
 .text-emerald-300 { color: #0F6B4F !important; }
 .text-amber-300 { color: #8A5A00 !important; }
 .text-rose-400 { color: #B4232F !important; }
 /* Tela de login */
-.z-\[100\] { background: #FFC800 !important; }
+.z-\[100\] { background: #FFFBF0 !important; }
 .z-\[100\] h1 { font-size: 3rem; font-weight: 800; }
 .z-\[100\] p { color: #241C08 !important; }
-.z-\[100\] a { background: #241C08 !important; color: #FFD93D !important; font-weight: 800; }
+.z-\[100\] a { background: #F5B700 !important; color: #1F1A10 !important; font-weight: 600; }
 /* Itens antigos sem uso */
 button[onclick="openConfigModal()"] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -64,12 +74,6 @@ main { padding-left: clamp(1rem, 3vw, 3rem) !important; padding-right: clamp(1re
   #appRoot > section:has(h2) { grid-template-columns: 1fr 1.4fr 1.2fr; align-items: start; }
 }
 
-/* Identidade Workspace LEO */
-.ws-titulo, .ws-sub, .ws-rodape { font-family: 'Space Grotesk', system-ui, sans-serif; }
-.ws-titulo { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-.ws-sub { font-size: .7rem; font-weight: 500; letter-spacing: .32em; opacity: .7; }
-#appRoot h1 { font-weight: 700; letter-spacing: -.02em; }
-.z-\[100\] .ws-sub { margin-top: -.75rem; font-size: .85rem; }
 body { display: flex; flex-direction: column; }
 main { flex: 1; }
 .ws-rodape { padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #F2E2A0; text-align: center; font-size: .72rem; line-height: 1.7; color: #776A3C; }
