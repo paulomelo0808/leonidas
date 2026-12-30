@@ -111,3 +111,30 @@ main { flex: 1; }
 .leo-form { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid #EEE5CC; }
 .leo-form input { flex: 1; min-width: 0; height: 44px; padding: 0 .85rem; border: 1px solid #D9CDA5; border-radius: 8px; }
 .leo-form button { padding: 0 1rem; border-radius: 8px; background: #F5B700; font-weight: 600; cursor: pointer; }
+
+/* Início */
+#appRoot > section.inicio { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; }
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.topo p { color: #6B624A; }
+.topo p::first-letter { text-transform: uppercase; }
+.lado { display: flex; align-items: center; gap: 1.25rem; font-size: .8rem; }
+#relogio { font-size: 2.1rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.campo { padding: .6rem .8rem; border: 1px solid #D9CDA5; border-radius: 8px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.25rem; align-items: start; }
+.largo { grid-column: 1 / -1; }
+.cartao { min-width: 0; padding: 1.25rem; background: #fff; border: 1px solid #EEE5CC; border-radius: 10px; }
+.cab { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+.cartao h2 { font-size: .95rem; font-weight: 600; }
+.cab span { display: flex; align-items: center; gap: .75rem; font-size: .8rem; }
+.cab a, .cab button { color: #7A5600; cursor: pointer; }
+.linha { display: flex; gap: .75rem; align-items: baseline; padding: .65rem .25rem; border-top: 1px solid #F3ECD8; }
+.linha:hover, .proximo:hover { background: #FBF5E3; }
+.linha span { flex: 1; min-width: 0; }
+.linha strong, .linha small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.linha strong { font-weight: 400; font-size: .9rem; }
+.linha.nao-lido strong { font-weight: 700; }
+.linha.passou { opacity: .55; }
+.linha small, .linha time, .vazio { color: #6B624A; font-size: .8rem; }
+.proximo { display: block; margin-bottom: .5rem; padding: .85rem 1rem; border-radius: 8px; background: #FDF0C2; }
+.proximo small { display: block; color: #6E4E00; font-weight: 600; text-transform: uppercase; }
+.proximo strong { display: block; font-size: 1.1rem; }

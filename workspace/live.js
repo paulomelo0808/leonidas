@@ -58,13 +58,13 @@ async function g(token, url) {
 }
 async function lerConta(token) {
   const ini = new Date(); ini.setHours(0, 0, 0, 0);
-  const fim = new Date(ini); fim.setDate(fim.getDate() + 2);
+  const fim = new Date(ini); fim.setDate(fim.getDate() + 1); // a tela Início mostra só hoje
   const gm = 'https://gmail.googleapis.com/gmail/v1/users/me/';
   const [perfil, agenda, lista, drive] = await Promise.all([
     g(token, gm + 'profile'),
     g(token, `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin=${ini.toISOString()}&timeMax=${fim.toISOString()}`),
-    g(token, gm + 'messages?maxResults=10&q=' + encodeURIComponent('is:unread in:inbox -category:promotions -category:social')),
-    g(token, 'https://www.googleapis.com/drive/v3/files?pageSize=10&orderBy=modifiedTime%20desc&q=trashed%3Dfalse&fields=files(name,webViewLink,modifiedTime)')
+    g(token, gm + 'messages?maxResults=20&q=' + encodeURIComponent('in:inbox -category:promotions -category:social')),
+    g(token, 'https://www.googleapis.com/drive/v3/files?pageSize=20&orderBy=modifiedTime%20desc&q=trashed%3Dfalse&fields=files(name,webViewLink,modifiedTime)')
   ]);
   const emails = await Promise.all((lista.messages || []).map(m => g(token, `${gm}messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`)));
   return { email: perfil.emailAddress, eventos: agenda.items || [], emails, arquivos: drive.files || [] };
@@ -100,23 +100,72 @@ async function conectar() {
     }
   }).requestAccessToken();
 }
+// ---------- Início ----------
+const NA_TELA = 5;
+const aberto = {}; // cartões mostrando a lista toda
+const agora = () => new Date();
+const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const dataLonga = () => agora().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+const quandoFoi = d => new Date(d).toDateString() === agora().toDateString() ? hora(d) : dia(d);
+const saudacao = () => { const h = agora().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+
+const linha = (url, nome, detalhe, lado, classe = '') =>
+  `<a class="linha ${classe}" href="${href(url)}" target="_blank" rel="noopener noreferrer"><span><strong>${esc(nome)}</strong><small>${esc(detalhe)}</small></span><time>${esc(lado)}</time></a>`;
+
+function cartao(id, nome, linhas, site, classe = '') {
+  const tudo = aberto[id];
+  const mais = linhas.length > NA_TELA
+    ? `<button type="button" onclick="aberto['${id}']=!aberto['${id}'];render()">${tudo ? 'Ver menos' : 'Ver mais'}</button>` : '';
+  return `<article class="cartao ${classe}"><div class="cab"><h2>${nome}</h2><span>${mais}<a href="${site}" target="_blank" rel="noopener noreferrer">Abrir</a></span></div>
+    ${(tudo ? linhas : linhas.slice(0, NA_TELA)).join('') || '<p class="vazio">Nada por aqui.</p>'}</article>`;
+}
+
 function renderPainel() {
   const junta = k => contas.flatMap(c => c[k].map(x => ({ ...x, conta: c.email })));
-  const quando = e => e.start.dateTime || e.start.date + 'T00:00';
-  const eventos = junta('eventos').sort((a, b) => new Date(quando(a)) - new Date(quando(b)));
-  const emails = junta('emails').sort((a, b) => b.internalDate - a.internalDate).slice(0, 10);
-  const arquivos = junta('arquivos').sort((a, b) => b.modifiedTime.localeCompare(a.modifiedTime)).slice(0, 10);
-  const h = (m, n) => m.payload.headers.find(x => x.name.toLowerCase() === n)?.value || '';
-  const bloco = (t, l) => card(`<h2 class="text-xs uppercase font-semibold text-iceBlue">${t}</h2>` + (l.join('') || meta('Nada por aqui.')));
-  return `<section class="space-y-4">
-    ${titulo('Painel do Dia', contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : '')}
-    ${ler('bd_client', '') ? '' : '<input id="clientId" placeholder="Client ID OAuth do Google" class="w-full px-3 py-2 rounded-xl bg-bgDeep border border-borderSubtle text-xs">'}
-    ${!contas.length ? meta('Conecte suas contas. Os dados ficam só neste navegador e somem ao recarregar.') :
-      bloco('Agenda: hoje e amanhã', eventos.map(e => `<div>${link(e.htmlLink, e.summary || '(sem título)')}${meta(new Date(quando(e)).toLocaleString('pt-BR') + ' · ' + e.conta)}</div>`)) +
-      bloco('E-mails não lidos', emails.map(m => `<div>${link(`https://mail.google.com/mail/?authuser=${encodeURIComponent(m.conta)}#inbox/${m.threadId}`, h(m, 'subject') || '(sem assunto)')}${meta(h(m, 'from') + ' · ' + m.conta)}</div>`)) +
-      bloco('Arquivos recentes', arquivos.map(f => `<div>${link(f.webViewLink, f.name)}${meta(dia(f.modifiedTime) + ' · ' + f.conta)}</div>`))}
+  const deQuem = c => contas.length > 1 ? ' · ' + c : '';
+  const comeco = e => new Date(e.start.dateTime || e.start.date + 'T00:00');
+  const eventos = junta('eventos').sort((a, b) => comeco(a) - comeco(b));
+  const proximo = eventos.find(e => e.start.dateTime && comeco(e) > agora());
+  const falta = proximo ? Math.ceil((comeco(proximo) - agora()) / 60000) : 0;
+  const destaque = proximo
+    ? `<a class="proximo" href="${href(proximo.htmlLink)}" target="_blank" rel="noopener noreferrer"><small>Próximo · em ${falta < 60 ? falta + ' min' : Math.floor(falta / 60) + ' h ' + (falta % 60) + ' min'}</small><strong>${esc(proximo.summary || '(sem título)')}</strong><span>${hora(comeco(proximo))}</span></a>` : '';
+  const agenda = eventos.filter(e => e !== proximo).map(e => {
+    const fim = e.end?.dateTime;
+    return linha(e.htmlLink, e.summary || '(sem título)', (e.location || '') + deQuem(e.conta),
+      e.start.dateTime ? hora(comeco(e)) : 'Dia todo', fim && new Date(fim) < agora() ? 'passou' : '');
+  });
+  const cabecalho = (m, n) => m.payload.headers.find(x => x.name.toLowerCase() === n)?.value || '';
+  const emails = junta('emails').sort((a, b) => b.internalDate - a.internalDate).map(m =>
+    linha(`https://mail.google.com/mail/?authuser=${encodeURIComponent(m.conta)}#inbox/${m.threadId}`,
+      cabecalho(m, 'subject') || '(sem assunto)', cabecalho(m, 'from').replace(/\s*<.*>$/, '').replace(/"/g, '') + deQuem(m.conta),
+      quandoFoi(Number(m.internalDate)), m.labelIds?.includes('UNREAD') ? 'nao-lido' : ''));
+  const arquivos = junta('arquivos').sort((a, b) => b.modifiedTime.localeCompare(a.modifiedTime)).map(f =>
+    linha(f.webViewLink, f.name, deQuem(f.conta).slice(3), quandoFoi(f.modifiedTime)));
+
+  let corpo = '<p class="vazio">Conecte sua conta do Google para ver agenda, e-mails e arquivos.</p>';
+  if (contas.length) {
+    const nAgenda = destaque && !agenda.length ? '' : agenda.join('') || '<p class="vazio">Nenhum compromisso hoje.</p>';
+    corpo = `<div class="grade">
+      <article class="cartao largo"><div class="cab"><h2>Agenda de hoje</h2><span><a href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">Abrir</a></span></div>${destaque}${nAgenda}</article>
+      ${cartao('emails', 'E-mails recentes', emails, 'https://mail.google.com')}
+      ${cartao('arquivos', 'Arquivos recentes', arquivos, 'https://drive.google.com')}
+    </div>`;
+  }
+  return `<section class="inicio">
+    <div class="topo"><div><h1>${saudacao()}, Paulo</h1><p>${dataLonga()}</p></div>
+      <div class="lado"><time id="relogio">${hora(agora())}</time>${contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : ''}</div></div>
+    ${ler('bd_client', '') ? '' : '<input id="clientId" placeholder="Client ID OAuth do Google" class="campo">'}
+    ${corpo}
   </section>`;
 }
+
+// O relógio anda sozinho; a cada minuto a tela se atualiza (o "próximo" muda).
+let minuto = agora().getMinutes();
+setInterval(() => {
+  if (agora().getMinutes() === minuto) return;
+  minuto = agora().getMinutes();
+  if (state.activeSpace === 'painel' && document.activeElement?.id !== 'clientId') render();
+}, 5000);
 
 // ---------- Artistas ----------
 const lanc = {};
