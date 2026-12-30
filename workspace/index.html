@@ -46,23 +46,8 @@
           </svg>
           API / Vercel
         </button>
-        <button id="leo" type="button" class="leo" data-estado="sem_token" aria-controls="leoPainel" aria-expanded="false">
-          <span class="leo-ponto" aria-hidden="true"></span>
-          <span class="leo-rotulo" role="status">Conectar LEO</span>
-        </button>
       </div>
 
-      <section id="leoPainel" class="leo-painel" aria-label="Conversa com o LEO" hidden>
-        <div class="leo-rolagem">
-          <p class="leo-vazio">Nenhuma conversa ainda. Diga “Ei Léo” ou digite abaixo.</p>
-          <ol class="leo-conversa"></ol>
-        </div>
-        <p class="leo-aviso" role="status"></p>
-        <form class="leo-form">
-          <input type="text" maxlength="200" autocomplete="off" aria-label="Comando para o LEO" placeholder="Ex.: abra o Spotify">
-          <button type="submit">Enviar</button>
-        </form>
-      </section>
 
       <nav aria-label="Seções" class="menu-lista">
         <button type="button" class="menu" data-menu="painel" onclick="switchSpace('painel')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Início</span></button>
@@ -86,6 +71,29 @@
     <p>Projeto Leônidas · Versão 1.0</p>
     <p>Ambiente experimental do ecossistema LEO.</p>
   </footer>
+
+  <section id="leoPainel" class="leo-painel" aria-label="Conversa com o LEO" hidden>
+    <div class="leo-topo"><strong>LEO</strong><button type="button" class="leo-fechar" aria-label="Fechar conversa">✕</button></div>
+    <div class="leo-rolagem">
+      <p class="leo-vazio">Nenhuma conversa ainda. Diga “Ei Léo” ou digite abaixo.</p>
+      <ol class="leo-conversa"></ol>
+    </div>
+    <p class="leo-aviso" role="status"></p>
+    <div class="leo-sugestoes">
+      <button type="button">O que tenho amanhã</button>
+      <button type="button">Mostre a memória</button>
+      <button type="button">Abra o Spotify</button>
+    </div>
+    <form class="leo-form">
+      <input type="text" maxlength="200" autocomplete="off" aria-label="Comando para o LEO" placeholder="Digite um pedido">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <button id="leo" type="button" class="leo" data-estado="sem_token" aria-controls="leoPainel" aria-expanded="false">
+    <span class="leo-rotulo" role="status">Conectar LEO</span>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+  </button>
 
   <script src="app.js"></script>
   <script src="live.js"></script>

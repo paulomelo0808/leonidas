@@ -27,6 +27,7 @@
   }
   function mostrar(estado) {
     botao.dataset.estado = estado;
+    botao.title = TEXTOS[estado];
     rotulo.textContent = TEXTOS[estado];
   }
 
@@ -49,6 +50,7 @@
     if (typeof texto === 'string') pedido.textContent = 'Você: ' + texto;
     if (typeof resposta === 'string') volta.textContent = 'LEO: ' + resposta;
     vazio.hidden = true;
+    if (painel.hidden && typeof resposta === 'string') botao.classList.add('leo-novo');
     rolagem.scrollTop = rolagem.scrollHeight;
   }
   function recomecar(historico) {
@@ -56,6 +58,7 @@
     lista.textContent = '';
     vazio.hidden = false;
     for (const item of historico) anotar(item.id, item.texto, item.resposta);
+    botao.classList.remove('leo-novo'); // histórico não é novidade
   }
 
   function conectar() {
@@ -100,8 +103,15 @@
     painel.hidden = !aberto;
     botao.setAttribute('aria-expanded', String(aberto));
     if (!aberto) return;
+    botao.classList.remove('leo-novo');
     rolagem.scrollTop = rolagem.scrollHeight;
     campo.focus();
+  }
+
+  painel.querySelector('.leo-fechar').onclick = () => abrirPainel(false);
+  painel.onkeydown = e => { if (e.key === 'Escape') { abrirPainel(false); botao.focus(); } };
+  for (const sugestao of painel.querySelectorAll('.leo-sugestoes button')) {
+    sugestao.onclick = () => { campo.value = sugestao.textContent; formulario.requestSubmit(); };
   }
 
   formulario.onsubmit = evento => {
