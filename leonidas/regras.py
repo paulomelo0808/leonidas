@@ -146,6 +146,19 @@ _NOTA_ANTES = (
 
 REGRAS = [
     # ============================================================
+    # GIT, ARQUIVOS, PROJETOS E NOTAS (só leitura)
+    # ============================================================
+    (r"^(?:git status|(?:(?:qual (?:e )?)?o )?(?:status|estado) do git)"
+     r"(?: (?:do|da|de)(?: projeto)? (?P<projeto>.+))?$", "git_status"),
+    (r"^(?:leia|le|ler) (?:o )?arquivo (?P<nome>.+?)(?: (?:da|na) pasta (?P<pasta>.+))?$",
+     "ler_arquivo"),
+    (r"^(?:como (?:esta|anda|ta) o|(?:qual (?:e )?)?o estado do|o que falta no) projeto "
+     r"(?P<projeto>.+)$", "projeto_estado"),
+    (r"^o que (?:eu )?(?:anotei|decidi) sobre (?P<consulta>.+)$", "buscar_notas"),
+    (r"^(?:procure|procura|busque|busca) (?P<consulta>.+) (?:nas (?:minhas )?notas|no cerebro)$",
+     "buscar_notas"),
+    (r"^o que (?:e que )?(?:voce )?(?:consegue|sabe|pode) fazer$", "capacidades"),
+    # ============================================================
     # AGENDA DO GOOGLE (antes das outras: "tenho" aparece em várias)
     # ============================================================
     (

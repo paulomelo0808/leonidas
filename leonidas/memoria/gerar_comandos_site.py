@@ -17,6 +17,8 @@ TOPICOS = {
                             "app_aberto"},
     "Agenda e clima": {"agenda", "clima_agora", "clima_chuva", "clima_previsao"},
     "Computador": {"status", "ultimos_erros"},
+    "Projetos e notas": {"git_status", "ler_arquivo", "projeto_estado", "buscar_notas",
+                         "capacidades"},
     "Anotações": {"anotar", "desfazer_anotacao"},
     "Ajustes e assistente": {"configurar", "consultar_config", "definir_config",
                              "restaurar_config", "eco", "sair", "aviso_teste",

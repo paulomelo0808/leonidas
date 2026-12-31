@@ -33,6 +33,8 @@
 - Abre a lixeira no gerenciador de arquivos. Exemplo: “abra a lixeira”.
 - Diz os compromissos de hoje ou de amanhã no Google Calendar. Exemplo: “o que tenho hoje”.
 - Manda um aviso de teste para o celular, pelo ntfy. Exemplo: “mande um aviso de teste para o celular”.
+- Procura nas suas notas o que foi anotado ou decidido. Exemplo: “o que eu anotei sobre whisper”.
+- Resume o que o Leo consegue fazer. Exemplo: “o que você consegue fazer”.
 - Diz a temperatura e o tempo de agora em Montes Claros. Exemplo: “como está o tempo”.
 - Diz se vai chover hoje ou amanhã. Exemplo: “vai chover amanhã”.
 - Diz a previsão do tempo de hoje ou de amanhã. Exemplo: “qual a previsão para amanhã”.
@@ -52,10 +54,13 @@
 - Esquece a pasta atual e o histórico da navegação por voz. Exemplo: “esqueça a pasta atual”.
 - Esvazia a lixeira de vez, dizendo quantos itens serão apagados. Exemplo: “esvazie a lixeira”. Pede confirmação.
 - Extrai um zip ou tar para uma pasta nova ao lado dele, até 500 MB. Exemplo: “extraia o arquivo pacote”.
+- Diz o que mudou no git de um projeto, ou de todos. Exemplo: “status do git do leonidas”.
+- Lê o começo de um arquivo de texto da pasta pessoal. Exemplo: “leia o arquivo ideias”.
 - Diz quais atalhos de pastas existem e para onde cada um leva. Exemplo: “quais são os meus atalhos”.
 - Move para outra pasta todos os arquivos de uma categoria (PDFs, imagens...) do primeiro nível de uma pasta. Exemplo: “mova todos os PDFs de Downloads para Documentos”. Pede confirmação.
 - Diz em que pasta um arquivo ou pasta está e abre essa pasta. Exemplo: “onde está o arquivo relatório”.
 - Resume o que você pediu ao Leo hoje. Exemplo: “o que pedi hoje”.
+- Resume o estado atual e os próximos passos anotados de um projeto. Exemplo: “como está o projeto reabilita360”.
 - Recupera da lixeira o último arquivo ou pasta excluído da pasta pessoal. Exemplo: “recupere o último arquivo excluído”. Pede confirmação.
 - Renomeia um arquivo ou pasta. Exemplo: “renomeie o arquivo relatório para Final”. Pede confirmação.
 - Volta uma configuração por voz ao valor padrão. Exemplo: “volta a velocidade da fala ao padrão”.
