@@ -30,6 +30,11 @@ class TestFrases(unittest.TestCase):
             self.assertIsNone(comandos.preparar(frase), frase)
         self.assertIsNotNone(comandos.preparar("o que você consegue fazer"))
 
+    def test_git_do_leo_e_o_leonidas(self):
+        with mock.patch.object(consultas.git_status, "texto", return_value="ok") as texto:
+            consultas.estado_do_git("leo")
+        texto.assert_called_once_with("leonidas")
+
     def test_resposta_longa_e_cortada(self):
         with mock.patch.object(consultas.leitura, "texto", return_value="# x " * 1000):
             resposta = consultas.ler_arquivo("a")

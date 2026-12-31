@@ -29,7 +29,9 @@ def _curto(texto: str) -> str:
        exemplo="status do git do leonidas")
 def estado_do_git(projeto: str | None) -> str:
     try:
-        return _curto(git_status.texto(projeto or ""))
+        # "git do Leo" é este projeto, não qualquer pasta com "leo" no nome.
+        nome = "leonidas" if (projeto or "").strip().lower() in ("leo", "léo") else projeto
+        return _curto(git_status.texto(nome or ""))
     except (OSError, subprocess.SubprocessError):
         return "Não consegui consultar o git agora."
 
