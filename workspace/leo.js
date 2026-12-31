@@ -54,9 +54,9 @@
       lista.append(item);
     }
     const [pedido, volta] = item.children;
-    if (typeof texto === 'string') pedido.textContent = 'Você: ' + texto;
-    if (typeof resposta === 'string') volta.textContent = 'LEO: ' + resposta;
-    else if (!volta.textContent) volta.textContent = 'LEO: …';
+    if (typeof texto === 'string') pedido.textContent = texto;
+    if (typeof resposta === 'string') volta.textContent = resposta;
+    else if (!volta.textContent) volta.textContent = '…';
     vazio.hidden = true;
     if (painel.hidden && typeof resposta === 'string') botao.classList.add('leo-novo');
     rolagem.scrollTop = rolagem.scrollHeight;
@@ -115,15 +115,29 @@
     botao.setAttribute('aria-expanded', String(aberto));
     if (!aberto) return;
     botao.classList.remove('leo-novo');
+    sugerir();
     rolagem.scrollTop = rolagem.scrollHeight;
     campo.focus();
   }
 
   painel.querySelector('.leo-fechar').onclick = () => abrirPainel(false);
   painel.onkeydown = e => { if (e.key === 'Escape') { abrirPainel(false); botao.focus(); } };
-  for (const sugestao of painel.querySelectorAll('.leo-sugestoes button')) {
-    sugestao.onclick = () => { campo.value = sugestao.textContent; formulario.requestSubmit(); };
+  const sugestoes = painel.querySelector('.leo-sugestoes');
+  function sugerir() {
+    const hora = new Date().getHours(), vez = Math.floor(Date.now() / 60000);
+    const doPeriodo = SUGESTOES[hora >= 5 && hora < 12 ? 'manha' : hora >= 12 && hora < 18 ? 'tarde' : 'noite'];
+    const em = (lista, i) => lista[(vez + i) % lista.length];
+    sugestoes.textContent = '';
+    for (const frase of new Set([em(doPeriodo, 0), em(doPeriodo, 1), em(SUGESTOES.sempre, 0)])) {
+      const b = globalThis.document.createElement('button');
+      b.type = 'button';
+      b.textContent = frase;
+      b.onclick = () => { campo.value = frase; formulario.requestSubmit(); };
+      sugestoes.append(b);
+    }
   }
+  // Não troca embaixo do mouse ou do teclado.
+  setInterval(() => { if (!sugestoes.matches(':hover, :focus-within')) sugerir(); }, 60000);
 
   formulario.onsubmit = evento => {
     evento.preventDefault();
