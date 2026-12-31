@@ -73,3 +73,8 @@ registrar(Opcao(
     chave="interface.porta", padrao=8765, minimo=1024, maximo=65535, passo=1,
     descricao="Porta em 127.0.0.1 onde a interface acompanha o Leo.",
 ))
+
+registrar(Opcao(
+    chave="conversa.timeout_s", padrao=90, minimo=5, maximo=300, passo=5,
+    descricao="Segundos esperando o Ollama responder uma pergunta livre.",
+))

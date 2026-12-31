@@ -1,0 +1,99 @@
+"""Perguntas livres: o que não é comando pode ir para o Ollama, neste computador.
+
+O modelo não tem ferramentas: a resposta dele é só texto para falar ou mostrar.
+Por voz o Leo pergunta antes, para uma ativação sem querer não prender você.
+"""
+import json
+import logging
+import os
+import re
+import urllib.request
+
+from leonidas import configuracao
+from leonidas.confirmacao import Confirmacao
+from leonidas.texto import normalizar
+
+log = logging.getLogger(__name__)
+
+URL = "http://127.0.0.1:11434/api/chat"  # só local, de propósito
+MODELO_PADRAO = "qwen2.5:3b"
+RESPOSTA_MAXIMA = 500
+INSTRUCAO = (
+    "Você é o Leo, um assistente de voz. Responda em português do Brasil, em no máximo "
+    "três frases curtas, sem listas nem formatação. Você não executa ações no "
+    "computador. Se não souber, diga que não sabe."
+)
+PERGUNTA = "Não sei de cor. Quer que eu pense?"
+DETALHE = "Não entendi o comando. Pode dizer com mais detalhes?"
+FALHA = "Não consegui pensar agora. Confira se o Ollama está ligado."
+ACEITA = frozenset({"pensa", "pense", "pesquisa", "pesquise", "pergunta", "manda"})
+
+# Começos de comando: se nenhuma regra casou, falta detalhe; não é pergunta.
+VERBOS = frozenset("""abra abre abrir feche fecha fechar mova move mover copie copia
+copiar apague apaga exclua exclui renomeie renomeia crie cria toca toque pausa pause
+maximize minimize esvazie compacte extraia anote""".split())
+INICIOS = ("o que", "quem", "qual", "quais", "como", "quando", "onde", "por que",
+           "porque", "quanto", "quantos", "me explica", "me explique", "explica",
+           "explique", "defina", "me diz", "existe", "para que")
+
+ao_pensar = None  # o assistente avisa em voz alta que vai demorar
+guardar = None    # a persistência grava pergunta e resposta
+
+
+def parece_pergunta(texto: str) -> bool:
+    frase = normalizar(texto) + " "
+    return any(frase.startswith(inicio + " ") for inicio in INICIOS)
+
+
+def propor(texto: str):
+    """O que fazer, por voz, com uma frase que nenhuma regra entendeu."""
+    palavras = normalizar(texto).split()
+    if len(palavras) < 2:
+        return "Não entendi."  # a voz erra palavras soltas
+    if palavras[0] in VERBOS:
+        return DETALHE
+    return Confirmacao(PERGUNTA, lambda: responder(texto, avisar=True), ACEITA)
+
+
+def _postar(corpo: dict, timeout: float) -> dict:
+    pedido = urllib.request.Request(
+        URL, data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+    # Sem proxy: o pedido não pode sair deste computador.
+    abridor = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with abridor.open(pedido, timeout=timeout) as resposta:
+        return json.loads(resposta.read().decode("utf-8"))
+
+
+def _limpar(texto: str) -> str:
+    texto = re.sub(r"<think>.*?</think>", " ", texto, flags=re.DOTALL)
+    texto = " ".join(re.sub(r"[*#`_|>]", " ", texto).split())
+    if len(texto) <= RESPOSTA_MAXIMA:
+        return texto
+    corte = texto[:RESPOSTA_MAXIMA]
+    fim = max(corte.rfind(p) for p in ".!?")
+    return corte[:fim + 1] if fim > 0 else corte.rsplit(" ", 1)[0] + "…"
+
+
+def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
+    if avisar and ao_pensar is not None:
+        ao_pensar()
+    try:
+        dados = postar({
+            "model": os.environ.get("LEONIDAS_OLLAMA_MODELO", MODELO_PADRAO),
+            "stream": False, "keep_alive": "10m",
+            "options": {"temperature": 0.3, "num_predict": 200},
+            "messages": [{"role": "system", "content": INSTRUCAO},
+                         {"role": "user", "content": texto}],
+        }, configuracao.atual().valor("conversa.timeout_s"))
+        resposta = _limpar(str(dados["message"]["content"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        log.warning("Falha ao consultar o Ollama", exc_info=True)
+        return FALHA
+    if not resposta:
+        return FALHA
+    if guardar is not None:
+        try:
+            guardar(texto, resposta)
+        except Exception:
+            log.exception("Falha ao guardar a pergunta")
+    return resposta

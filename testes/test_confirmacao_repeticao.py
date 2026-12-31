@@ -64,8 +64,7 @@ class TestDespachoPorVoz(unittest.TestCase):
             self.assertEqual(despacho.processar("Sim!", por_voz=True), "feito")
 
     def test_frase_sem_regra_nao_e_entendida(self):
-        for frase in ("Fum", "o que é uma api rest"):
-            self.assertEqual(despacho.processar(frase, por_voz=True), "Não entendi.")
+        self.assertEqual(despacho.processar("Fum", por_voz=True), "Não entendi.")
 
 
 if __name__ == "__main__":

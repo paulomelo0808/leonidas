@@ -7,6 +7,7 @@ function renderComandos() {
   return `<section class="comandos">
     <h1>Comandos</h1>
     <p class="vazio">Diga “Ei Léo” e depois a frase. Um pedido por vez.</p>
+    <p class="vazio">Perguntas livres, como “o que é uma API?”: por voz, responda “sim” quando ele perguntar; no site, é só digitar.</p>
     <input type="search" class="campo" placeholder="Buscar: renomear, música, volume…" aria-label="Buscar comando" oninput="buscarComando(this.value)">
     ${topicos.map(t => `<article class="cartao"><h2>${texto(t)}</h2><ul>${COMANDOS.filter(c => c.topico === t).map(item).join('')}</ul></article>`).join('')}
   </section>`;

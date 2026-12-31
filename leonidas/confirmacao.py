@@ -18,6 +18,7 @@ CANCELA = NAO - {"para"}
 class Confirmacao:
     pergunta: str
     acao: Callable[[], str]
+    aceita: frozenset = frozenset()  # palavras que só nesta pergunta valem como sim
 
 
 @dataclass(frozen=True)
@@ -106,7 +107,7 @@ class Gerente:
         if isinstance(pendente, Pergunta):
             return self._resolver_pergunta(pendente, texto, e_comando)
         resposta = _classificar(texto)
-        if resposta == "sim":
+        if resposta == "sim" or _primeira(texto) in pendente.aceita:
             self._pendente = None
             return pendente.acao()
         if resposta == "nao":

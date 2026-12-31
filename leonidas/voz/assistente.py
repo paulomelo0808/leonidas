@@ -35,6 +35,7 @@ def main() -> None:
     from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
     from leonidas.interface.estado import DisplayComEstado, Publicador
     from leonidas.interface.servidor import Servidor
+    from leonidas import perguntas
     from leonidas.integracoes.spotify.ouvindo import controle as spotify_ouvindo
 
 
@@ -46,6 +47,13 @@ def main() -> None:
         Display(porta=os.environ.get("LEONIDAS_DISPLAY_PORTA")), publicador
     )
     display.conectar()
+
+    def avisar_que_vai_pensar():
+        display.estado("falando")
+        falador.falar("Um instante.")
+        display.estado("pensando")
+
+    perguntas.ao_pensar = avisar_que_vai_pensar
     display.estado("pensando")  # enquanto carrega voz, Whisper e wake word
     repouso = Repouso(display, temperatura_do_clima)
     repouso.iniciar()

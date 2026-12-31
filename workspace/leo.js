@@ -56,6 +56,7 @@
     const [pedido, volta] = item.children;
     if (typeof texto === 'string') pedido.textContent = 'Você: ' + texto;
     if (typeof resposta === 'string') volta.textContent = 'LEO: ' + resposta;
+    else if (!volta.textContent) volta.textContent = 'LEO: …';
     vazio.hidden = true;
     if (painel.hidden && typeof resposta === 'string') botao.classList.add('leo-novo');
     rolagem.scrollTop = rolagem.scrollHeight;

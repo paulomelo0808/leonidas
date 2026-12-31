@@ -6,7 +6,7 @@ pergunta feita por voz, não confirma nada e não ensina correções ao Leo.
 import logging
 
 import leonidas.skills  # noqa: F401
-from leonidas import registry
+from leonidas import perguntas, registry
 from leonidas.router import interpretar
 
 log = logging.getLogger(__name__)
@@ -22,7 +22,10 @@ RECUSA = ("Por aqui só abro programas e consulto agenda, memória, processador,
 def preparar(texto: str):
     """A função que responde ao texto, ou None se o site não pode pedir isso."""
     intencao = interpretar(texto)
-    if intencao is None or intencao.skill not in PERMITIDAS:
+    if intencao is None:
+        # Digitar já é de propósito: pergunta vai direto ao modelo, que não age.
+        return perguntas.responder if perguntas.parece_pergunta(texto) else None
+    if intencao.skill not in PERMITIDAS:
         return None
 
     def responder(_texto: str) -> str:

@@ -2,7 +2,7 @@ import logging
 import time
 
 import leonidas.skills  # noqa: F401
-from leonidas import registry
+from leonidas import perguntas, registry
 from leonidas.confirmacao import Confirmacao, Gerente, Pergunta
 from leonidas.encerrar import Encerrar
 from leonidas.falha import parece_falha
@@ -61,10 +61,18 @@ def _pedir_confirmacao(texto: str, intencao) -> str:
     _gerente.registrar(Confirmacao(pergunta, lambda: _rodar(intencao)))
     return pergunta
 
+def _sem_regra(texto: str) -> str:
+    proposta = perguntas.propor(texto)
+    if isinstance(proposta, Confirmacao):
+        _gerente.registrar(proposta)
+        return proposta.pergunta
+    return proposta
+
+
 def _executar(texto: str, por_voz: bool) -> str:
     intencao = interpretar(texto)
     if intencao is None:
-        return "Não entendi."
+        return _sem_regra(texto) if por_voz else "Não entendi."
     if por_voz and _destrutiva(intencao):
         return _pedir_confirmacao(texto, intencao)
     return _rodar(intencao)

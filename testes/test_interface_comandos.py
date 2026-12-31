@@ -13,7 +13,7 @@ class TestComandosDoSite(unittest.TestCase):
 
     def test_recusa_tudo_que_nao_e_consulta(self):
         for texto in ("sair", "desligar", "fecha o chrome", "abre a pasta downloads",
-                      "sim", "diga oi", "o que é uma api", ""):
+                      "sim", "diga oi", ""):
             with self.subTest(texto=texto):
                 self.assertIsNone(comandos.preparar(texto))
 

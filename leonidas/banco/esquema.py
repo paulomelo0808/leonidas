@@ -50,6 +50,16 @@ MIGRACOES: list[tuple[str, ...]] = [
         "UPDATE eventos SET ouvido = 'uma anotação' WHERE skill = 'anotar'",
         "UPDATE eventos SET ouvido = 'uma repetição' WHERE skill = 'eco'",
     ),
+    (  # 5: perguntas livres e respostas
+        """
+        CREATE TABLE perguntas (
+            id INTEGER PRIMARY KEY,
+            momento REAL NOT NULL,
+            pergunta TEXT NOT NULL,
+            resposta TEXT NOT NULL
+        )
+        """,
+    ),
 ]
 
 
