@@ -68,12 +68,18 @@ function spSair() {
   sp = null; spDados = { quando: 0, artistas: [], lancamentos: [] };
   gravar('bd_sp', null); gravar('bd_sp_dados', spDados); render();
 }
+// Endereço que abre o aplicativo do Spotify em vez do site.
+function noApp(url) {
+  const m = /^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(album|track|artist|playlist)\/([A-Za-z0-9]+)/.exec(url || '');
+  return m ? `spotify:${m[1]}:${m[2]}` : '';
+}
+
 function renderMusicas() {
   if (!sp) return `<section class="space-y-4">${titulo('Músicas', botao('Conectar Spotify', 'spEntrar()'))}
     <input id="spClient" value="${escapeAttr(ler('bd_sp_client', ''))}" placeholder="Client ID do Spotify" class="w-full px-3 py-2 rounded-xl bg-bgDeep border border-borderSubtle text-xs">${meta(spStatus)}</section>`;
   if (!spTentou && Date.now() - spDados.quando > DOZE_H) setTimeout(spSincronizar);
   const data = d => d.split('-').reverse().join('/');
-  const lista = spDados.lancamentos.map(r => card(`<div class="flex gap-3"><img src="${href(r.capa)}" alt="" class="w-16 h-16 rounded-lg"><div>${link(r.url, r.titulo)}${meta(`${r.artista} · ${r.tipo} · ${data(r.data)}`)}</div></div>`));
+  const lista = spDados.lancamentos.map(r => card(`<div class="flex gap-3"><img src="${href(r.capa)}" alt="" class="w-16 h-16 rounded-lg"><div>${noApp(r.url) ? `<a class="font-semibold hover:underline" href="${noApp(r.url)}">${esc(r.titulo)}</a>` : link(r.url, r.titulo)}${meta(`${r.artista} · ${r.tipo} · ${data(r.data)}`)}</div></div>`));
   return `<section class="space-y-4">
     ${titulo('Músicas', botao('Sincronizar', 'spSincronizar()') + botao('Sair', 'spSair()'))}
     ${meta(spStatus || `${spDados.artistas.length} artistas seguidos · fonte dos lançamentos: Spotify`)}
