@@ -2,7 +2,7 @@ import logging
 import time
 
 import leonidas.skills  # noqa: F401
-from leonidas import perguntas, registry
+from leonidas import composto, perguntas, registry
 from leonidas.confirmacao import Confirmacao, Gerente, Pergunta
 from leonidas.encerrar import Encerrar
 from leonidas.falha import parece_falha
@@ -69,7 +69,21 @@ def _sem_regra(texto: str) -> str:
     return proposta
 
 
+def _varios(pedidos: list) -> str:
+    if composto.pede_confirmacao(pedidos):
+        return composto.RECUSA
+    respostas = []
+    for _, intencao in pedidos:
+        respostas.append(_rodar(intencao))
+        if _gerente.aguardando():
+            break  # a skill perguntou algo: o resto fica para depois
+    return " ".join(respostas)
+
+
 def _executar(texto: str, por_voz: bool) -> str:
+    pedidos = composto.dividir(texto)
+    if pedidos:
+        return _varios(pedidos)
     intencao = interpretar(texto)
     if intencao is None:
         return _sem_regra(texto) if por_voz else "Não entendi."
@@ -102,7 +116,8 @@ def _anotar(texto: str, executado: str, inicio: float, sucesso: bool) -> None:
     if _historico is None:
         return
     try:
-        intencao = interpretar(executado)
+        pedidos = composto.dividir(executado)
+        intencao = pedidos[0][1] if pedidos else interpretar(executado)
         duracao_ms = round((time.perf_counter() - inicio) * 1000)
         _historico.registrar(texto.strip(), intencao.skill if intencao else None,
                              sucesso, duracao_ms)
