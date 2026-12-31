@@ -146,3 +146,11 @@ main { flex: 1; }
 .medida progress { width: 100%; height: 6px; margin-top: .35rem; appearance: none; border: 0; border-radius: 3px; background: #F3ECD8; }
 .medida progress::-webkit-progress-bar { background: #F3ECD8; border-radius: 3px; }
 .medida progress::-webkit-progress-value { background: #E5A200; border-radius: 3px; }
+
+/* Comandos */
+#appRoot > section.comandos { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+.comandos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 1.5rem; margin-top: .5rem; }
+.comandos li { padding: .75rem 0; border-top: 1px solid #F3ECD8; font-size: .85rem; color: #6B624A; }
+.comandos .diga { color: #1F1A10; font-size: .95rem; font-weight: 600; }
+.comandos [hidden] { display: none; }
+.selo { display: inline-block; margin: .35rem .35rem 0 0; padding: .1rem .5rem; border-radius: 6px; background: #FDF0C2; color: #5C4300; font-size: .7rem; font-weight: 600; }

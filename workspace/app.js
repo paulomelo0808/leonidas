@@ -1023,6 +1023,7 @@ function render() {
   if (state.activeSpace === 'painel') root.innerHTML = renderPainel();
   else if (state.activeSpace === 'engenharia') root.innerHTML = renderEngenharia();
   else if (state.activeSpace === 'geo') root.innerHTML = renderGeo();
+  else if (state.activeSpace === 'comandos') root.innerHTML = renderComandos();
   else root.innerHTML = renderMusicas();
 }
 
