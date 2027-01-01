@@ -15,6 +15,11 @@ _gerente = Gerente()
 _historico = None  # quem guarda os eventos (leonidas/historico.py); None = não registra
 _ultima_skill = None  # skill que rodou de verdade no último processar
 _reacao = None        # expressão do rosto para o último resultado
+variar = None         # o assistente varia a frase das confirmações
+
+
+def _falada(pergunta: str) -> str:
+    return variar(pergunta) if variar is not None else pergunta
 
 
 def retirar_reacao():
@@ -33,7 +38,7 @@ def _rodar(intencao) -> str:
     resultado = registry.executar(intencao.skill, intencao.argumentos)
     if isinstance(resultado, (Confirmacao, Pergunta)):
         _gerente.registrar(resultado)
-        return resultado.pergunta
+        return _falada(resultado.pergunta)
     _ultima_skill = intencao.skill
     return resultado
 
@@ -53,7 +58,7 @@ def _pedir_confirmacao(texto: str, intencao) -> str:
     previa = _previa(intencao)
     if isinstance(previa, Confirmacao):
         _gerente.registrar(previa)
-        return previa.pergunta
+        return _falada(previa.pergunta)
     if previa is not None:
         return previa  # nada a confirmar: app desconhecido ou sem janelas
     frase = texto.strip().rstrip(".!?… ")

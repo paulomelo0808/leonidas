@@ -24,6 +24,7 @@ def main() -> None:
     from leonidas import configuracao, despacho
     from leonidas import persistencia
     from leonidas.voz import microfone
+    from leonidas import despacho, frases
     from leonidas.voz import amostras
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
     from leonidas.voz.calibracao import calibrar
@@ -94,6 +95,7 @@ def main() -> None:
                     raise
 
             perguntas.esperar = esperar
+            despacho.variar = frases.Variador().variar
 
             def aguardar():
                 if chamado_de_novo.is_set():  # já chamaram: não espere outro "Ei Léo"
