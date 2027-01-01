@@ -32,7 +32,8 @@ class Publicador:
     O assinante roda no mesmo fio da voz: ele não pode bloquear.
     """
 
-    def __init__(self):
+    def __init__(self, guardar=None):
+        self._guardar = guardar  # guardar(origem, pedido, resposta); None = não grava
         self._estado = OCIOSO
         self._assinantes = []
         self._historico = deque(maxlen=HISTORICO_MAXIMO)
@@ -78,11 +79,21 @@ class Publicador:
                 resposta = processar(texto)
             except Encerrar as despedida:
                 self._respondeu(numero, str(despedida))
+                self._persistir(origem, texto, str(despedida))
                 raise
             self._respondeu(numero, str(resposta))
+            self._persistir(origem, texto, str(resposta))
             return resposta
 
         return envolvida
+
+    def _persistir(self, origem: str, pedido: str, resposta: str) -> None:
+        if self._guardar is None:
+            return
+        try:
+            self._guardar(origem, pedido[:TEXTO_MAXIMO], resposta[:TEXTO_MAXIMO])
+        except Exception:  # o banco nunca derruba a voz
+            log.exception("Falha ao guardar a conversa")
 
     def _ouviu(self, texto: str, origem: str) -> int:
         with self._trava:

@@ -3,7 +3,9 @@ import threading
 import time
 
 from leonidas import aprendizado, banco, configuracao
-from leonidas.banco import correcoes, eventos
+from leonidas.banco import conversas, correcoes, eventos
+from leonidas.composto import dividir
+from leonidas.router import interpretar
 from leonidas.texto import normalizar
 
 INTERVALO_PODA_S = 24 * 3600
@@ -18,6 +20,12 @@ def usar(historico) -> None:
 
 def instalado():
     return _instalado
+
+
+def _skills(texto: str) -> set[str]:
+    pedidos = dividir(texto)
+    intencoes = [i for _, i in pedidos] if pedidos else [interpretar(texto)]
+    return {i.skill for i in intencoes if i is not None}
 
 
 class Historico:
@@ -42,14 +50,42 @@ class Historico:
         dias = configuracao.atual().valor("seguranca.retencao_dias")
         agora = self._relogio()
         con = self._conexao()
-        if agora - self._ultima_poda >= INTERVALO_PODA_S:
-            eventos.podar(con, dias, agora)
-            self._ultima_poda = agora
+        self._podar_se_preciso(con, dias, agora)
         if dias == 0:
             return  # histórico desligado: não grava nem aprende
         ouvido = aprendizado.TEXTO_LIVRE.get(skill, ouvido)  # o que é ditado não vai para o banco
         eventos.registrar(con, ouvido, skill, sucesso, duracao_ms, agora)
         self._aprender(con, aprendizado.Evento(ouvido, skill, sucesso, agora), agora)
+
+    def _podar_se_preciso(self, con, dias: int, agora: float) -> None:
+        if agora - self._ultima_poda >= INTERVALO_PODA_S:
+            eventos.podar(con, dias, agora)
+            conversas.podar(con, dias, agora)
+            self._ultima_poda = agora
+
+    def guardar_conversa(self, origem: str, pedido: str, resposta: str) -> None:
+        """Grava pedido e resposta, sem o que foi ditado nem os compromissos."""
+        dias = configuracao.atual().valor("seguranca.retencao_dias")
+        agora = self._relogio()
+        con = self._conexao()
+        self._podar_se_preciso(con, dias, agora)
+        if dias == 0:
+            return
+        pedido, resposta = self._resguardar(pedido, resposta)
+        conversas.guardar(con, origem, pedido, resposta, agora)
+
+    def _resguardar(self, pedido: str, resposta: str) -> tuple[str, str]:
+        # A frase pode ter sido trocada por uma correção aprendida antes de rodar.
+        skills = _skills(pedido) | _skills(self.corrigir(pedido) or "")
+        # "Anotei em..." também vem depois de "De qual projeto?", quando o pedido é só o nome.
+        if "anotar" in skills or resposta.startswith("Anotei "):
+            rotulo = aprendizado.TEXTO_LIVRE["anotar"]
+            return (rotulo if "anotar" in skills else pedido), "Anotação tratada."
+        if "eco" in skills:
+            return aprendizado.TEXTO_LIVRE["eco"], "Repeti."
+        if "agenda" in skills:
+            return pedido, "Consultei a agenda."
+        return pedido, resposta
 
     def _aprender(self, con, atual: aprendizado.Evento, agora: float) -> None:
         anterior, self._anterior = self._anterior, atual

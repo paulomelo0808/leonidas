@@ -22,7 +22,7 @@ def main() -> None:
     configurar()
 
     from leonidas import configuracao, despacho
-    from leonidas import persistencia
+    from leonidas import historico, persistencia
     from leonidas.voz import microfone
     from leonidas import despacho, frases
     from leonidas.voz import amostras
@@ -44,7 +44,7 @@ def main() -> None:
 
 
     persistencia.ativar()
-    publicador = Publicador()
+    publicador = Publicador(guardar=historico.instalado().guardar_conversa)
     interface = Servidor(publicador)
     interface.iniciar()  # se falhar, só avisa: a voz não depende dela
     display = DisplayComEstado(
