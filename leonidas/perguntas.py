@@ -12,7 +12,7 @@ from pathlib import Path
 
 from leonidas import configuracao
 from leonidas.confirmacao import Confirmacao
-from leonidas.texto import normalizar
+from leonidas.texto import normalizar, sem_conectivo
 
 log = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ def parece_pergunta(texto: str) -> bool:
 
 def propor(texto: str):
     """O que fazer, por voz, com uma frase que nenhuma regra entendeu."""
-    palavras = normalizar(texto).split()
+    palavras = normalizar(sem_conectivo(texto)).split()
     if len(palavras) < 2:
         return "Não entendi."  # a voz erra palavras soltas
     if palavras[0] in VERBOS:
