@@ -16,11 +16,12 @@ def guardar(pergunta: str, resposta: str, caminho=None) -> None:
 
 
 def apagar_historico(caminho=None) -> None:
-    """Comandos e perguntas guardados. As correções aprendidas ficam."""
+    """Comandos, perguntas e conversas guardados. As correções aprendidas ficam."""
     con = conexao.abrir(caminho)
     try:
         with con:
             con.execute("DELETE FROM eventos")
             con.execute("DELETE FROM perguntas")
+            con.execute("DELETE FROM conversas")
     finally:
         con.close()

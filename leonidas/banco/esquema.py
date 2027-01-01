@@ -60,6 +60,19 @@ MIGRACOES: list[tuple[str, ...]] = [
         )
         """,
     ),
+    (  # 6: cada conversa (pedido e resposta), para consultar pela interface
+        """
+        CREATE TABLE conversas (
+            id INTEGER PRIMARY KEY,
+            momento REAL NOT NULL,
+            origem TEXT NOT NULL CHECK (origem IN ('voz', 'web')),
+            pedido TEXT NOT NULL,
+            resposta TEXT NOT NULL,
+            busca TEXT NOT NULL
+        )
+        """,
+        "CREATE INDEX conversas_momento ON conversas (momento)",
+    ),
 ]
 
 

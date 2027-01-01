@@ -1,0 +1,53 @@
+"""Conversas com o Leo: o que foi pedido e o que ele respondeu."""
+import sqlite3
+import time
+
+from leonidas.texto import normalizar
+
+SEGUNDOS_POR_DIA = 86400
+PAGINA_MAXIMA = 50
+
+
+def guardar(con: sqlite3.Connection, origem: str, pedido: str, resposta: str,
+            agora: float | None = None) -> int:
+    momento = time.time() if agora is None else agora
+    # Texto sem acentos e maiúsculas, para a busca achar "memoria" em "Memória".
+    busca = f"{normalizar(pedido)}\n{normalizar(resposta)}"
+    with con:
+        cursor = con.execute(
+            "INSERT INTO conversas (momento, origem, pedido, resposta, busca) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (momento, origem, pedido.strip(), resposta, busca),
+        )
+    return cursor.lastrowid
+
+
+def listar(con: sqlite3.Connection, termo: str = "", antes_de: int | None = None,
+           limite: int = 20) -> list[sqlite3.Row]:
+    """Da mais nova para a mais antiga. `antes_de` é o último id da página anterior."""
+    procurado = normalizar(termo)
+    if termo.strip() and not procurado:
+        return []  # só pontuação: não vale como "sem filtro"
+    consulta = ("SELECT id, momento, origem, pedido, resposta FROM conversas "
+                "WHERE (? = '' OR instr(busca, ?) > 0) AND (? IS NULL OR id < ?) "
+                "ORDER BY id DESC LIMIT ?")
+    limite = max(1, min(limite, PAGINA_MAXIMA))
+    return con.execute(consulta, (procurado, procurado, antes_de, antes_de, limite)).fetchall()
+
+
+def apagar(con: sqlite3.Connection, numero: int) -> bool:
+    with con:
+        cursor = con.execute("DELETE FROM conversas WHERE id = ?", (numero,))
+    return cursor.rowcount == 1
+
+
+def podar(con: sqlite3.Connection, retencao_dias: int, agora: float | None = None) -> int:
+    """Apaga o que passou da retenção. Com 0 dias apaga tudo."""
+    momento = time.time() if agora is None else agora
+    with con:
+        if retencao_dias <= 0:
+            cursor = con.execute("DELETE FROM conversas")
+        else:
+            corte = momento - retencao_dias * SEGUNDOS_POR_DIA
+            cursor = con.execute("DELETE FROM conversas WHERE momento < ?", (corte,))
+    return cursor.rowcount
