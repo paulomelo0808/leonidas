@@ -1,5 +1,6 @@
 """Assistente de voz completo: espera "Ei Léo", ouve o comando e responde por voz."""
 import os
+import threading
 
 from itertools import islice
 
@@ -30,6 +31,7 @@ def main() -> None:
     from leonidas.voz.falar import Falador
     from leonidas.voz.fonte import aguardar_fonte
     from leonidas.voz.gravacao import gravar_frase
+    from leonidas.voz.interrupcao import esperar_ouvindo
     from leonidas.voz.transcrever import Transcritor
     from leonidas.dispositivo.display import (Display, com_conversa, com_estado, falar_com_rosto,)
     from leonidas.dispositivo.repouso import Repouso, temperatura_do_clima
@@ -76,7 +78,26 @@ def main() -> None:
             print(f"Limiar de voz: {limiar:.0f}.")
             parametros = ParametrosFala(limiar=limiar, chunk_s=BLOCO_S)
 
+            chamado_de_novo = threading.Event()
+
+            def esperar(trabalho):
+                # Só o fio da voz lê o microfone; a interface consulta direto.
+                if threading.current_thread() is not threading.main_thread():
+                    return trabalho()
+                esvaziar(prever)
+                escuta.descartar()  # joga fora o "Um instante" do próprio Leo
+                try:
+                    return esperar_ouvindo(trabalho, escuta.blocos(), prever)
+                except perguntas.Interrompido:
+                    chamado_de_novo.set()
+                    raise
+
+            perguntas.esperar = esperar
+
             def aguardar():
+                if chamado_de_novo.is_set():  # já chamaram: não espere outro "Ei Léo"
+                    chamado_de_novo.clear()
+                    return
                 spotify_ouvindo.ao_voltar()  # devolve o play, se foi o Leo que pausou
                 esvaziar(prever)
                 escuta.descartar()

@@ -27,6 +27,7 @@ INSTRUCAO = (
 PERGUNTA = "Não sei de cor. Quer que eu pense?"
 DETALHE = "Não entendi o comando. Pode dizer com mais detalhes?"
 FALHA = "Não consegui pensar agora. Confira se o Ollama está ligado."
+PAREI = "Parei."
 ACEITA = frozenset({"pensa", "pense", "pesquisa", "pesquise", "pergunta", "manda"})
 
 # Começos de comando: se nenhuma regra casou, falta detalhe; não é pergunta.
@@ -39,6 +40,11 @@ INICIOS = ("o que", "quem", "qual", "quais", "como", "quando", "onde", "por que"
 
 ao_pensar = None  # o assistente avisa em voz alta que vai demorar
 guardar = None    # a persistência grava pergunta e resposta
+esperar = None    # o assistente consulta o modelo sem parar de ouvir o "Ei Léo"
+
+
+class Interrompido(Exception):
+    """Chamaram o Leo de novo enquanto ele pensava."""
 
 
 def _arquivo(nome: str) -> Path:
@@ -103,15 +109,20 @@ def _limpar(texto: str) -> str:
 def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
     if avisar and ao_pensar is not None:
         ao_pensar()
-    try:
-        dados = postar({
+    def consultar():
+        return postar({
             "model": modelo(),
             "stream": False, "keep_alive": "10m",
             "options": {"temperature": 0.3, "num_predict": 200},
             "messages": [{"role": "system", "content": INSTRUCAO},
                          {"role": "user", "content": texto}],
         }, configuracao.atual().valor("conversa.timeout_s"))
+
+    try:
+        dados = esperar(consultar) if avisar and esperar is not None else consultar()
         resposta = _limpar(str(dados["message"]["content"]))
+    except Interrompido:
+        return PAREI
     except (OSError, ValueError, KeyError, TypeError):
         log.warning("Falha ao consultar o Ollama", exc_info=True)
         return FALHA
