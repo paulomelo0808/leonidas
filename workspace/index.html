@@ -54,6 +54,7 @@
         <button type="button" class="menu" data-menu="engenharia" onclick="switchSpace('engenharia')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><span>Notícias</span></button>
         <button type="button" class="menu" data-menu="musicas" onclick="switchSpace('musicas')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="18" r="3"/><path d="M10 18V5l9-2v12"/><circle cx="16" cy="15" r="3"/></svg><span>Música</span></button>
         <button type="button" class="menu" data-menu="comandos" onclick="switchSpace('comandos')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg><span>Comandos</span></button>
+        <button type="button" class="menu" data-menu="historico" onclick="switchSpace('historico'); leoHistorico.carregar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button>
         <button type="button" class="menu" data-menu="config" onclick="switchSpace('config'); globalThis.leoEnviar?.('config')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Configurações</span></button>
       </nav>
     </div>
@@ -96,6 +97,7 @@
   <script src="comandos-dados.js"></script>
   <script src="comandos.js"></script>
   <script src="configuracoes.js"></script>
+  <script src="historico.js"></script>
   <script src="app.js"></script>
   <script src="live.js"></script>
   <script src="spotify.js"></script>

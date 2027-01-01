@@ -165,3 +165,12 @@ main { flex: 1; }
 .config button { min-height: 40px; padding: 0 .8rem; border: 1px solid #E6DAB4; }
 .bolinha { display: inline-block; width: .6rem; height: .6rem; margin-right: .5rem; border-radius: 50%; background: #B4232F; }
 .bolinha.ok { background: #0F6B4F; }
+
+/* Histórico */
+#appRoot > section.historico { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; max-width: 760px; }
+.historico-busca { display: flex; gap: .5rem; }
+.historico-busca input { flex: 1; min-width: 0; }
+.historico button { min-height: 40px; padding: 0 .8rem; border: 1px solid #E6DAB4; border-radius: 8px; cursor: pointer; }
+.historico button[hidden] { display: none; }
+.historico-lista { display: flex; flex-direction: column; gap: .75rem; }
+.historico-lista li > * { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

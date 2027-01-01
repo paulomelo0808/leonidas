@@ -94,6 +94,9 @@
       if (m.tipo === 'painel') return mostrarDadosLeo(m);
       if (m.tipo === 'config') return mostrarConfig(m);
       if (m.tipo === 'ola') pedirConfig();
+      if (m.tipo === 'ola' && state.activeSpace === 'historico') leoHistorico.carregar();
+      if (m.tipo === 'conversas') return leoHistorico.receber(m);
+      if (m.tipo === 'erro' && m.codigo === 'historico') return leoHistorico.falhar(m.mensagem);
       if (m.tipo === 'transcricao') {
         anotar(m.id, m.texto);
         if (m.origem === 'web') campo.value = aviso.textContent = '';
@@ -113,6 +116,7 @@
       conexao = null;
       mostrarDadosLeo(null);
       mostrarConfig(null);
+      leoHistorico.limpar();
       if (recusado) return mostrar('recusado');
       mostrar('desconectado');
       // O LEO pode estar reiniciando: tenta de novo, cada vez mais espaçado.
