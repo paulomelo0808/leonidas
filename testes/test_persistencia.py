@@ -20,6 +20,10 @@ class TestAtivar(unittest.TestCase):
         self.addCleanup(historico.usar, None)
         self.addCleanup(armazens.usar, None)
 
+        from leonidas import perguntas
+        self.addCleanup(setattr, perguntas, "guardar", None)
+        self.addCleanup(setattr, perguntas, "lembrar", None)
+
         persistencia.ativar()
 
         self.assertEqual(despacho.processar("repita bom dia"), "bom dia")

@@ -38,6 +38,12 @@ INICIOS = ("o que", "quem", "qual", "quais", "como", "quando", "onde", "por que"
            "porque", "quanto", "quantos", "me explica", "me explique", "explica",
            "explique", "defina", "me diz", "existe", "para que")
 
+# Pedidos que só fazem sentido depois de outra pergunta.
+CONTINUACOES = ("me da", "me de", "de um", "da um", "e se", "e o", "e a", "e para",
+                "mais um", "mais detalhes", "fala mais", "resume", "resuma", "continua",
+                "continue", "nao entendi")
+
+lembrar = None    # a persistência devolve as últimas (pergunta, resposta)
 ao_pensar = None  # o assistente avisa em voz alta que vai demorar
 guardar = None    # a persistência grava pergunta e resposta
 esperar = None    # o assistente consulta o modelo sem parar de ouvir o "Ei Léo"
@@ -75,6 +81,23 @@ def parece_pergunta(texto: str) -> bool:
     return any(frase.startswith(inicio + " ") for inicio in INICIOS)
 
 
+def _anteriores() -> list[tuple[str, str]]:
+    if lembrar is None:
+        return []
+    try:
+        return lembrar()
+    except Exception:  # sem memória o Leo ainda responde
+        log.exception("Falha ao lembrar das perguntas anteriores")
+        return []
+
+
+def parece_continuacao(texto: str) -> bool:
+    """True se continua uma pergunta recente ("me dá um exemplo")."""
+    frase = normalizar(texto) + " "
+    return (any(frase.startswith(inicio + " ") for inicio in CONTINUACOES)
+            and bool(_anteriores()))
+
+
 def propor(texto: str):
     """O que fazer, por voz, com uma frase que nenhuma regra entendeu."""
     palavras = normalizar(sem_conectivo(texto)).split()
@@ -109,13 +132,18 @@ def _limpar(texto: str) -> str:
 def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
     if avisar and ao_pensar is not None:
         ao_pensar()
+    mensagens = [{"role": "system", "content": INSTRUCAO}]
+    for pergunta, anterior in _anteriores():
+        mensagens.append({"role": "user", "content": pergunta})
+        mensagens.append({"role": "assistant", "content": anterior})
+    mensagens.append({"role": "user", "content": texto})
+
     def consultar():
         return postar({
             "model": modelo(),
             "stream": False, "keep_alive": "10m",
             "options": {"temperature": 0.3, "num_predict": 200},
-            "messages": [{"role": "system", "content": INSTRUCAO},
-                         {"role": "user", "content": texto}],
+            "messages": mensagens,
         }, configuracao.atual().valor("conversa.timeout_s"))
 
     try:
