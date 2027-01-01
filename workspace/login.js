@@ -4,7 +4,8 @@
   tela.className = 'fixed inset-0 z-[100] bg-bgDeep flex flex-col items-center justify-center gap-4 p-6 text-center';
   tela.innerHTML = '<h1 class="font-serif text-3xl font-bold">Projeto Leônidas</h1><p class="text-sm text-textMuted">Carregando…</p><div></div>';
   document.body.appendChild(tela);
-  const [, , aviso, area] = tela.children;
+  const aviso = tela.querySelector('p');
+  const area = tela.querySelector('div');
   try {
     const r = await fetch('/api/sessao');
     const s = await r.json();
