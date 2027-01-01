@@ -10,6 +10,7 @@ import threading
 from http import HTTPStatus
 
 from leonidas import configuracao
+from leonidas.banco import conversas
 from leonidas.banco import perguntas as banco_perguntas
 from leonidas.interface import chave, comandos, config_site, mensagens, painel
 from leonidas.interface.estado import OCIOSO
@@ -46,13 +47,15 @@ def _colocar(fila: queue.Queue, item) -> None:
 
 class Servidor:
     def __init__(self, publicador, porta: int | None = None, origens=None,
-                 arquivo_token=None, preparar=comandos.preparar, coletar=painel.coletar):
+                 arquivo_token=None, preparar=comandos.preparar, coletar=painel.coletar,
+                 consultar=conversas.pagina):
         self._publicador = publicador
         self._porta = porta
         self._origens = tuple(origens or origens_permitidas())
         self._arquivo_token = arquivo_token
         self._preparar = preparar
         self._coletar = coletar
+        self._consultar = consultar
         self._um_comando = threading.Lock()
         self.falar = None  # o assistente entrega a voz, para o botão de teste
         self._token = ""
@@ -156,6 +159,8 @@ class Servidor:
 
         if mensagens.pede_painel(mensagem):
             return conexao.send(mensagens.montar("painel", **self._coletar()))
+        if (pedido := mensagens.conversas_pedidas(mensagem)) is not None:
+            return self._mandar_conversas(conexao, *pedido)
         if self._configurar(conexao, mensagem):
             return None
         frase = mensagens.comando_recebido(mensagem)
@@ -169,6 +174,18 @@ class Servidor:
             self._publicador.conversa(responder, origem="web")(frase)
         finally:
             self._um_comando.release()
+
+    def _mandar_conversas(self, conexao, termo: str, antes_de: int | None) -> None:
+        try:
+            pagina = self._consultar(termo, antes_de)
+        except Exception:
+            log.exception("Interface: falha ao consultar as conversas")
+            conexao.send(mensagens.montar(
+                "erro", codigo="historico", mensagem="Não consegui ler o histórico."))
+            return
+        # termo e antes_de voltam para o site saber a que busca a resposta pertence.
+        conexao.send(mensagens.montar(
+            "conversas", termo=termo, antes_de=antes_de, **pagina))
 
     def _configurar(self, conexao, mensagem) -> bool:
         aviso = None

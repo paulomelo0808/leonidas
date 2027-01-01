@@ -2,6 +2,7 @@
 import sqlite3
 import time
 
+from leonidas.banco import conexao
 from leonidas.texto import normalizar
 
 SEGUNDOS_POR_DIA = 86400
@@ -51,3 +52,17 @@ def podar(con: sqlite3.Connection, retencao_dias: int, agora: float | None = Non
             corte = momento - retencao_dias * SEGUNDOS_POR_DIA
             cursor = con.execute("DELETE FROM conversas WHERE momento < ?", (corte,))
     return cursor.rowcount
+
+
+def pagina(termo: str = "", antes_de: int | None = None, limite: int = 20,
+           caminho=None) -> dict:
+    """Uma página para a interface: os itens e se ainda há conversas mais antigas."""
+    con = conexao.abrir(caminho)  # uma conexão por pedido: vale em qualquer fio
+    try:
+        # Pede uma a mais só para saber se existe próxima página.
+        limite = max(1, min(limite, PAGINA_MAXIMA - 1))
+        linhas = listar(con, termo, antes_de, limite + 1)
+    finally:
+        con.close()
+    return {"itens": [dict(linha) for linha in linhas[:limite]],
+            "mais": len(linhas) > limite}

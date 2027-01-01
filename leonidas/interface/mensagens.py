@@ -43,3 +43,20 @@ def comando_recebido(texto) -> str | None:
         return None
     frase = frase.strip()
     return frase if 0 < len(frase) <= COMANDO_MAXIMO else None
+
+
+TERMO_MAXIMO = 100
+
+
+def conversas_pedidas(texto) -> tuple[str, int | None] | None:
+    """(termo, antes_de) de uma mensagem `conversas` bem formada, ou None."""
+    dados = _ler(texto, "conversas")
+    if not dados:
+        return None
+    termo, antes_de = dados.get("termo", ""), dados.get("antes_de")
+    if not isinstance(termo, str) or len(termo) > TERMO_MAXIMO:
+        return None
+    # type() e não isinstance(): True também é int.
+    if antes_de is not None and (type(antes_de) is not int or not 0 < antes_de < 2**63):
+        return None
+    return termo, antes_de
