@@ -54,6 +54,7 @@ def main() -> None:
         display.estado("pensando")
 
     perguntas.ao_pensar = avisar_que_vai_pensar
+    interface.falar = lambda texto: falador.falar(texto)
     display.estado("pensando")  # enquanto carrega voz, Whisper e wake word
     repouso = Repouso(display, temperatura_do_clima)
     repouso.iniciar()

@@ -1024,6 +1024,7 @@ function render() {
   else if (state.activeSpace === 'engenharia') root.innerHTML = renderEngenharia();
   else if (state.activeSpace === 'geo') root.innerHTML = renderGeo();
   else if (state.activeSpace === 'comandos') root.innerHTML = renderComandos();
+  else if (state.activeSpace === 'config') root.innerHTML = renderConfig();
   else root.innerHTML = renderMusicas();
 }
 

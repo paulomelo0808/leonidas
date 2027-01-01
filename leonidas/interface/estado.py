@@ -59,6 +59,10 @@ class Publicador:
         with self._trava:
             return [dict(item) for item in self._historico]
 
+    def esquecer(self) -> None:
+        with self._trava:
+            self._historico.clear()
+
     def publicar(self, estado: str) -> None:
         with self._trava:
             if estado == self._estado:

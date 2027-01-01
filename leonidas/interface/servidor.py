@@ -10,7 +10,8 @@ import threading
 from http import HTTPStatus
 
 from leonidas import configuracao
-from leonidas.interface import chave, comandos, mensagens, painel
+from leonidas.banco import perguntas as banco_perguntas
+from leonidas.interface import chave, comandos, config_site, mensagens, painel
 from leonidas.interface.estado import OCIOSO
 
 log = logging.getLogger(__name__)
@@ -53,6 +54,7 @@ class Servidor:
         self._preparar = preparar
         self._coletar = coletar
         self._um_comando = threading.Lock()
+        self.falar = None  # o assistente entrega a voz, para o botão de teste
         self._token = ""
         self._servidor = None
         self._conexoes = set()
@@ -154,6 +156,8 @@ class Servidor:
 
         if mensagens.pede_painel(mensagem):
             return conexao.send(mensagens.montar("painel", **self._coletar()))
+        if self._configurar(conexao, mensagem):
+            return None
         frase = mensagens.comando_recebido(mensagem)
         responder = None if frase is None else self._preparar(frase)
         if responder is None:
@@ -165,6 +169,31 @@ class Servidor:
             self._publicador.conversa(responder, origem="web")(frase)
         finally:
             self._um_comando.release()
+
+    def _configurar(self, conexao, mensagem) -> bool:
+        aviso = None
+        if mensagens.ler(mensagem, "config"):
+            aviso = ""
+        elif dados := mensagens.ler(mensagem, "ajustar"):
+            aviso = config_site.ajustar(dados.get("chave"), dados.get("valor"))
+        elif dados := mensagens.ler(mensagem, "modelo"):
+            aviso = config_site.escolher_modelo(dados.get("nome"))
+        elif dados := mensagens.ler(mensagem, "cidade"):
+            aviso = config_site.escolher_cidade(dados.get("nome"))
+        elif mensagens.ler(mensagem, "apagar_historico").get("confirmar") is True:
+            banco_perguntas.apagar_historico()
+            self._publicador.esquecer()
+            aviso = "Histórico apagado."
+        elif mensagens.ler(mensagem, "testar_voz"):
+            if self.falar is None or self._publicador.estado != OCIOSO:
+                aviso = "O Leo está ocupado."
+            else:
+                self.falar("Esta é a minha velocidade de fala.")
+                aviso = "Teste falado."
+        if aviso is None:
+            return False
+        conexao.send(mensagens.montar("config", aviso=aviso, **config_site.ler()))
+        return True
 
     def _enviar(self, conexao, fila: queue.Queue) -> None:
         from websockets.exceptions import ConnectionClosed

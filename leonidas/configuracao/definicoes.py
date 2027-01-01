@@ -78,3 +78,8 @@ registrar(Opcao(
     chave="conversa.timeout_s", padrao=90, minimo=5, maximo=300, passo=5,
     descricao="Segundos esperando o Ollama responder uma pergunta livre.",
 ))
+
+registrar(Opcao(
+    chave="conversa.perguntar", padrao=1, minimo=0, maximo=1, passo=1,
+    descricao="1 pergunta antes de consultar o Ollama; 0 consulta direto.",
+))

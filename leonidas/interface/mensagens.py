@@ -28,6 +28,10 @@ def token_recebido(texto) -> str | None:
     return token if isinstance(token, str) else None
 
 
+def ler(texto, tipo: str) -> dict:
+    return _ler(texto, tipo)
+
+
 def pede_painel(texto) -> bool:
     return bool(_ler(texto, "painel"))
 

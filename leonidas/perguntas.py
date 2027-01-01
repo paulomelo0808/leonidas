@@ -8,6 +8,7 @@ import logging
 import os
 import re
 import urllib.request
+from pathlib import Path
 
 from leonidas import configuracao
 from leonidas.confirmacao import Confirmacao
@@ -40,6 +41,29 @@ ao_pensar = None  # o assistente avisa em voz alta que vai demorar
 guardar = None    # a persistência grava pergunta e resposta
 
 
+def _arquivo(nome: str) -> Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+    return Path(base) / "leonidas" / f"{nome}.txt"
+
+
+def ler_ajuste(nome: str) -> str:
+    """Ajustes de texto (modelo, cidade): o registro de configurações só tem números."""
+    try:
+        return _arquivo(nome).read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def gravar_ajuste(nome: str, valor: str) -> None:
+    arquivo = _arquivo(nome)
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    arquivo.write_text(valor + "\n", encoding="utf-8")
+
+
+def modelo() -> str:
+    return os.environ.get("LEONIDAS_OLLAMA_MODELO") or ler_ajuste("modelo") or MODELO_PADRAO
+
+
 def parece_pergunta(texto: str) -> bool:
     frase = normalizar(texto) + " "
     return any(frase.startswith(inicio + " ") for inicio in INICIOS)
@@ -52,6 +76,8 @@ def propor(texto: str):
         return "Não entendi."  # a voz erra palavras soltas
     if palavras[0] in VERBOS:
         return DETALHE
+    if not configuracao.atual().valor("conversa.perguntar"):
+        return responder(texto, avisar=True)
     return Confirmacao(PERGUNTA, lambda: responder(texto, avisar=True), ACEITA)
 
 
@@ -79,7 +105,7 @@ def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
         ao_pensar()
     try:
         dados = postar({
-            "model": os.environ.get("LEONIDAS_OLLAMA_MODELO", MODELO_PADRAO),
+            "model": modelo(),
             "stream": False, "keep_alive": "10m",
             "options": {"temperature": 0.3, "num_predict": 200},
             "messages": [{"role": "system", "content": INSTRUCAO},

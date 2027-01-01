@@ -18,6 +18,14 @@
   const formulario = painel.querySelector('.leo-form');
   const campo = formulario.querySelector('input');
   const itens = new Map(); // id -> linha da conversa
+  // A aba Configurações fala com o LEO por aqui.
+  globalThis.leoEnviar = (tipo, campos = {}) => {
+    if (conexao?.readyState !== WebSocket.OPEN) return false;
+    conexao.send(JSON.stringify({ v: 1, tipo, ...campos }));
+    return true;
+  };
+  const pedirConfig = () => globalThis.leoEnviar('config');
+
   // Clima e computador: pede ao conectar e de tempos em tempos, com a aba visível.
   function pedirPainel() {
     if (conexao?.readyState === WebSocket.OPEN && !globalThis.document.hidden) {
@@ -84,6 +92,8 @@
       if (m.tipo === 'ola' && Array.isArray(m.historico)) recomecar(m.historico);
       if (m.tipo === 'ola') pedirPainel();
       if (m.tipo === 'painel') return mostrarDadosLeo(m);
+      if (m.tipo === 'config') return mostrarConfig(m);
+      if (m.tipo === 'ola') pedirConfig();
       if (m.tipo === 'transcricao') {
         anotar(m.id, m.texto);
         if (m.origem === 'web') campo.value = aviso.textContent = '';
@@ -102,6 +112,7 @@
     ws.onclose = () => {
       conexao = null;
       mostrarDadosLeo(null);
+      mostrarConfig(null);
       if (recusado) return mostrar('recusado');
       mostrar('desconectado');
       // O LEO pode estar reiniciando: tenta de novo, cada vez mais espaçado.

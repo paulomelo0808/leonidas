@@ -1,3 +1,4 @@
 # Tempo máximo, em segundos, esperando a resposta de uma pergunta livre.
 [conversa]
 timeout_s = 90
+perguntar = 1
