@@ -16,7 +16,7 @@ from leonidas.interface.estado import OCIOSO
 log = logging.getLogger(__name__)
 
 ENDERECO = "127.0.0.1"  # fixo de propósito: a interface nunca fica exposta na rede
-ORIGENS_PADRAO = ("https://boletimdiario.vercel.app",)
+ORIGENS_PADRAO = ("https://projeto-leonidas.vercel.app",)
 PRAZO_AUTENTICAR_S = 5.0
 TAMANHO_MAXIMO = 4096
 FILA_MAXIMA = 32
