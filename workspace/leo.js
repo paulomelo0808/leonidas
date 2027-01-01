@@ -96,6 +96,7 @@
       if (m.tipo === 'ola') pedirConfig();
       if (m.tipo === 'ola' && state.activeSpace === 'historico') leoHistorico.carregar();
       if (m.tipo === 'conversas') return leoHistorico.receber(m);
+      if (m.tipo === 'conversa_apagada') return leoHistorico.apagada(m.id);
       if (m.tipo === 'erro' && m.codigo === 'historico') return leoHistorico.falhar(m.mensagem);
       if (m.tipo === 'transcricao') {
         anotar(m.id, m.texto);

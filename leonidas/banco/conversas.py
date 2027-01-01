@@ -6,6 +6,7 @@ from leonidas.banco import conexao
 from leonidas.texto import normalizar
 
 SEGUNDOS_POR_DIA = 86400
+MESMO_TURNO_S = 5.0  # o comando e a pergunta são gravados junto com a conversa
 PAGINA_MAXIMA = 50
 
 
@@ -38,8 +39,18 @@ def listar(con: sqlite3.Connection, termo: str = "", antes_de: int | None = None
 
 def apagar(con: sqlite3.Connection, numero: int) -> bool:
     with con:
-        cursor = con.execute("DELETE FROM conversas WHERE id = ?", (numero,))
-    return cursor.rowcount == 1
+        linha = con.execute(
+            "SELECT momento, pedido, resposta FROM conversas WHERE id = ?", (numero,)).fetchone()
+        if linha is None:
+            return False
+        momento, pedido, resposta = linha
+        con.execute("DELETE FROM conversas WHERE id = ?", (numero,))
+        # A mesma fala também fica no registro de comandos e no de perguntas.
+        con.execute("DELETE FROM eventos WHERE ouvido = ? AND abs(momento - ?) <= ?",
+                    (pedido, momento, MESMO_TURNO_S))
+        con.execute("DELETE FROM perguntas WHERE resposta = ? AND abs(momento - ?) <= ?",
+                    (resposta, momento, MESMO_TURNO_S))
+    return True
 
 
 def podar(con: sqlite3.Connection, retencao_dias: int, agora: float | None = None) -> int:
@@ -66,3 +77,11 @@ def pagina(termo: str = "", antes_de: int | None = None, limite: int = 20,
         con.close()
     return {"itens": [dict(linha) for linha in linhas[:limite]],
             "mais": len(linhas) > limite}
+
+
+def apagar_uma(numero: int, caminho=None) -> bool:
+    con = conexao.abrir(caminho)
+    try:
+        return apagar(con, numero)
+    finally:
+        con.close()

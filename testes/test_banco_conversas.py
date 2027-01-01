@@ -56,3 +56,16 @@ class TestConversas(unittest.TestCase):
         self.guardar("um")
         perguntas.apagar_historico(self.arquivo)
         self.assertEqual(self.pedidos(), [])
+
+    def test_apagar_leva_o_comando_e_a_pergunta_do_mesmo_turno(self):
+        numero = self.guardar("o que é api", "Uma interface.", agora=100.0)
+        with self.con:
+            for momento in (99.0, 500.0):
+                self.con.execute("INSERT INTO eventos (momento, ouvido, sucesso) "
+                                 "VALUES (?, 'o que é api', 1)", (momento,))
+                self.con.execute("INSERT INTO perguntas (momento, pergunta, resposta) "
+                                 "VALUES (?, 'o que é api', 'Uma interface.')", (momento,))
+        conversas.apagar(self.con, numero)
+        for tabela in ("eventos", "perguntas"):
+            momentos = [r[0] for r in self.con.execute(f"SELECT momento FROM {tabela}")]
+            self.assertEqual(momentos, [500.0], tabela)

@@ -53,10 +53,20 @@
   function item(conversa) {
     const li = criar('li', 'cartao');
     const quando = new Date(conversa.momento * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    li.dataset.id = conversa.id;
+    const apagar = criar('button', 'historico-apagar', 'Apagar');
+    apagar.type = 'button';
+    apagar.onclick = () => {
+      if (!globalThis.confirm('Apagar esta conversa?')) return;
+      if (!globalThis.leoEnviar?.('apagar_conversa', { id: conversa.id, confirmar: true })) {
+        situacao.textContent = 'LEO desconectado.';
+      }
+    };
     li.append(
       criar('small', 'vazio', `${quando} · ${conversa.origem === 'web' ? 'site' : 'voz'}`),
       criar('strong', '', conversa.pedido),
-      criar('p', '', conversa.resposta)
+      criar('p', '', conversa.resposta),
+      apagar
     );
     return li;
   }
@@ -74,6 +84,13 @@
     situacao.textContent = lista.children.length ? '' : 'Nenhuma conversa encontrada.';
   }
 
+  function apagada(id) {
+    if (!tela) return;
+    [...lista.children].find(li => li.dataset.id === String(id))?.remove();
+    // "Carregar mais" continua de onde parou: o id apagado ainda serve de marco.
+    if (!lista.children.length) carregar();
+  }
+
   function falhar(mensagem) {
     if (!tela) return;
     mais.disabled = false;
@@ -88,5 +105,5 @@
     situacao.textContent = 'LEO desconectado.';
   }
 
-  globalThis.leoHistorico = { montar, carregar, receber, falhar, limpar };
+  globalThis.leoHistorico = { montar, carregar, receber, apagada, falhar, limpar };
 })();

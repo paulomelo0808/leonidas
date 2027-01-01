@@ -35,7 +35,8 @@ class TestConsultaPeloServidor(unittest.TestCase):
         self.token = chave.obter(arquivo)
         self.servidor = servidor.Servidor(
             Publicador(), porta=0, origens=(ORIGEM,), arquivo_token=arquivo,
-            consultar=lambda termo, antes: conversas.pagina(termo, antes, caminho=banco))
+            consultar=lambda termo, antes: conversas.pagina(termo, antes, caminho=banco),
+            apagar=lambda numero: conversas.apagar_uma(numero, caminho=banco))
         self.assertTrue(self.servidor.iniciar())
         self.addCleanup(self.servidor.parar)
 
@@ -54,3 +55,20 @@ class TestConsultaPeloServidor(unittest.TestCase):
         self.assertEqual((len(primeira["itens"]), primeira["mais"]), (20, True))
         self.assertEqual((len(segunda["itens"]), segunda["mais"]), (5, False))
         self.assertEqual([i["pedido"] for i in busca["itens"]], ["pedido 7"])
+
+    def test_apaga_uma_so_com_confirmacao(self):
+        with connect(f"ws://127.0.0.1:{self.servidor.porta}", origin=ORIGEM,
+                     open_timeout=3, close_timeout=1) as conexao:
+            conexao.send(mensagens.montar("autenticar", token=self.token))
+            conexao.recv(timeout=3)
+            numero = self.pedir(conexao)["itens"][0]["id"]
+            conexao.send(mensagens.montar("apagar_conversa", id=numero, confirmar=True))
+            aviso = json.loads(conexao.recv(timeout=3))
+            restante = self.pedir(conexao)["itens"]
+        self.assertEqual((aviso["tipo"], aviso["id"]), ("conversa_apagada", numero))
+        self.assertNotIn(numero, [i["id"] for i in restante])
+
+    def test_ignora_pedido_sem_confirmacao(self):
+        ler = mensagens.conversa_a_apagar
+        for campos in ({"id": 1}, {"id": True, "confirmar": True}, {"id": "1", "confirmar": True}):
+            self.assertIsNone(ler(mensagens.montar("apagar_conversa", **campos)), campos)

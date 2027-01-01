@@ -48,7 +48,7 @@ def _colocar(fila: queue.Queue, item) -> None:
 class Servidor:
     def __init__(self, publicador, porta: int | None = None, origens=None,
                  arquivo_token=None, preparar=comandos.preparar, coletar=painel.coletar,
-                 consultar=conversas.pagina):
+                 consultar=conversas.pagina, apagar=conversas.apagar_uma):
         self._publicador = publicador
         self._porta = porta
         self._origens = tuple(origens or origens_permitidas())
@@ -56,6 +56,7 @@ class Servidor:
         self._preparar = preparar
         self._coletar = coletar
         self._consultar = consultar
+        self._apagar = apagar
         self._um_comando = threading.Lock()
         self.falar = None  # o assistente entrega a voz, para o botão de teste
         self._token = ""
@@ -161,6 +162,8 @@ class Servidor:
             return conexao.send(mensagens.montar("painel", **self._coletar()))
         if (pedido := mensagens.conversas_pedidas(mensagem)) is not None:
             return self._mandar_conversas(conexao, *pedido)
+        if (numero := mensagens.conversa_a_apagar(mensagem)) is not None:
+            return self._apagar_conversa(conexao, numero)
         if self._configurar(conexao, mensagem):
             return None
         frase = mensagens.comando_recebido(mensagem)
@@ -186,6 +189,17 @@ class Servidor:
         # termo e antes_de voltam para o site saber a que busca a resposta pertence.
         conexao.send(mensagens.montar(
             "conversas", termo=termo, antes_de=antes_de, **pagina))
+
+    def _apagar_conversa(self, conexao, numero: int) -> None:
+        try:
+            self._apagar(numero)
+        except Exception:
+            log.exception("Interface: falha ao apagar uma conversa")
+            conexao.send(mensagens.montar(
+                "erro", codigo="historico", mensagem="Não consegui apagar a conversa."))
+            return
+        # Se já não existia, o resultado para o site é o mesmo: sai da tela.
+        conexao.send(mensagens.montar("conversa_apagada", id=numero))
 
     def _configurar(self, conexao, mensagem) -> bool:
         aviso = None

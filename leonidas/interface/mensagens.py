@@ -60,3 +60,12 @@ def conversas_pedidas(texto) -> tuple[str, int | None] | None:
     if antes_de is not None and (type(antes_de) is not int or not 0 < antes_de < 2**63):
         return None
     return termo, antes_de
+
+
+def conversa_a_apagar(texto) -> int | None:
+    """O id de uma mensagem `apagar_conversa` confirmada, ou None."""
+    dados = _ler(texto, "apagar_conversa")
+    numero = dados.get("id")
+    if dados.get("confirmar") is not True or type(numero) is not int:
+        return None
+    return numero if 0 < numero < 2**63 else None
