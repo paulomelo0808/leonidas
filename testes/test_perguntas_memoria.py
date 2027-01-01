@@ -36,6 +36,11 @@ class TestMemoria(unittest.TestCase):
         self.assertEqual(enviado[-1][1],
                          perguntas.PEDIDO_EXEMPLO.format(pedido="Me dá um exemplo."))
 
+    def test_exemplo_com_detalhe_vai_como_foi_dito(self):
+        self.usar([("o que é uma api", "Uma interface.")])
+        pedido = "me dá o exemplo de uma api em Python"
+        self.assertEqual(self.perguntar(pedido)[-1][1], pedido)
+
     def test_continuacao_so_com_conversa_recente(self):
         self.usar([])
         self.assertFalse(perguntas.parece_continuacao("me dá um exemplo"))

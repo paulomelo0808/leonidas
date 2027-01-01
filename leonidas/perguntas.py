@@ -47,6 +47,9 @@ CONTINUACOES = ("me da", "me de", "de um", "da um", "e se", "e o", "e a", "e par
 PEDIDO_EXEMPLO = ("{pedido} Conte uma situação concreta do dia a dia, citando um aplicativo "
                   "ou objeto conhecido. Não repita a definição.")
 
+# Só o pedido solto é reescrito; "um exemplo em Python" vai como foi dito.
+SO_EXEMPLO = frozenset("me da de dá um outro mais o exemplo".split())
+
 lembrar = None    # a persistência devolve as últimas (pergunta, resposta)
 ao_pensar = None  # o assistente avisa em voz alta que vai demorar
 guardar = None    # a persistência grava pergunta e resposta
@@ -105,7 +108,8 @@ def parece_continuacao(texto: str) -> bool:
 def _montar(texto: str, trocas: list[tuple[str, str]]) -> list[dict]:
     pedido = texto
     frase = normalizar(texto)
-    if "exemplo" in frase.split() and frase.startswith(CONTINUACOES) and trocas:
+    palavras = set(frase.split())
+    if "exemplo" in palavras and palavras <= SO_EXEMPLO and trocas:
         # Só a pergunta que abriu o assunto: exemplos anteriores ruins seriam copiados.
         assunto = [t for t in trocas if "exemplo" not in normalizar(t[0]).split()]
         trocas = assunto[-1:] or trocas
