@@ -5,7 +5,7 @@ from leonidas.banco import perguntas as banco_perguntas
 
 
 MEMORIA_S = 10 * 60   # depois disso é outro assunto
-MEMORIA_TROCAS = 3    # pouco, para o modelo pequeno não se perder
+MEMORIA_TROCAS = 5    # pouco, para o modelo pequeno não se perder
 
 
 def _dias() -> int:

@@ -43,6 +43,10 @@ CONTINUACOES = ("me da", "me de", "de um", "da um", "e se", "e o", "e a", "e par
                 "mais um", "mais detalhes", "fala mais", "resume", "resuma", "continua",
                 "continue", "nao entendi")
 
+# O modelo pequeno tende a repetir a definição: o pedido de exemplo vai explicado.
+PEDIDO_EXEMPLO = ("{pedido} Conte uma situação concreta do dia a dia, citando um aplicativo "
+                  "ou objeto conhecido. Não repita a definição.")
+
 lembrar = None    # a persistência devolve as últimas (pergunta, resposta)
 ao_pensar = None  # o assistente avisa em voz alta que vai demorar
 guardar = None    # a persistência grava pergunta e resposta
@@ -98,6 +102,22 @@ def parece_continuacao(texto: str) -> bool:
             and bool(_anteriores()))
 
 
+def _montar(texto: str, trocas: list[tuple[str, str]]) -> list[dict]:
+    pedido = texto
+    frase = normalizar(texto)
+    if "exemplo" in frase.split() and frase.startswith(CONTINUACOES) and trocas:
+        # Só a pergunta que abriu o assunto: exemplos anteriores ruins seriam copiados.
+        assunto = [t for t in trocas if "exemplo" not in normalizar(t[0]).split()]
+        trocas = assunto[-1:] or trocas
+        pedido = PEDIDO_EXEMPLO.format(pedido=texto.strip())
+    mensagens = [{"role": "system", "content": INSTRUCAO}]
+    for pergunta, anterior in trocas:
+        mensagens.append({"role": "user", "content": pergunta})
+        mensagens.append({"role": "assistant", "content": anterior})
+    mensagens.append({"role": "user", "content": pedido})
+    return mensagens
+
+
 def propor(texto: str):
     """O que fazer, por voz, com uma frase que nenhuma regra entendeu."""
     palavras = normalizar(sem_conectivo(texto)).split()
@@ -132,11 +152,7 @@ def _limpar(texto: str) -> str:
 def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
     if avisar and ao_pensar is not None:
         ao_pensar()
-    mensagens = [{"role": "system", "content": INSTRUCAO}]
-    for pergunta, anterior in _anteriores():
-        mensagens.append({"role": "user", "content": pergunta})
-        mensagens.append({"role": "assistant", "content": anterior})
-    mensagens.append({"role": "user", "content": texto})
+    mensagens = _montar(texto, _anteriores())
 
     def consultar():
         return postar({

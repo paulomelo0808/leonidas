@@ -24,9 +24,17 @@ class TestMemoria(unittest.TestCase):
 
     def test_manda_as_trocas_anteriores(self):
         self.usar([("o que é uma api", "Uma interface.")])
-        self.assertEqual(self.perguntar("me dá um exemplo"), [
+        self.assertEqual(self.perguntar("fala mais"), [
             ("user", "o que é uma api"), ("assistant", "Uma interface."),
-            ("user", "me dá um exemplo")])
+            ("user", "fala mais")])
+
+    def test_exemplo_vai_explicado_e_sem_os_exemplos_anteriores(self):
+        self.usar([("o que é uma api", "Uma interface."),
+                   ("me dá um exemplo", "Uma interface.")])
+        enviado = self.perguntar("Me dá um exemplo.")
+        self.assertEqual([c for _, c in enviado[:-1]], ["o que é uma api", "Uma interface."])
+        self.assertEqual(enviado[-1][1],
+                         perguntas.PEDIDO_EXEMPLO.format(pedido="Me dá um exemplo."))
 
     def test_continuacao_so_com_conversa_recente(self):
         self.usar([])
