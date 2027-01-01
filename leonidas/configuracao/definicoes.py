@@ -34,6 +34,10 @@ registrar(Opcao(
     descricao="Segundos de áudio descartados depois da fala do Leo, para ele não ouvir a própria voz.",
 ))
 registrar(Opcao(
+    chave="voz.guardar_audios_dias", padrao=3, minimo=0, maximo=30, passo=1,
+    descricao="Dias que o áudio de cada comando fica guardado neste computador para conferir a transcrição (0 desliga).",
+))
+registrar(Opcao(
     chave="sessao.validade_caderno_s", padrao=1800, minimo=60, maximo=86400, passo=60,
     descricao="Segundos que o último projeto citado numa anotação continua valendo.",
 ))

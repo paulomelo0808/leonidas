@@ -24,6 +24,7 @@ def main() -> None:
     from leonidas import configuracao, despacho
     from leonidas import persistencia
     from leonidas.voz import microfone
+    from leonidas.voz import amostras
     from leonidas.voz.acordar import aguardar_ativacao, criar_predizer, esvaziar
     from leonidas.voz.calibracao import calibrar
     from leonidas.voz.detector import ParametrosFala
@@ -111,15 +112,17 @@ def main() -> None:
                 _pular(blocos, configuracao.atual().valor("voz.guarda_s"))
                 return gravar_frase(blocos, parametros)
 
+            def transcrever(pcm):
+                texto = transcritor.transcrever(pcm, dica)
+                amostras.guardar(pcm, texto)
+                return texto
+
             falador.falar("Pronto.")
             print("Pronto. Diga 'Ei Léo' (Ctrl+C para sair).")
             rodar_com_ativacao(
                 com_estado(display, "neutro", aguardar),
                 com_estado(display, "ouvindo", ouvir),
-                com_estado(
-                    display, "pensando",
-                    lambda pcm: transcritor.transcrever(pcm, dica),
-                ),
+                com_estado(display, "pensando", transcrever),
                 publicador.conversa(com_conversa(
                     display,
                     lambda texto: despacho.processar(texto, por_voz=True),

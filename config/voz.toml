@@ -4,3 +4,6 @@ limiar_minimo = 300
 wake_limiar = 0.70
 espera_comando_s = 8.0
 guarda_s = 0.2
+
+# Dias que o áudio de cada comando fica guardado neste computador (0 desliga).
+guardar_audios_dias = 3
