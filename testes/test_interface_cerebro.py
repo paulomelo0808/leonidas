@@ -37,3 +37,9 @@ class CerebroTeste(unittest.TestCase):
         self.assertEqual(
             cerebro.ligacoes("Inbox.md", self.raiz)[1], ["10-Projetos/Visão.md"])
         self.assertEqual(cerebro.ligacoes("Passos.md", self.raiz)[1], [])
+
+    def test_grafo_sem_repetir_ligacao(self):
+        (self.raiz / "Inbox.md").write_text("[[Visão]] [[Inbox]]", encoding="utf-8")
+        (self.raiz / "10-Projetos" / "Visão.md").write_text("[[Inbox]]", encoding="utf-8")
+        self.assertEqual(
+            cerebro.grafo(self.raiz), (["10-Projetos/Visão.md", "Inbox.md"], [[0, 1]]))

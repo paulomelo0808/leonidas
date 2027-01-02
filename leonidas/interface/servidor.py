@@ -209,10 +209,14 @@ class Servidor:
     def _cerebro(self, conexao, mensagem) -> bool:
         lista = mensagens.ler(mensagem, "notas")
         nota = mensagens.ler(mensagem, "nota")
-        if not lista and not nota:
+        grafo = mensagens.ler(mensagem, "grafo")
+        if not lista and not nota and not grafo:
             return False
         try:
-            if lista:
+            if grafo:
+                nomes, pares = cerebro.grafo()
+                conexao.send(mensagens.montar("grafo", notas=nomes, pares=pares))
+            elif lista:
                 termo = lista.get("termo", "")
                 if isinstance(termo, str):
                     conexao.send(mensagens.montar(

@@ -68,3 +68,17 @@ def ligacoes(nome: str, raiz=None) -> tuple[dict, list[str]]:
         and any(_resolver(a, outra, indice) == nome for a in _alvos(notas.corpo(caminho)))
     )
     return saidas, citada_por
+
+
+def grafo(raiz=None) -> tuple[list[str], list[list[int]]]:
+    """(notas, pares de posições ligadas), sem direção, sem repetição e sem laço."""
+    indice = _indice(raiz)
+    nomes = sorted(indice)
+    posicao = {nome: i for i, nome in enumerate(nomes)}
+    pares = set()
+    for nome in nomes:
+        for alvo in _alvos(notas.corpo(indice[nome])):
+            destino = _resolver(alvo, nome, indice)
+            if destino and destino != nome:
+                pares.add(tuple(sorted((posicao[nome], posicao[destino]))))
+    return nomes, [list(p) for p in sorted(pares)]

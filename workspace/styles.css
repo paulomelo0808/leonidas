@@ -193,3 +193,9 @@ main { flex: 1; }
 .cerebro .cerebro-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: #8A5A00; text-decoration: underline; text-align: left; font: inherit; }
 .cerebro-falta { opacity: .6; text-decoration: underline dashed; }
 .cerebro-volta { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #E6DAB4; }
+.cerebro-grafo svg { display: block; width: 100%; height: 60vh; }
+.cerebro-grafo[hidden] { display: none; }
+.cerebro-grafo line { stroke: #D9C88A; }
+.cerebro-grafo g { cursor: pointer; }
+.cerebro-grafo text { font-size: 12px; text-anchor: middle; fill: #241C08; }
+.cerebro-grafo g[aria-current="true"] circle { stroke: #241C08; stroke-width: 4; }

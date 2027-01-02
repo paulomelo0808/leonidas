@@ -2,7 +2,7 @@
 (() => {
   const doc = globalThis.document;
   let tela, busca, situacao, lista, leitor, espera;
-  let termo = '', aberta = null;
+  let termo = '', aberta = null, botaoGrafo, quadro;
 
   function criar(nome, classe, texto) {
     const e = doc.createElement(nome);
@@ -26,7 +26,16 @@
     leitor = criar('article', 'cartao cerebro-nota', 'Escolha uma nota.');
     const colunas = criar('div', 'cerebro-colunas');
     colunas.append(lista, leitor);
-    tela.append(criar('h1', '', 'Cérebro'), busca, situacao, colunas);
+    botaoGrafo = criar('button', '', 'Mostrar grafo');
+    botaoGrafo.type = 'button';
+    botaoGrafo.onclick = () => {
+      quadro.hidden = !quadro.hidden;
+      botaoGrafo.textContent = quadro.hidden ? 'Mostrar grafo' : 'Esconder grafo';
+      if (!quadro.hidden) pedirGrafo();
+    };
+    quadro = criar('div', 'cartao cerebro-grafo');
+    quadro.hidden = true;
+    tela.append(criar('h1', '', 'Cérebro'), busca, botaoGrafo, situacao, quadro, colunas);
     return tela;
   }
 
@@ -36,6 +45,7 @@
     const enviado = globalThis.leoEnviar?.('notas', { termo });
     situacao.textContent = enviado ? 'Carregando…' : 'Conecte o LEO pelo balão para ver as notas.';
     if (enviado && aberta) globalThis.leoEnviar('nota', { nome: aberta });
+    if (enviado && !quadro.hidden) pedirGrafo();
   }
 
   function abrir(nome) {
@@ -44,7 +54,80 @@
     if (!globalThis.leoEnviar?.('nota', { nome })) situacao.textContent = 'LEO desconectado.';
   }
 
+  function pedirGrafo() {
+    if (!globalThis.leoEnviar?.('grafo')) quadro.textContent = 'LEO desconectado.';
+  }
+
+  function svg(nome, atributos) {
+    const e = doc.createElementNS('http://www.w3.org/2000/svg', nome);
+    for (const [chave, valor] of Object.entries(atributos)) e.setAttribute(chave, valor);
+    return e;
+  }
+
+  // Notas se repelem, ligações puxam e o centro segura. Posições iniciais fixas: o desenho não muda à toa.
+  function distribuir(total, pares) {
+    const pontos = Array.from({ length: total }, (_, i) => ({
+      x: Math.cos(i * 2.4) * 12 * Math.sqrt(i + 1), y: Math.sin(i * 2.4) * 12 * Math.sqrt(i + 1) }));
+    for (let passo = 0; passo < 300; passo++) {
+      const forca = pontos.map(p => ({ x: -p.x * 0.02, y: -p.y * 0.02 }));
+      for (let i = 0; i < total; i++) {
+        for (let j = i + 1; j < total; j++) {
+          const dx = pontos[i].x - pontos[j].x, dy = pontos[i].y - pontos[j].y;
+          const f = 2500 / Math.max(dx * dx + dy * dy, 25);
+          forca[i].x += dx * f; forca[i].y += dy * f;
+          forca[j].x -= dx * f; forca[j].y -= dy * f;
+        }
+      }
+      for (const [a, b] of pares) {
+        const dx = (pontos[b].x - pontos[a].x) * 0.03, dy = (pontos[b].y - pontos[a].y) * 0.03;
+        forca[a].x += dx; forca[a].y += dy;
+        forca[b].x -= dx; forca[b].y -= dy;
+      }
+      const limite = 20 * (1 - passo / 300) + 0.5;
+      pontos.forEach((p, i) => {
+        const tamanho = Math.hypot(forca[i].x, forca[i].y) || 1;
+        const anda = Math.min(tamanho, limite) / tamanho;
+        p.x += forca[i].x * anda; p.y += forca[i].y * anda;
+      });
+    }
+    return pontos;
+  }
+
+  function receberGrafo(m) {
+    if (!tela || quadro.hidden) return;
+    quadro.textContent = '';
+    if (!m.notas.length) { quadro.textContent = 'Nenhuma nota.'; return; }
+    const pontos = distribuir(m.notas.length, m.pares);
+    const xs = pontos.map(p => p.x), ys = pontos.map(p => p.y);
+    const x = Math.min(...xs) - 80, y = Math.min(...ys) - 30;
+    const desenho = svg('svg', { viewBox: `${x} ${y} ${Math.max(...xs) - x + 80} ${Math.max(...ys) - y + 40}` });
+    for (const [a, b] of m.pares) {
+      desenho.append(svg('line', { x1: pontos[a].x, y1: pontos[a].y, x2: pontos[b].x, y2: pontos[b].y }));
+    }
+    const grupos = m.pares.flat();
+    const pastas = [...new Set(m.notas.map(n => n.split('/').slice(0, -1).join('/')))];
+    const cores = ['#D99400', '#B4461F', '#2F7D5C', '#3B6EA8', '#8A4F9E', '#776A3C'];
+    m.notas.forEach((nome, i) => {
+      const grupo = svg('g', { tabindex: 0, role: 'button', 'data-nome': nome });
+      const dica = svg('title', {});
+      dica.textContent = nome;
+      const rotulo = svg('text', { x: pontos[i].x, y: pontos[i].y + 20 });
+      rotulo.textContent = nome.split('/').pop().slice(0, -3);
+      grupo.append(dica, svg('circle', {
+        cx: pontos[i].x, cy: pontos[i].y,
+        r: 5 + Math.min(grupos.filter(n => n === i).length, 10),
+        fill: cores[pastas.indexOf(nome.split('/').slice(0, -1).join('/')) % cores.length]
+      }), rotulo);
+      grupo.onclick = () => abrir(nome);
+      grupo.onkeydown = e => { if (e.key === 'Enter') abrir(nome); };
+      desenho.append(grupo);
+    });
+    quadro.append(desenho);
+    marcar();
+  }
+
   function marcar() {
+    for (const g of quadro.querySelectorAll('g')) g.setAttribute('aria-current', String(g.getAttribute('data-nome') === aberta));
     for (const b of lista.querySelectorAll('button')) b.setAttribute('aria-current', String(b.dataset.nome === aberta));
   }
 
@@ -134,8 +217,9 @@
     if (!tela) return;
     lista.textContent = '';
     leitor.textContent = '';
+    quadro.textContent = '';
     situacao.textContent = 'LEO desconectado.';
   }
 
-  globalThis.leoCerebro = { montar, carregar, receberLista, receberNota, falhar, limpar };
+  globalThis.leoCerebro = { montar, carregar, receberLista, receberNota, receberGrafo, falhar, limpar };
 })();
