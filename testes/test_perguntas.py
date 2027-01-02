@@ -42,7 +42,7 @@ class TestPerguntas(unittest.TestCase):
             self.assertEqual(
                 perguntas.responder("o que é api", postar=postar), "Uma API é um contrato.")
         guardar.assert_called_once_with("o que é api", "Uma API é um contrato.")
-        self.assertEqual(postar.call_args.args[0]["model"], "qwen2.5:3b")
+        self.assertEqual(postar.call_args.args[0]["model"], perguntas.modelo())
         self.assertTrue(perguntas.URL.startswith("http://127.0.0.1:"))
 
     def test_ollama_desligado_explica(self):
