@@ -218,7 +218,10 @@ class Servidor:
                     conexao.send(mensagens.montar(
                         "notas", termo=termo, itens=cerebro.listar(termo)))
             elif isinstance(nome := nota.get("nome"), str):
-                conexao.send(mensagens.montar("nota", nome=nome, texto=cerebro.abrir(nome)))
+                links, citada_por = cerebro.ligacoes(nome)
+                conexao.send(mensagens.montar(
+                    "nota", nome=nome, texto=cerebro.abrir(nome),
+                    links=links, citada_por=citada_por))
         except OSError:
             log.exception("Interface: falha ao ler o cérebro")
             conexao.send(mensagens.montar(

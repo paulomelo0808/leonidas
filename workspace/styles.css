@@ -190,3 +190,6 @@ main { flex: 1; }
 .cerebro-item { padding-left: 1rem; text-indent: -.7rem; }
 .cerebro-item::before { content: "• "; }
 @media (max-width: 640px) { .cerebro-colunas { grid-template-columns: minmax(0, 1fr); } .cerebro-lista { max-height: 35vh; } }
+.cerebro .cerebro-link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: #8A5A00; text-decoration: underline; text-align: left; font: inherit; }
+.cerebro-falta { opacity: .6; text-decoration: underline dashed; }
+.cerebro-volta { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #E6DAB4; }

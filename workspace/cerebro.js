@@ -67,8 +67,33 @@
     situacao.textContent = m.itens.length ? `${m.itens.length} nota(s)` : 'Nenhuma nota encontrada.';
   }
 
+  function botaoNota(nome, rotulo, classe) {
+    const b = criar('button', classe, rotulo);
+    b.type = 'button';
+    b.onclick = () => { abrir(nome); leitor.scrollIntoView({ block: 'nearest' }); };
+    return b;
+  }
+
+  // [[alvo#seção|rótulo]] vira botão; entre crases fica como está. Tudo entra como texto.
+  function escrever(elemento, texto, links) {
+    for (const parte of texto.split(/(`[^`]*`|\[\[[^\[\]]+\]\])/)) {
+      if (!parte.startsWith('[[')) {
+        elemento.append(doc.createTextNode(parte));
+        continue;
+      }
+      const dentro = parte.slice(2, -2);
+      const barra = dentro.indexOf('|');
+      const escrito = barra < 0 ? dentro : dentro.slice(0, barra);
+      const alvo = escrito.split('#')[0].trim().replace(/\\+$/, '');
+      const rotulo = barra < 0 ? dentro : dentro.slice(barra + 1);
+      const destino = Object.hasOwn(links, alvo) ? links[alvo] : null;
+      elemento.append(destino ? botaoNota(destino, rotulo, 'cerebro-link') : criar('span', 'cerebro-falta', rotulo));
+    }
+    return elemento;
+  }
+
   // Formatação simples: títulos, listas, código e parágrafos.
-  function formatar(texto) {
+  function formatar(texto, links) {
     let codigo = null;
     for (const linha of texto.split('\n')) {
       if (linha.startsWith('```')) {
@@ -78,8 +103,10 @@
       } else if (linha.trim()) {
         const titulo = linha.match(/^(#{1,6})\s+(.*)/);
         const item = linha.match(/^\s*[-*]\s+(.*)/);
-        if (titulo) leitor.append(criar(titulo[1].length < 3 ? 'h2' : 'h3', '', titulo[2]));
-        else leitor.append(criar('p', item ? 'cerebro-item' : '', item ? item[1] : linha));
+        const bloco = titulo
+          ? criar(titulo[1].length < 3 ? 'h2' : 'h3')
+          : criar('p', item ? 'cerebro-item' : '');
+        leitor.append(escrever(bloco, titulo ? titulo[2] : item ? item[1] : linha, links));
       }
     }
   }
@@ -92,7 +119,12 @@
       return;
     }
     leitor.append(criar('small', 'vazio', m.nome));
-    formatar(m.texto);
+    formatar(m.texto, m.links || {});
+    const volta = criar('footer', 'cerebro-volta');
+    volta.append(criar('h3', '', 'Quem aponta para esta nota'));
+    for (const nome of m.citada_por || []) volta.append(botaoNota(nome, nome.slice(0, -3), 'cerebro-link'));
+    if (!m.citada_por?.length) volta.append(criar('p', 'vazio', 'Nenhuma nota.'));
+    leitor.append(volta);
   }
 
   function falhar(mensagem) { if (tela) situacao.textContent = mensagem; }

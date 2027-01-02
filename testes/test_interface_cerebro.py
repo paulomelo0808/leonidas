@@ -25,3 +25,15 @@ class CerebroTeste(unittest.TestCase):
         self.assertEqual(cerebro.abrir("Inbox.md", self.raiz), "ideia solta")
         for nome in ("../fora.md", "atalho.md", "/etc/passwd"):
             self.assertIsNone(cerebro.abrir(nome, self.raiz))
+
+    def test_links_e_quem_aponta(self):
+        (self.raiz / "Passos.md").write_text("raiz", encoding="utf-8")
+        (self.raiz / "10-Projetos" / "Passos.md").write_text("projeto", encoding="utf-8")
+        (self.raiz / "10-Projetos" / "Visão.md").write_text(
+            "[[passos|ver]] [[Inbox#topo]] [[Nada]] `[[Código]]`", encoding="utf-8")
+        links, _ = cerebro.ligacoes("10-Projetos/Visão.md", self.raiz)
+        self.assertEqual(links, {
+            "passos": "10-Projetos/Passos.md", "Inbox": "Inbox.md", "Nada": None})
+        self.assertEqual(
+            cerebro.ligacoes("Inbox.md", self.raiz)[1], ["10-Projetos/Visão.md"])
+        self.assertEqual(cerebro.ligacoes("Passos.md", self.raiz)[1], [])
