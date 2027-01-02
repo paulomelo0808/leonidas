@@ -1,43 +1,76 @@
 // Aba Configurações. O LEO manda os valores e decide o que aceita.
 let dadosConfig = null;
 
+const pendentes = { ajustes: {}, modelo: null, cidade: null }; // só vão ao LEO no Salvar
+const limpo = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// Nota de rodapé discreta, usada aqui e no Início.
+function htmlConexoes() {
+  if (!dadosConfig) return '<span><span class="bolinha"></span>LEO desconectado</span>';
+  return Object.entries({ LEO: true, ...dadosConfig.conexoes }).map(([nome, ok]) =>
+    `<span title="${ok ? 'conectado' : 'não conectado'}"><span class="bolinha ${ok ? 'ok' : ''}"></span>${limpo(nome.replace(' do Leo', '').replace(' do Google', ''))}${ok ? '' : ' (fora)'}</span>`).join('');
+}
+
 function renderConfig() {
-  const t = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const cartao = (titulo, corpo) => `<article class="cartao"><h2>${titulo}</h2>${corpo}</article>`;
-  const topo = aviso => `<h1>Configurações</h1><p class="vazio" role="status">${aviso}</p>`;
+  const t = limpo;
+  const topo = aviso => `<div class="config-topo"><h1>Configurações</h1><p class="vazio" role="status">${aviso}</p></div>`;
   const d = dadosConfig;
   if (!d) return `<section class="config">${topo('Conecte o LEO pelo balão para ver os ajustes.')}</section>`;
 
-  const numero = i => `<div class="ajuste"><label for="${t(i.chave)}">${t(i.nome)}<small>${t(i.ajuda)}</small></label>
-    <input id="${t(i.chave)}" type="number" min="${Number(i.minimo)}" max="${Number(i.maximo)}" step="${Number(i.passo)}" value="${Number(i.valor)}" data-antes="${Number(i.valor)}" onchange="mudarConfig(this)">
-    <button type="button" data-chave="${t(i.chave)}" onclick="leoEnviar('ajustar', { chave: this.dataset.chave, valor: null })" ${i.valor === i.padrao ? 'disabled' : ''}>Padrão</button></div>`;
-  const grupos = [...new Set(d.itens.map(i => i.grupo))];
-  const extra = {
-    'Voz': '<button type="button" onclick="leoEnviar(\'testar_voz\')">Ouvir teste</button>',
-    'Perguntas livres': `<div class="ajuste larga"><label for="modelo">Modelo do Ollama</label>
-      <select id="modelo" onchange="leoEnviar('modelo', { nome: this.value })">${d.modelos.map(m => `<option ${m === d.modelo ? 'selected' : ''}>${t(m)}</option>`).join('')}</select></div>`,
-    'Privacidade': `<button type="button" onclick="if (confirm('Apagar todo o histórico de comandos e perguntas?')) leoEnviar('apagar_historico', { confirmar: true })">Apagar histórico</button>`
+  const numero = i => {
+    const valor = Number(pendentes.ajustes[i.chave] ?? i.valor);
+    return `<div class="ajuste"><label for="${t(i.chave)}">${t(i.nome)}<small>${t(i.ajuda)}</small></label>
+      <input id="${t(i.chave)}" type="number" min="${Number(i.minimo)}" max="${Number(i.maximo)}" step="${Number(i.passo)}" value="${valor}" data-antes="${Number(i.valor)}" onchange="mudarConfig(this)">
+      <button type="button" data-chave="${t(i.chave)}" data-padrao="${Number(i.padrao)}" onclick="usarPadrao(this)">Padrão</button></div>`;
   };
+  const grupo = g => d.itens.filter(i => i.grupo === g).map(numero).join('');
+  const cartao = (titulo, corpo) => `<article class="cartao"><h2>${titulo}</h2>${corpo}</article>`;
+  const modelo = pendentes.modelo ?? d.modelo;
   return `<section class="config">${topo(t(d.aviso || ''))}
-    <div class="config-salvar"><button type="button" onclick="leoEnviar('reiniciar', { confirmar: true })">Salvar e reiniciar o Leo</button></div>
-    ${grupos.map(g => cartao(t(g), d.itens.filter(i => i.grupo === g).map(numero).join('') + (extra[g] || ''))).join('')}
-    ${cartao('Clima', `<div class="ajuste larga"><label for="cidade">Cidade<small>Digite e pressione Enter. A busca usa o Open-Meteo.</small></label>
-      <input id="cidade" type="text" maxlength="60" value="${t(d.cidade)}" onchange="leoEnviar('cidade', { nome: this.value })"></div>`)}
-    ${cartao('Conexões', Object.entries(d.conexoes).map(([nome, ok]) => `<div class="ajuste"><span><span class="bolinha ${ok ? 'ok' : ''}"></span>${t(nome)}: ${ok ? 'conectado' : 'não conectado'}</span></div>`).join(''))}
+    <div class="config-grade">
+      ${cartao('Escuta', grupo('Escuta'))}
+      ${cartao('Perguntas livres', grupo('Perguntas livres') + `<div class="ajuste larga"><label for="modelo">Modelo do Ollama</label>
+        <select id="modelo" onchange="pendentes.modelo = this.value">${d.modelos.map(m => `<option ${m === modelo ? 'selected' : ''}>${t(m)}</option>`).join('')}</select></div>`)}
+      ${cartao('Voz', grupo('Voz') + '<div class="ajuste"><button type="button" onclick="leoEnviar(\'testar_voz\')">Ouvir teste</button></div>')}
+      ${cartao('Clima e privacidade', `<div class="ajuste larga"><label for="cidade">Cidade<small>A busca usa o Open-Meteo.</small></label>
+        <input id="cidade" type="text" maxlength="60" value="${t(pendentes.cidade ?? d.cidade)}" onchange="pendentes.cidade = this.value"></div>` + grupo('Privacidade') +
+        `<div class="ajuste"><button type="button" onclick="if (confirm('Apagar todo o histórico de comandos e perguntas?')) leoEnviar('apagar_historico', { confirmar: true })">Apagar histórico</button></div>`)}
+    </div>
+    <div class="config-salvar"><button type="button" onclick="salvarConfig()">Salvar</button></div>
+    <div class="conexoes">${htmlConexoes()}</div>
   </section>`;
 }
 
 function mudarConfig(campo) {
   const valor = Number(campo.value);
   const apaga = campo.id === 'seguranca.retencao_dias' && valor < Number(campo.dataset.antes);
-  if (!campo.value || (apaga && !confirm('Isso apaga o histórico mais antigo. Continuar?'))) {
+  if (!campo.value || (apaga && !confirm('Ao salvar, o histórico mais antigo será apagado. Continuar?'))) {
     campo.value = campo.dataset.antes;
+    delete pendentes.ajustes[campo.id];
     return;
   }
-  leoEnviar('ajustar', { chave: campo.id, valor });
+  pendentes.ajustes[campo.id] = valor;
+}
+
+function usarPadrao(botao) {
+  const campo = document.getElementById(botao.dataset.chave);
+  campo.value = botao.dataset.padrao;
+  mudarConfig(campo);
+}
+
+function salvarConfig() {
+  const envios = Object.entries(pendentes.ajustes).map(([chave, valor]) => ['ajustar', { chave, valor }]);
+  if (pendentes.modelo !== null) envios.push(['modelo', { nome: pendentes.modelo }]);
+  if (pendentes.cidade !== null) envios.push(['cidade', { nome: pendentes.cidade }]);
+  if (!envios.length) { dadosConfig.aviso = 'Nada para salvar.'; return render(); }
+  if (!envios.every(([tipo, campos]) => leoEnviar(tipo, campos))) return;
+  pendentes.ajustes = {};
+  pendentes.modelo = pendentes.cidade = null;
 }
 
 function mostrarConfig(dados) {
   dadosConfig = dados;
-  if (state.activeSpace === 'config') render();
+  if (state.activeSpace === 'config') return render();
+  const rodape = document.getElementById('conexoes');
+  if (rodape) rodape.innerHTML = htmlConexoes();
 }

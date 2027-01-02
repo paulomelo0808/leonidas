@@ -28,6 +28,8 @@ class TestPainel(unittest.TestCase):
         pc = painel._computador()
         self.assertGreater(pc["ram_total"], 0)
         self.assertGreaterEqual(pc["ligado_s"], 0)
+        self.assertGreater(pc["nucleos"], 0)
+        self.assertLessEqual(len(pc["maiores"]), 3)
 
 
 if __name__ == "__main__":

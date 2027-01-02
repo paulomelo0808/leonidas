@@ -23,7 +23,7 @@ EDITAVEIS = {
     "voz.wake_limiar": ("Escuta", "Rigor do “Ei Léo”",
                         "Maior evita ativar sem querer; menor ouve mais fácil.", None),
     "voz.limiar_minimo": ("Escuta", "Volume mínimo do microfone",
-                          "Aumente se o ruído for tomado por fala. Reinicie o Leo.", None),
+                          "Aumente se o ruído for tomado por fala. Vale após reiniciar o Leo.", None),
     "voz.silencio_para_parar_s": ("Escuta", "Silêncio que encerra a frase (s)",
                                   "Aumente se ele cortar você no meio.", None),
     "voz.espera_comando_s": ("Escuta", "Espera pelo comando (s)",

@@ -112,10 +112,18 @@ function htmlPc() {
   if (!p) return '<p class="vazio">LEO desconectado.</p>';
   const barra = (nome, texto, pct) => `<div class="medida"><span>${nome}</span><small>${texto}</small><progress max="100" value="${Math.round(pct) || 0}"></progress></div>`;
   const min = Math.floor(p.ligado_s / 60), usado = p.disco_total - p.disco_livre;
+  const ficha = [
+    ['Sistema', p.sistema], ['Kernel', p.kernel], ['Núcleos', p.nucleos],
+    ['Temperatura', p.temperatura == null ? null : p.temperatura + ' °C'],
+    ['Troca (swap)', p.troca == null ? null : p.troca + '%'],
+    ['Bateria', p.bateria == null ? null : p.bateria + '%'],
+    ...(p.maiores || []).map((m, i) => [i ? '' : 'Mais memória', `${m.nome} · ${num(m.gb)} GB`])
+  ].filter(([, v]) => v != null).map(([n, v]) => `<div class="medida"><span>${n}</span><small>${esc(String(v))}</small></div>`).join('');
+
   return barra('Processador', num(p.cpu) + '%', p.cpu) +
     barra('Memória', `${num(p.ram_usada)} de ${num(p.ram_total)} GB`, p.ram_usada / p.ram_total * 100) +
     barra('Armazenamento', `${num(p.disco_livre)} GB livres de ${num(p.disco_total)}`, usado / p.disco_total * 100) +
-    `<p class="vazio">Ligado há ${Math.floor(min / 60)} h ${min % 60} min</p>`;
+    `<div class="ficha">${ficha}</div><p class="vazio">Ligado há ${Math.floor(min / 60)} h ${min % 60} min</p>`;
 }
 // Atualiza só os dois blocos, sem redesenhar a tela.
 function mostrarDadosLeo(dados) {
@@ -181,6 +189,7 @@ function renderPainel() {
       <div class="lado"><div id="clima">${htmlClima()}</div><time id="relogio">${hora(agora())}</time>${contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : ''}</div></div>
     ${ler('bd_client', '') ? '' : '<input id="clientId" placeholder="Client ID OAuth do Google" class="campo">'}
     ${corpo}
+    <div class="conexoes" id="conexoes">${htmlConexoes()}</div>
   </section>`;
 }
 
