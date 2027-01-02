@@ -14,7 +14,7 @@
 
   function montar() {
     if (tela) return tela;
-    tela = criar('section', 'historico cerebro');
+    tela = criar('section', 'cerebro');
     busca = criar('input', 'campo');
     busca.type = 'search';
     busca.maxLength = 100;
@@ -25,24 +25,22 @@
     situacao.setAttribute('role', 'status');
     lista = criar('nav', 'cerebro-lista');
     leitor = criar('article', 'cartao cerebro-nota', 'Escolha uma nota.');
-    const colunas = criar('div', 'cerebro-colunas');
-    colunas.append(lista, leitor);
-    botaoGrafo = criar('button', '', 'Mostrar grafo');
-    botaoGrafo.type = 'button';
-    botaoGrafo.onclick = () => {
-      quadro.hidden = !quadro.hidden;
-      botaoGrafo.textContent = quadro.hidden ? 'Mostrar grafo' : 'Esconder grafo';
-      if (!quadro.hidden) pedirGrafo();
-    };
-    quadro = criar('div', 'cartao cerebro-grafo');
-    quadro.hidden = true;
-    const nova = botao('Nova nota', () => {
+    botaoGrafo = botao('Grafo', () => verGrafo(quadro.hidden));
+    const nova = botao('+ Nova', () => {
       if (!largar()) return;
       const pasta = aberta?.includes('/') ? aberta.slice(0, aberta.lastIndexOf('/') + 1) : '00-Inbox/';
       const nome = globalThis.prompt('Nome da nota (pasta/nome):', pasta)?.trim();
       if (nome && !globalThis.leoEnviar?.('criar_nota', { nome })) situacao.textContent = 'LEO desconectado.';
     });
-    tela.append(criar('h1', '', 'Cérebro'), busca, nova, botaoGrafo, situacao, quadro, colunas);
+    quadro = criar('div', 'cartao cerebro-grafo');
+    quadro.hidden = true;
+    const acoes = criar('div', 'cerebro-acoes');
+    acoes.append(nova, botaoGrafo);
+    const lateral = criar('aside', 'cerebro-lateral');
+    lateral.append(criar('h1', '', 'Cérebro'), busca, acoes, situacao, lista);
+    const area = criar('div', 'cerebro-area');
+    area.append(quadro, leitor);
+    tela.append(lateral, area);
     return tela;
   }
 
@@ -86,7 +84,16 @@
     campo.focus();
   }
 
+  // O grafo e a nota dividem o mesmo espaço: aparece um de cada vez.
+  function verGrafo(ver) {
+    quadro.hidden = !ver;
+    leitor.hidden = ver;
+    botaoGrafo.setAttribute('aria-pressed', String(ver));
+    if (ver) pedirGrafo();
+  }
+
   function criada(m) {
+    verGrafo(false);
     aberta = editarAoAbrir = m.nome;
     busca.value = '';
     carregar();
@@ -109,6 +116,7 @@
 
   function abrir(nome) {
     if (edicao && (edicao.nome === nome || !largar())) return;
+    verGrafo(false);
     aberta = nome;
     marcar();
     if (!globalThis.leoEnviar?.('nota', { nome })) situacao.textContent = 'LEO desconectado.';
@@ -213,7 +221,7 @@
   function botaoNota(nome, rotulo, classe) {
     const b = criar('button', classe, rotulo);
     b.type = 'button';
-    b.onclick = () => { abrir(nome); leitor.scrollIntoView({ block: 'nearest' }); };
+    b.onclick = () => { abrir(nome); };
     return b;
   }
 
@@ -256,6 +264,7 @@
 
   function receberNota(m) {
     if (!tela || m.nome !== aberta || edicao) return;
+    const rolagem = atual?.nome === m.nome ? leitor.scrollTop : 0; // recarregar não volta ao topo
     atual = m;
     leitor.textContent = '';
     if (m.texto === null) {
@@ -274,6 +283,7 @@
     for (const nome of m.citada_por || []) volta.append(botaoNota(nome, nome.slice(0, -3), 'cerebro-link'));
     if (!m.citada_por?.length) volta.append(criar('p', 'vazio', 'Nenhuma nota.'));
     leitor.append(volta);
+    leitor.scrollTop = rolagem;
     if (editarAoAbrir === m.nome) {
       editarAoAbrir = null;
       if (typeof m.fonte === 'string') editar();
