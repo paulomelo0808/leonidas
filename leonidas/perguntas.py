@@ -19,11 +19,23 @@ log = logging.getLogger(__name__)
 URL = "http://127.0.0.1:11434/api/chat"  # só local, de propósito
 MODELO_PADRAO = "qwen2.5:3b"
 RESPOSTA_MAXIMA = 500
+RESPOSTA_SITE_MAXIMA = 3500
+TIMEOUT_SITE_S = 120  # resposta longa demora mais
 INSTRUCAO = (
     "Você é o Leo, um assistente de voz. Responda em português do Brasil, em no máximo "
     "três frases curtas, sem listas nem formatação. Você não executa ações no "
     "computador. Se não souber, diga que não sabe."
 )
+INSTRUCAO_SITE = (
+    "Você é o Leo, um assistente. Responda por escrito, em português do Brasil, de forma "
+    "direta. Quando pedirem código ou um exemplo de programação, mostre um código curto e "
+    "correto em um bloco entre três crases, com a linguagem, e explique em poucas frases. "
+    "Você não executa ações no computador. Se não souber, diga que não sabe."
+)
+# Pedidos que o site aceita mesmo sem começar como pergunta.
+INICIOS_SITE = ("escreva", "escreve", "mostre um", "mostra um", "me mostra", "me mostre",
+                "me da um exemplo", "me de um exemplo", "exemplo de", "codigo",
+                "faz um codigo", "faca um codigo", "gere um codigo")
 PERGUNTA = "Não sei de cor. Quer que eu pense?"
 DETALHE = "Não entendi o comando. Pode dizer com mais detalhes?"
 FALHA = "Não consegui pensar agora. Confira se o Ollama está ligado."
@@ -105,7 +117,7 @@ def parece_continuacao(texto: str) -> bool:
             and bool(_anteriores()))
 
 
-def _montar(texto: str, trocas: list[tuple[str, str]]) -> list[dict]:
+def _montar(texto: str, trocas: list[tuple[str, str]], instrucao: str) -> list[dict]:
     pedido = texto
     frase = normalizar(texto)
     palavras = set(frase.split())
@@ -114,12 +126,19 @@ def _montar(texto: str, trocas: list[tuple[str, str]]) -> list[dict]:
         assunto = [t for t in trocas if "exemplo" not in normalizar(t[0]).split()]
         trocas = assunto[-1:] or trocas
         pedido = PEDIDO_EXEMPLO.format(pedido=texto.strip())
-    mensagens = [{"role": "system", "content": INSTRUCAO}]
+    mensagens = [{"role": "system", "content": instrucao}]
     for pergunta, anterior in trocas:
         mensagens.append({"role": "user", "content": pergunta})
-        mensagens.append({"role": "assistant", "content": anterior})
+        mensagens.append({"role": "assistant", "content": anterior[:1500]})
     mensagens.append({"role": "user", "content": pedido})
     return mensagens
+
+
+def pede_no_site(texto: str) -> bool:
+    """Digitado, o que nenhuma regra entendeu vai ao modelo se for pergunta ou pedido de texto."""
+    frase = normalizar(texto) + " "
+    return (parece_pergunta(texto) or parece_continuacao(texto)
+            or any(frase.startswith(inicio + " ") for inicio in INICIOS_SITE))
 
 
 def propor(texto: str):
@@ -153,28 +172,48 @@ def _limpar(texto: str) -> str:
     return corte[:fim + 1] if fim > 0 else corte.rsplit(" ", 1)[0] + "…"
 
 
-def responder(texto: str, avisar: bool = False, postar=_postar) -> str:
+def _limpar_site(texto: str) -> str:
+    """Por escrito o texto fica como veio: quebras de linha e símbolos fazem o código."""
+    texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.DOTALL).strip()
+    if len(texto) > RESPOSTA_SITE_MAXIMA:
+        texto = texto[:RESPOSTA_SITE_MAXIMA].rstrip() + "…"
+    return texto
+
+
+def responder_no_site(texto: str, postar=_postar) -> str:
+    return responder(texto, postar=postar, no_site=True)
+
+
+def responder(texto: str, avisar: bool = False, postar=_postar, no_site: bool = False) -> str:
     if avisar and ao_pensar is not None:
         ao_pensar()
-    mensagens = _montar(texto, _anteriores())
+    mensagens = _montar(texto, _anteriores(), INSTRUCAO_SITE if no_site else INSTRUCAO)
+
+    limite_s = configuracao.atual().valor("conversa.timeout_s")
 
     def consultar():
         return postar({
             "model": modelo(),
             "stream": False, "keep_alive": "10m",
-            "options": {"temperature": 0.3, "num_predict": 200},
+            # Sem isso, modelos que "pensam" (qwen3) gastam o limite e devolvem vazio.
+            "think": False,
+            # num_ctx igual nos dois modos, para o Ollama não recarregar o modelo.
+            "options": {"temperature": 0.3, "num_predict": 900 if no_site else 200,
+                        "num_ctx": 4096},
             "messages": mensagens,
-        }, configuracao.atual().valor("conversa.timeout_s"))
+        }, max(limite_s, TIMEOUT_SITE_S) if no_site else limite_s)
 
     try:
         dados = esperar(consultar) if avisar and esperar is not None else consultar()
-        resposta = _limpar(str(dados["message"]["content"]))
+        limpar = _limpar_site if no_site else _limpar
+        resposta = limpar(str(dados["message"]["content"]))
     except Interrompido:
         return PAREI
     except (OSError, ValueError, KeyError, TypeError):
         log.warning("Falha ao consultar o Ollama", exc_info=True)
         return FALHA
     if not resposta:
+        log.warning("O Ollama devolveu uma resposta vazia (modelo %s)", modelo())
         return FALHA
     if guardar is not None:
         try:

@@ -63,7 +63,7 @@
     }
     const [pedido, volta] = item.children;
     if (typeof texto === 'string') pedido.textContent = texto;
-    if (typeof resposta === 'string') volta.textContent = resposta;
+    if (typeof resposta === 'string') leoEscrever(volta, resposta);
     else if (!volta.textContent) volta.textContent = '…';
     vazio.hidden = true;
     if (painel.hidden && typeof resposta === 'string') botao.classList.add('leo-novo');

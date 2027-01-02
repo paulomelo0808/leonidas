@@ -12,6 +12,16 @@
     return e;
   }
 
+  // Blocos entre crases viram caixas de código. Tudo entra como texto, nunca HTML.
+  function escrever(elemento, texto) {
+    elemento.textContent = '';
+    texto.split(/```[^\n`]*\n?/).forEach((parte, i) => {
+      if (!parte) return;
+      elemento.append(i % 2 ? criar('pre', 'codigo', parte.replace(/\n+$/, '')) : doc.createTextNode(parte));
+    });
+  }
+  globalThis.leoEscrever = escrever;
+
   // Montada uma vez só: redesenhar a página não apaga o que foi digitado na busca.
   function montar() {
     if (tela) return tela;
@@ -62,10 +72,12 @@
         situacao.textContent = 'LEO desconectado.';
       }
     };
+    const resposta = criar('p');
+    escrever(resposta, conversa.resposta);
     li.append(
       criar('small', 'vazio', `${quando} · ${conversa.origem === 'web' ? 'site' : 'voz'}`),
       criar('strong', '', conversa.pedido),
-      criar('p', '', conversa.resposta),
+      resposta,
       apagar
     );
     return li;

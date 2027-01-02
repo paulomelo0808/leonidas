@@ -29,8 +29,7 @@ def preparar(texto: str):
         intencao = interpretar(texto)
         if intencao is None:
             # Digitar já é de propósito: pergunta vai direto ao modelo, que não age.
-            pergunta = perguntas.parece_pergunta(texto) or perguntas.parece_continuacao(texto)
-            return perguntas.responder if pergunta else None
+            return perguntas.responder_no_site if perguntas.pede_no_site(texto) else None
         intencoes = [intencao]
     if any(i.skill not in PERMITIDAS for i in intencoes):
         return None

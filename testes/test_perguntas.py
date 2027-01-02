@@ -53,7 +53,7 @@ class TestPerguntas(unittest.TestCase):
     def test_no_site_so_pergunta_vai_ao_modelo(self):
         with mock.patch.object(perguntas, "responder", return_value="r") as responder:
             self.assertEqual(comandos.preparar("o que é uma api")("o que é uma api"), "r")
-        responder.assert_called_once_with("o que é uma api")
+        responder.assert_called_once_with("o que é uma api", postar=perguntas._postar, no_site=True)
         for texto in ("fecha o chrome", "sair", "move isso aí", "sim"):
             self.assertIsNone(comandos.preparar(texto), texto)
 

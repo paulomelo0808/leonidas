@@ -14,7 +14,7 @@ PROCESSANDO = "processando"
 FALANDO = "falando"
 
 HISTORICO_MAXIMO = 50  # só na memória: some quando o Leo reinicia
-TEXTO_MAXIMO = 2000
+TEXTO_MAXIMO = 4000
 
 # Os nomes do display que viram estado. As expressões do rosto (feliz, confuso)
 # não mudam o que o Leo está fazendo, então ficam de fora.

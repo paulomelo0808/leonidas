@@ -175,3 +175,4 @@ main { flex: 1; }
 .historico-lista { display: flex; flex-direction: column; gap: .75rem; }
 .historico-lista li > * { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historico-lista .historico-apagar { margin-left: auto; font-size: .8rem; color: #7A5600; }
+.codigo { margin: .4rem 0; padding: .6rem .75rem; overflow-x: auto; white-space: pre; background: #F8F3E2; border-radius: 8px; font: .8rem/1.45 ui-monospace, monospace; }
