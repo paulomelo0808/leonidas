@@ -250,3 +250,23 @@ main:has(> section.inicio), main:has(> section.config) { display: flex; flex-dir
 .ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1.5rem; }
 .ficha .medida { padding: .25rem 0; font-size: .8rem; }
 .inicio .grade > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 640px; }
+
+/* Título da página: flutua no alto e o conteúdo passa por trás */
+.pag-titulo { position: sticky; top: 12px; z-index: 30; display: flex; justify-content: center; margin-top: 1rem; pointer-events: none; }
+.pag-titulo[hidden] { display: none; }
+.pag-titulo h1 { pointer-events: auto; padding: .55rem 1.75rem; border: 1px solid #EEE5CC; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(31,26,16,.10); font-size: 1.25rem; font-weight: 600; }
+@media (max-width: 899px) { .pag-titulo { position: static; } }
+.sub-abas, .acoes { justify-content: center; }
+.acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+#appRoot > section.space-y-4 { text-align: center; }
+#appRoot > section.space-y-4 .rounded-2xl { text-align: left; }
+.comandos-dica { text-align: center; }
+.cerebro-lateral h1 { text-align: center; }
+
+/* Menu lateral: sair e versão no pé */
+.menu-rodape { text-align: center; font-size: .72rem; color: #776A3C; }
+.menu-rodape .menu { width: 100%; justify-content: center; margin-bottom: .35rem; }
+@media (min-width: 900px) {
+  body > header > div { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
+  .menu-rodape { margin-top: auto !important; padding-top: 1rem; }
+}

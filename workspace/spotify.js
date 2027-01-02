@@ -75,13 +75,13 @@ function noApp(url) {
 }
 
 function renderMusicas() {
-  if (!sp) return `<section class="space-y-4">${titulo('Músicas', botao('Conectar Spotify', 'spEntrar()'))}
-    <input id="spClient" value="${escapeAttr(ler('bd_sp_client', ''))}" placeholder="Client ID do Spotify" class="w-full px-3 py-2 rounded-xl bg-bgDeep border border-borderSubtle text-xs">${meta(spStatus)}</section>`;
+  if (!sp) return `<section class="space-y-4">${meta(spStatus || 'Conecte o Spotify em Configurações.')}
+    ${titulo('Músicas', botao('Ir para Configurações', "switchSpace('config')"))}</section>`;
   if (!spTentou && Date.now() - spDados.quando > DOZE_H) setTimeout(spSincronizar);
   const data = d => d.split('-').reverse().join('/');
   const lista = spDados.lancamentos.map(r => card(`<div class="flex gap-3"><img src="${href(r.capa)}" alt="" class="w-16 h-16 rounded-lg"><div>${noApp(r.url) ? `<a class="font-semibold hover:underline" href="${noApp(r.url)}">${esc(r.titulo)}</a>` : link(r.url, r.titulo)}${meta(`${r.artista} · ${r.tipo} · ${data(r.data)}`)}</div></div>`));
   return `<section class="space-y-4">
-    ${titulo('Músicas', botao('Sincronizar', 'spSincronizar()') + botao('Sair', 'spSair()'))}
+    ${titulo('Músicas', botao('Sincronizar', 'spSincronizar()'))}
     ${meta(spStatus || `${spDados.artistas.length} artistas seguidos · fonte dos lançamentos: Spotify`)}
     ${lista.join('') || meta('Nada por aqui ainda.')}
   </section>`;

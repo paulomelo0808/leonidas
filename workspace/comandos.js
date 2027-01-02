@@ -5,9 +5,7 @@ function renderComandos() {
   const item = c => `<li><p class="diga">“${texto(c.diga)}”</p><p>${texto(c.faz)}</p>
     <span class="selo">${c.site ? 'Voz e site' : 'Só voz'}</span>${c.confirma ? '<span class="selo">Pede confirmação</span>' : ''}</li>`;
   return `<section class="comandos">
-    <h1>Comandos</h1>
-    <p class="vazio">Diga “Ei Léo” e depois a frase. Pode juntar dois pedidos com “e”, menos os que pedem confirmação.</p>
-    <p class="vazio">Perguntas livres, como “o que é uma API?”: por voz, responda “sim” quando ele perguntar; no site, é só digitar.</p>
+    <p class="vazio comandos-dica">Diga “Ei Léo” e depois a frase.</p>
     <input type="search" class="campo" placeholder="Buscar: renomear, música, volume…" aria-label="Buscar comando" oninput="buscarComando(this.value)">
     ${topicos.map(t => `<article class="cartao"><h2>${texto(t)}</h2><ul>${COMANDOS.filter(c => c.topico === t).map(item).join('')}</ul></article>`).join('')}
   </section>`;

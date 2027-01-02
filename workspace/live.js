@@ -6,7 +6,7 @@ const card = c => `<div class="rounded-2xl bg-bgCard border border-borderSubtle 
 const botao = (txt, acao) => `<button onclick="${acao}" class="px-3.5 py-2 rounded-full bg-bgDeep border border-borderSubtle text-xs font-semibold cursor-pointer">${txt}</button>`;
 const link = (u, t) => `<a href="${href(u)}" target="_blank" rel="noopener noreferrer" class="block text-sm text-textPrimary hover:text-iceBlue">${esc(t)}</a>`;
 const meta = t => `<p class="text-[11px] text-textMuted">${esc(t)}</p>`;
-const titulo = (t, extra = '') => `<div class="flex flex-wrap justify-between items-center gap-2"><h1 class="font-serif text-3xl font-bold">${t}</h1><div class="flex gap-2">${extra}</div></div>`;
+const titulo = (t, extra = '') => `<div class="acoes">${extra}</div>`; // o nome da página fica na barra fixa
 const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -174,7 +174,7 @@ function renderPainel() {
     linha(f.webViewLink, f.name, deQuem(f.conta).slice(3), quandoFoi(f.modifiedTime)));
 
   const computador = `<article class="cartao"><div class="cab"><h2>Computador</h2></div><div id="pc">${htmlPc()}</div></article>`;
-  let corpo = `<p class="vazio">Conecte sua conta do Google para ver agenda, e-mails e arquivos.</p><div class="grade">${computador}</div>`;
+  let corpo = `<p class="vazio">Conecte sua conta do Google em Configurações para ver agenda, e-mails e arquivos.</p><div class="grade">${computador}</div>`;
   if (contas.length) {
     const nAgenda = destaque && !agenda.length ? '' : agenda.join('') || '<p class="vazio">Nenhum compromisso hoje.</p>';
     corpo = `<div class="grade">
@@ -186,8 +186,7 @@ function renderPainel() {
   }
   return `<section class="inicio">
     <div class="topo"><div><h1>${saudacao()}, Paulo</h1><p>${dataLonga()}</p></div>
-      <div class="lado"><div id="clima">${htmlClima()}</div><time id="relogio">${hora(agora())}</time>${contas.length < 3 ? botao(`Conectar conta (${contas.length}/3)`, 'conectar()') : ''}</div></div>
-    ${ler('bd_client', '') ? '' : '<input id="clientId" placeholder="Client ID OAuth do Google" class="campo">'}
+      <div class="lado"><div id="clima">${htmlClima()}</div><time id="relogio">${hora(agora())}</time></div></div>
     ${corpo}
     <div class="conexoes" id="conexoes">${htmlConexoes()}</div>
   </section>`;

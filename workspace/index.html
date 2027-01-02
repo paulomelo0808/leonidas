@@ -58,8 +58,14 @@
         <button type="button" class="menu" data-menu="cerebro" onclick="switchSpace('cerebro'); leoCerebro.carregar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><path d="M9 7l6 1M7 9l1 6M16 12l-5 4"/></svg><span>Cérebro</span></button>
         <button type="button" class="menu" data-menu="config" onclick="switchSpace('config'); globalThis.leoEnviar?.('config')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Configurações</span></button>
       </nav>
+      <div class="menu-rodape">
+        <div id="menuSair"></div>
+        <p>Projeto Leônidas · Versão 2.0</p>
+      </div>
     </div>
   </header>
+
+  <div id="pagTitulo" class="pag-titulo" hidden><h1></h1></div>
 
   <nav id="subNoticias" class="sub-abas" aria-label="Notícias" hidden>
     <button type="button" class="space-pill" data-space="engenharia" onclick="switchSpace('engenharia')">Engenharia da Computação</button>
@@ -70,11 +76,6 @@
   <main id="appRoot" class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">
     <!-- Renderizado dinamicamente via JS -->
   </main>
-
-  <footer class="ws-rodape">
-    <p>Projeto Leônidas · Versão 1.0</p>
-    <p>Ambiente experimental do ecossistema LEO.</p>
-  </footer>
 
   <section id="leoPainel" class="leo-painel" aria-label="Conversa com o LEO" hidden>
     <div class="leo-topo"><strong>LEO</strong><button type="button" class="leo-fechar" aria-label="Fechar conversa">✕</button></div>

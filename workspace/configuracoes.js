@@ -13,9 +13,9 @@ function htmlConexoes() {
 
 function renderConfig() {
   const t = limpo;
-  const topo = aviso => `<div class="config-topo"><h1>Configurações</h1><p class="vazio" role="status">${aviso}</p></div>`;
+  const topo = aviso => `<div class="config-topo"><p class="vazio" role="status">${aviso}</p></div>`;
   const d = dadosConfig;
-  if (!d) return `<section class="config">${topo('Conecte o LEO pelo balão para ver os ajustes.')}</section>`;
+  if (!d) return `<section class="config">${topo('Conecte o LEO pelo balão para ver os ajustes.')}<div class="config-grade">${cartoesContas()}</div></section>`;
 
   const numero = i => {
     const valor = Number(pendentes.ajustes[i.chave] ?? i.valor);
@@ -35,10 +35,28 @@ function renderConfig() {
       ${cartao('Clima e privacidade', `<div class="ajuste larga"><label for="cidade">Cidade<small>A busca usa o Open-Meteo.</small></label>
         <input id="cidade" type="text" maxlength="60" value="${t(pendentes.cidade ?? d.cidade)}" onchange="pendentes.cidade = this.value"></div>` + grupo('Privacidade') +
         `<div class="ajuste"><button type="button" onclick="if (confirm('Apagar todo o histórico de comandos e perguntas?')) leoEnviar('apagar_historico', { confirmar: true })">Apagar histórico</button></div>`)}
+      ${cartoesContas()}
     </div>
     <div class="config-salvar"><button type="button" onclick="salvarConfig()">Salvar</button></div>
     <div class="conexoes">${htmlConexoes()}</div>
   </section>`;
+}
+
+// As contas do site não dependem do LEO estar ligado.
+function cartoesContas() {
+  const google = typeof contas === 'undefined' ? [] : contas;
+  const spotify = typeof sp === 'undefined' ? null : sp;
+  const linha = conteudo => `<div class="ajuste">${conteudo}</div>`;
+  const guardado = k => typeof ler === 'function' ? ler(k, '') : ''; // no 1º desenho ainda não existe
+  const botaoConta = (rotulo, acao) => `<button type="button" onclick="${acao}">${rotulo}</button>`;
+  return `<article class="cartao"><h2>Contas do Google</h2>
+      ${google.map(c => linha(`<span>${limpo(c.email)}</span>`)).join('') || linha('<span class="vazio">Nenhuma conta conectada.</span>')}
+      ${guardado('bd_client') ? '' : linha('<input id="clientId" placeholder="Client ID OAuth do Google" aria-label="Client ID do Google">')}
+      ${google.length < 3 ? linha(botaoConta(`Conectar conta (${google.length}/3)`, 'conectar()')) : ''}</article>
+    <article class="cartao"><h2>Spotify</h2>
+      ${spotify
+        ? linha('<span>Conectado.</span>' + botaoConta('Desconectar', 'spSair()'))
+        : linha(`<input id="spClient" value="${limpo(guardado('bd_sp_client'))}" placeholder="Client ID do Spotify" aria-label="Client ID do Spotify">`) + linha(botaoConta('Conectar Spotify', 'spEntrar()'))}</article>`;
 }
 
 function mudarConfig(campo) {

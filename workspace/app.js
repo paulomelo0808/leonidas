@@ -449,6 +449,11 @@ function updateSpacePills() {
   document.querySelectorAll('.menu').forEach(b => b.setAttribute('aria-current', String(b.dataset.menu === secao)));
   document.querySelectorAll('.space-pill').forEach(b => b.setAttribute('aria-current', String(b.dataset.space === ativo)));
   document.getElementById('subNoticias').hidden = secao !== 'engenharia';
+  // Início tem a saudação e o Cérebro tem o título na lista de notas.
+  const nome = { engenharia: 'Notícias', musicas: 'Músicas', comandos: 'Comandos', historico: 'Histórico', config: 'Configurações' }[secao];
+  const barra = document.getElementById('pagTitulo');
+  barra.hidden = !nome;
+  barra.querySelector('h1').textContent = nome || '';
 }
 
 function switchSpace(space) {

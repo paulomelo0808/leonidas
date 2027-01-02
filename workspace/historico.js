@@ -44,7 +44,7 @@
     mais.type = 'button';
     mais.hidden = true;
     mais.onclick = () => consultar(pedido.termo, ultimo);
-    tela.append(criar('h1', '', 'Histórico'), linha, situacao, lista, mais);
+    tela.append(linha, situacao, lista, mais);
     return tela;
   }
 

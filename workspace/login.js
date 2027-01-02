@@ -17,9 +17,10 @@
       carregarMinhaConta();
       const sair = document.createElement('button');
       sair.textContent = 'Sair do site';
-      sair.className = 'block mx-auto my-6 text-xs text-textMuted underline cursor-pointer';
+      sair.type = 'button';
+      sair.className = 'menu';
       sair.onclick = async () => { await fetch('/api/sessao', { method: 'DELETE' }); location.reload(); };
-      document.body.appendChild(sair);
+      document.getElementById('menuSair').appendChild(sair);
       return;
     }
     aviso.textContent = 'Entre com sua conta Google para continuar.';
