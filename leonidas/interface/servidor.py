@@ -12,7 +12,7 @@ from http import HTTPStatus
 from leonidas import configuracao
 from leonidas.banco import conversas
 from leonidas.banco import perguntas as banco_perguntas
-from leonidas.interface import chave, comandos, config_site, mensagens, painel, reiniciar
+from leonidas.interface import cerebro, chave, comandos, config_site, mensagens, painel, reiniciar
 from leonidas.interface.estado import OCIOSO
 
 log = logging.getLogger(__name__)
@@ -166,6 +166,8 @@ class Servidor:
             return self._mandar_conversas(conexao, *pedido)
         if (numero := mensagens.conversa_a_apagar(mensagem)) is not None:
             return self._apagar_conversa(conexao, numero)
+        if self._cerebro(conexao, mensagem):
+            return None
         if self._configurar(conexao, mensagem):
             return None
         frase = mensagens.comando_recebido(mensagem)
@@ -203,6 +205,25 @@ class Servidor:
         # Se já não existia, o resultado para o site é o mesmo: sai da tela.
         balao = self._publicador.esquecer_uma(numero)
         conexao.send(mensagens.montar("conversa_apagada", id=numero, balao=balao))
+
+    def _cerebro(self, conexao, mensagem) -> bool:
+        lista = mensagens.ler(mensagem, "notas")
+        nota = mensagens.ler(mensagem, "nota")
+        if not lista and not nota:
+            return False
+        try:
+            if lista:
+                termo = lista.get("termo", "")
+                if isinstance(termo, str):
+                    conexao.send(mensagens.montar(
+                        "notas", termo=termo, itens=cerebro.listar(termo)))
+            elif isinstance(nome := nota.get("nome"), str):
+                conexao.send(mensagens.montar("nota", nome=nome, texto=cerebro.abrir(nome)))
+        except OSError:
+            log.exception("Interface: falha ao ler o cérebro")
+            conexao.send(mensagens.montar(
+                "erro", codigo="cerebro", mensagem="Não consegui ler as notas."))
+        return True
 
     def _configurar(self, conexao, mensagem) -> bool:
         aviso = None

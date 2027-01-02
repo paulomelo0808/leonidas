@@ -95,6 +95,10 @@
       if (m.tipo === 'config') return mostrarConfig(m);
       if (m.tipo === 'ola') pedirConfig();
       if (m.tipo === 'ola' && state.activeSpace === 'historico') leoHistorico.carregar();
+      if (m.tipo === 'ola' && state.activeSpace === 'cerebro') leoCerebro.carregar();
+      if (m.tipo === 'notas') return leoCerebro.receberLista(m);
+      if (m.tipo === 'nota') return leoCerebro.receberNota(m);
+      if (m.tipo === 'erro' && m.codigo === 'cerebro') return leoCerebro.falhar(m.mensagem);
       if (m.tipo === 'conversas') return leoHistorico.receber(m);
       if (m.tipo === 'conversa_apagada') {
         itens.get(m.balao)?.remove();
@@ -123,6 +127,7 @@
       mostrarDadosLeo(null);
       mostrarConfig(null);
       leoHistorico.limpar();
+      leoCerebro.limpar();
       if (recusado) return mostrar('recusado');
       mostrar('desconectado');
       // O LEO pode estar reiniciando: tenta de novo, cada vez mais espaçado.

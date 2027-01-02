@@ -1,0 +1,27 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from leonidas.interface import cerebro
+
+
+class CerebroTeste(unittest.TestCase):
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.raiz = Path(pasta.name) / "vault"
+        (self.raiz / "10-Projetos").mkdir(parents=True)
+        (self.raiz / "10-Projetos" / "Visão.md").write_text("configurar câmera", encoding="utf-8")
+        (self.raiz / "Inbox.md").write_text("ideia solta", encoding="utf-8")
+        fora = Path(pasta.name) / "fora.md"
+        fora.write_text("segredo", encoding="utf-8")
+        (self.raiz / "atalho.md").symlink_to(fora)
+
+    def test_lista_e_busca_sem_acentos(self):
+        self.assertEqual(cerebro.listar("", self.raiz), ["10-Projetos/Visão.md", "Inbox.md"])
+        self.assertEqual(cerebro.listar("camera", self.raiz), ["10-Projetos/Visão.md"])
+
+    def test_abre_so_o_que_esta_no_vault(self):
+        self.assertEqual(cerebro.abrir("Inbox.md", self.raiz), "ideia solta")
+        for nome in ("../fora.md", "atalho.md", "/etc/passwd"):
+            self.assertIsNone(cerebro.abrir(nome, self.raiz))

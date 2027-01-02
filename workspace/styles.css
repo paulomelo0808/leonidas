@@ -179,3 +179,14 @@ main { flex: 1; }
 .historico-lista li > * { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historico-lista .historico-apagar { margin-left: auto; font-size: .8rem; color: #7A5600; }
 .codigo { margin: .4rem 0; padding: .6rem .75rem; overflow-x: auto; white-space: pre; background: #F8F3E2; border-radius: 8px; font: .8rem/1.45 ui-monospace, monospace; }
+
+.cerebro-colunas { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.cerebro-lista { display: flex; flex-direction: column; gap: .25rem; max-height: 65vh; overflow-y: auto; }
+.cerebro .cerebro-lista button { flex-shrink: 0; text-align: left; overflow-wrap: anywhere; }
+.cerebro-lista button[aria-current="true"] { background: #FFF6CC; font-weight: 600; }
+.cerebro-nota { display: flex; flex-direction: column; gap: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cerebro-nota h2 { font-size: 1.25rem; font-weight: 700; }
+.cerebro-nota h3 { font-weight: 700; }
+.cerebro-item { padding-left: 1rem; text-indent: -.7rem; }
+.cerebro-item::before { content: "• "; }
+@media (max-width: 640px) { .cerebro-colunas { grid-template-columns: minmax(0, 1fr); } .cerebro-lista { max-height: 35vh; } }

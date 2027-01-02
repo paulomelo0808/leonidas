@@ -55,6 +55,7 @@
         <button type="button" class="menu" data-menu="musicas" onclick="switchSpace('musicas')"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="18" r="3"/><path d="M10 18V5l9-2v12"/><circle cx="16" cy="15" r="3"/></svg><span>Música</span></button>
         <button type="button" class="menu" data-menu="comandos" onclick="switchSpace('comandos')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg><span>Comandos</span></button>
         <button type="button" class="menu" data-menu="historico" onclick="switchSpace('historico'); leoHistorico.carregar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Histórico</span></button>
+        <button type="button" class="menu" data-menu="cerebro" onclick="switchSpace('cerebro'); leoCerebro.carregar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><path d="M9 7l6 1M7 9l1 6M16 12l-5 4"/></svg><span>Cérebro</span></button>
         <button type="button" class="menu" data-menu="config" onclick="switchSpace('config'); globalThis.leoEnviar?.('config')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Configurações</span></button>
       </nav>
     </div>
@@ -98,6 +99,7 @@
   <script src="comandos.js"></script>
   <script src="configuracoes.js"></script>
   <script src="historico.js"></script>
+  <script src="cerebro.js"></script>
   <script src="app.js"></script>
   <script src="live.js"></script>
   <script src="spotify.js"></script>

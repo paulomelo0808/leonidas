@@ -1026,6 +1026,7 @@ function render() {
   else if (state.activeSpace === 'comandos') root.innerHTML = renderComandos();
   else if (state.activeSpace === 'config') root.innerHTML = renderConfig();
   else if (state.activeSpace === 'historico') root.replaceChildren(leoHistorico.montar());
+  else if (state.activeSpace === 'cerebro') root.replaceChildren(leoCerebro.montar());
   else root.innerHTML = renderMusicas();
 }
 
