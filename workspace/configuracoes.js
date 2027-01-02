@@ -1,6 +1,7 @@
 // Aba Configurações. O LEO manda os valores e decide o que aceita.
 let dadosConfig = null;
 
+let abaConfig = 'geral';
 const pendentes = { ajustes: {}, modelo: null, cidade: null }; // só vão ao LEO no Salvar
 const limpo = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -11,11 +12,22 @@ function htmlConexoes() {
     `<span title="${ok ? 'conectado' : 'não conectado'}"><span class="bolinha ${ok ? 'ok' : ''}"></span>${limpo(nome.replace(' do Leo', '').replace(' do Google', ''))}${ok ? '' : ' (fora)'}</span>`).join('');
 }
 
+function abrirAbaConfig(aba) {
+  abaConfig = aba;
+  render();
+}
+
+function abasConfig() {
+  return `<div class="config-abas">${[['geral', 'Geral'], ['contas', 'Contas']].map(([id, nome]) =>
+    `<button type="button" class="space-pill" aria-current="${id === abaConfig}" onclick="abrirAbaConfig('${id}')">${nome}</button>`).join('')}</div>`;
+}
+
 function renderConfig() {
+  if (abaConfig === 'contas') return `<section class="config">${abasConfig()}${cartaoContas()}</section>`;
   const t = limpo;
   const topo = aviso => `<div class="config-topo"><p class="vazio" role="status">${aviso}</p></div>`;
   const d = dadosConfig;
-  if (!d) return `<section class="config">${topo('Conecte o LEO pelo balão para ver os ajustes.')}<div class="config-grade">${cartoesContas()}</div></section>`;
+  if (!d) return `<section class="config">${abasConfig()}${topo('Conecte o LEO pelo balão para ver os ajustes.')}</section>`;
 
   const numero = i => {
     const valor = Number(pendentes.ajustes[i.chave] ?? i.valor);
@@ -26,7 +38,7 @@ function renderConfig() {
   const grupo = g => d.itens.filter(i => i.grupo === g).map(numero).join('');
   const cartao = (titulo, corpo) => `<article class="cartao"><h2>${titulo}</h2>${corpo}</article>`;
   const modelo = pendentes.modelo ?? d.modelo;
-  return `<section class="config">${topo(t(d.aviso || ''))}
+  return `<section class="config">${abasConfig()}${topo(t(d.aviso || ''))}
     <div class="config-grade">
       ${cartao('Escuta', grupo('Escuta'))}
       ${cartao('Perguntas livres', grupo('Perguntas livres') + `<div class="ajuste larga"><label for="modelo">Modelo do Ollama</label>
@@ -35,7 +47,6 @@ function renderConfig() {
       ${cartao('Clima e privacidade', `<div class="ajuste larga"><label for="cidade">Cidade<small>A busca usa o Open-Meteo.</small></label>
         <input id="cidade" type="text" maxlength="60" value="${t(pendentes.cidade ?? d.cidade)}" onchange="pendentes.cidade = this.value"></div>` + grupo('Privacidade') +
         `<div class="ajuste"><button type="button" onclick="if (confirm('Apagar todo o histórico de comandos e perguntas?')) leoEnviar('apagar_historico', { confirmar: true })">Apagar histórico</button></div>`)}
-      ${cartoesContas()}
     </div>
     <div class="config-salvar"><button type="button" onclick="salvarConfig()">Salvar</button></div>
     <div class="conexoes">${htmlConexoes()}</div>
@@ -43,19 +54,19 @@ function renderConfig() {
 }
 
 // As contas do site não dependem do LEO estar ligado.
-function cartoesContas() {
+function cartaoContas() {
   const google = typeof contas === 'undefined' ? [] : contas;
   const spotify = typeof sp === 'undefined' ? null : sp;
   const linha = conteudo => `<div class="ajuste">${conteudo}</div>`;
   const guardado = k => typeof ler === 'function' ? ler(k, '') : ''; // no 1º desenho ainda não existe
   const botaoConta = (rotulo, acao) => `<button type="button" onclick="${acao}">${rotulo}</button>`;
-  return `<article class="cartao"><h2>Contas do Google</h2>
+  return `<article class="cartao contas"><h2>Google</h2>
       ${google.map(c => linha(`<span>${limpo(c.email)}</span>`)).join('') || linha('<span class="vazio">Nenhuma conta conectada.</span>')}
       ${guardado('bd_client') ? '' : linha('<input id="clientId" placeholder="Client ID OAuth do Google" aria-label="Client ID do Google">')}
-      ${google.length < 3 ? linha(botaoConta(`Conectar conta (${google.length}/3)`, 'conectar()')) : ''}</article>
-    <article class="cartao"><h2>Spotify</h2>
+      ${google.length < 3 ? linha(botaoConta(`Conectar conta (${google.length}/3)`, 'conectar()')) : ''}
+      <h2>Spotify</h2>
       ${spotify
-        ? linha('<span>Conectado.</span>' + botaoConta('Desconectar', 'spSair()'))
+        ? linha('<span>Conectado</span>' + botaoConta('Desconectar', 'spSair()'))
         : linha(`<input id="spClient" value="${limpo(guardado('bd_sp_client'))}" placeholder="Client ID do Spotify" aria-label="Client ID do Spotify">`) + linha(botaoConta('Conectar Spotify', 'spEntrar()'))}</article>`;
 }
 

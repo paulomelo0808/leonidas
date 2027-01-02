@@ -270,3 +270,9 @@ main:has(> section.inicio), main:has(> section.config) { display: flex; flex-dir
   body > header > div { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
   .menu-rodape { margin-top: auto !important; padding-top: 1rem; }
 }
+
+/* Configurações: abas Geral e Contas */
+.config-abas { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+.config .config-abas button { border: 0; }
+.config > .contas { width: 100%; max-width: 560px; margin-inline: auto; }
+.contas h2 ~ h2 { margin-top: 1.5rem; }

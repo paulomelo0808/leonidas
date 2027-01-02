@@ -16,7 +16,7 @@
       render();
       carregarMinhaConta();
       const sair = document.createElement('button');
-      sair.textContent = 'Sair do site';
+      sair.textContent = 'Sair';
       sair.type = 'button';
       sair.className = 'menu';
       sair.onclick = async () => { await fetch('/api/sessao', { method: 'DELETE' }); location.reload(); };
@@ -32,7 +32,7 @@
 async function carregarMinhaConta() {
   try {
     const r = await fetch('/api/sessao?acao=token');
-    if (!r.ok) throw new Error('Clique em "Sair do site" e entre de novo.');
+    if (!r.ok) throw new Error('Clique em "Sair" e entre de novo.');
     const conta = await lerConta((await r.json()).token);
     const i = contas.findIndex(c => c.email === conta.email);
     i < 0 ? contas.unshift(conta) : contas.splice(i, 1, conta);
