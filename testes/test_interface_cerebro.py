@@ -43,3 +43,20 @@ class CerebroTeste(unittest.TestCase):
         (self.raiz / "10-Projetos" / "Visão.md").write_text("[[Inbox]]", encoding="utf-8")
         self.assertEqual(
             cerebro.grafo(self.raiz), (["10-Projetos/Visão.md", "Inbox.md"], [[0, 1]]))
+
+    def test_salvar_preserva_cabecalho_e_nao_sobrescreve(self):
+        nota = self.raiz / "Inbox.md"
+        nota.write_bytes(b"---\r\naliases: [caixa]\r\n---\r\nantes\r\n")
+        texto, versao = cerebro.fonte("Inbox.md", self.raiz)
+        self.assertEqual(texto, "antes\n")
+        cerebro.salvar("Inbox.md", "depois\n", versao, self.raiz)
+        self.assertEqual(nota.read_bytes(), b"---\r\naliases: [caixa]\r\n---\r\ndepois\r\n")
+        with self.assertRaises(cerebro.Recusa):
+            cerebro.salvar("Inbox.md", "velho", versao, self.raiz)
+        self.assertIn(b"depois", nota.read_bytes())
+
+    def test_cria_so_dentro_do_vault_e_sem_repetir(self):
+        self.assertEqual(cerebro.criar("10-Projetos/Nova", self.raiz), "10-Projetos/Nova.md")
+        for nome in ("10-Projetos/Nova", "../x", "/x", ".oculta", "Falta/x", "a[b]"):
+            with self.assertRaises(cerebro.Recusa, msg=nome):
+                cerebro.criar(nome, self.raiz)

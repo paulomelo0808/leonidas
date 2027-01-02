@@ -1,6 +1,12 @@
-"""Leitura do vault para a aba Cérebro: listar, buscar e abrir. Não escreve nada."""
+"""O vault na aba Cérebro: ler, editar e criar notas. Nunca apaga nem renomeia."""
+import hashlib
+import os
 import re
+import tempfile
+from pathlib import Path
 
+from leonidas.arquivos import abrir as abridor
+from leonidas.arquivos.acoes import ErroAcao
 from leonidas.memoria import notas
 
 TERMO_MAXIMO = 100
@@ -82,3 +88,87 @@ def grafo(raiz=None) -> tuple[list[str], list[list[int]]]:
             if destino and destino != nome:
                 pares.add(tuple(sorted((posicao[nome], posicao[destino]))))
     return nomes, [list(p) for p in sorted(pares)]
+
+
+class Recusa(Exception):
+    """A mensagem é mostrada no site."""
+
+
+def _separar(bruto: bytes) -> tuple[str, str, bool]:
+    """(frontmatter, texto, usa CRLF). O frontmatter não vai para o site."""
+    inteiro = bruto.decode("utf-8")
+    crlf = "\r\n" in inteiro
+    inteiro = inteiro.replace("\r\n", "\n")
+    achou = notas._FRONTMATTER.match(inteiro)
+    corte = achou.end() if achou else 0
+    return inteiro[:corte], inteiro[corte:], crlf
+
+
+def _versao(bruto: bytes) -> str:
+    return hashlib.sha256(bruto).hexdigest()
+
+
+def fonte(nome: str, raiz=None) -> tuple[str | None, str | None]:
+    """(Markdown para editar, versão). Sem os dois, a nota não pode ser editada aqui."""
+    caminho = _indice(raiz).get(nome)
+    if caminho is None:
+        return None, None
+    bruto = caminho.read_bytes()
+    try:
+        return _separar(bruto)[1], _versao(bruto)
+    except UnicodeDecodeError:
+        return None, None
+
+
+def salvar(nome: str, texto: str, versao: str, raiz=None) -> None:
+    caminho = _indice(raiz).get(nome)
+    if caminho is None:
+        raise Recusa("Essa nota não existe mais. Copie seu texto antes de sair.")
+    bruto = caminho.read_bytes()
+    if _versao(bruto) != versao:
+        raise Recusa("A nota mudou por outro lado e não foi sobrescrita. "
+                     "Copie o que quiser manter, cancele e edite de novo.")
+    front, _, crlf = _separar(bruto)
+    inteiro = front + texto.replace("\r\n", "\n")
+    novo = (inteiro.replace("\n", "\r\n") if crlf else inteiro).encode("utf-8")
+    if len(novo) > notas.LIMITE_BYTES:
+        raise Recusa("A nota ficou grande demais para o site.")
+    alvo = caminho.resolve()
+    # Grava ao lado e troca de uma vez: uma queda no meio não deixa a nota pela metade.
+    numero, provisorio = tempfile.mkstemp(dir=alvo.parent, prefix=".", suffix=".tmp")
+    try:
+        with os.fdopen(numero, "wb") as arquivo:
+            arquivo.write(novo)
+        os.chmod(provisorio, alvo.stat().st_mode)
+        os.replace(provisorio, alvo)
+    finally:
+        Path(provisorio).unlink(missing_ok=True)
+
+
+def criar(nome: str, raiz=None) -> str:
+    """Cria a nota numa pasta que já existe e devolve o caminho relativo."""
+    partes = nome.strip().removesuffix(".md").split("/")
+    if any(not p.strip() or p.startswith(".") or set(p) & set('\\:*?"<>|[]#^\0')
+           for p in partes):
+        raise Recusa("Nome de nota inválido.")
+    base = notas.vault(raiz)
+    relativo = "/".join(p.strip() for p in partes) + ".md"
+    caminho = base / relativo
+    if not caminho.parent.is_dir() or not caminho.parent.resolve().is_relative_to(base.resolve()):
+        raise Recusa("Essa pasta não existe no cérebro.")
+    try:
+        with caminho.open("x", encoding="utf-8") as arquivo:
+            arquivo.write(f"# {caminho.stem}\n\n")
+    except FileExistsError:
+        raise Recusa("Já existe uma nota com esse nome.") from None
+    return relativo
+
+
+def abrir_no_editor(nome: str, raiz=None, abrir=abridor.abrir) -> None:
+    caminho = _indice(raiz).get(nome)
+    if caminho is None:
+        raise Recusa("Essa nota não existe mais.")
+    try:
+        abrir(caminho, Path.home())
+    except ErroAcao as erro:
+        raise Recusa(str(erro)) from None

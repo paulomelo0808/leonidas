@@ -21,6 +21,7 @@ ENDERECO = "127.0.0.1"  # fixo de propósito: a interface nunca fica exposta na 
 ORIGENS_PADRAO = ("https://projeto-leonidas.vercel.app",)
 PRAZO_AUTENTICAR_S = 5.0
 TAMANHO_MAXIMO = 4096
+TAMANHO_MAXIMO_NOTA = 512 * 1024  # só para salvar uma nota
 FILA_MAXIMA = 32
 
 
@@ -84,7 +85,7 @@ class Servidor:
                 self._atender, ENDERECO, self._porta,
                 origins=list(self._origens),
                 process_request=self._conferir_host,
-                max_size=TAMANHO_MAXIMO,
+                max_size=TAMANHO_MAXIMO_NOTA,
                 compression=None,
                 logger=silencioso,
             )
@@ -160,6 +161,10 @@ class Servidor:
         def recusar(codigo, texto):
             conexao.send(mensagens.montar("erro", codigo=codigo, mensagem=texto))
 
+        if len(mensagem) > TAMANHO_MAXIMO and not mensagens.ler(mensagem, "salvar_nota"):
+            return conexao.close(1009)
+        if self._escrever_nota(conexao, mensagem):
+            return None
         if mensagens.pede_painel(mensagem):
             return conexao.send(mensagens.montar("painel", **self._coletar()))
         if (pedido := mensagens.conversas_pedidas(mensagem)) is not None:
@@ -223,13 +228,41 @@ class Servidor:
                         "notas", termo=termo, itens=cerebro.listar(termo)))
             elif isinstance(nome := nota.get("nome"), str):
                 links, citada_por = cerebro.ligacoes(nome)
+                fonte, versao = cerebro.fonte(nome)
                 conexao.send(mensagens.montar(
                     "nota", nome=nome, texto=cerebro.abrir(nome),
-                    links=links, citada_por=citada_por))
+                    links=links, citada_por=citada_por, fonte=fonte, versao=versao))
         except OSError:
             log.exception("Interface: falha ao ler o cérebro")
             conexao.send(mensagens.montar(
                 "erro", codigo="cerebro", mensagem="Não consegui ler as notas."))
+        return True
+
+    def _escrever_nota(self, conexao, mensagem) -> bool:
+        tipos = ("salvar_nota", "criar_nota", "editor_nota")
+        tipo = next((t for t in tipos if mensagens.ler(mensagem, t)), None)
+        if tipo is None:
+            return False
+        dados = mensagens.ler(mensagem, tipo)
+        nome, texto, versao = (dados.get(c) for c in ("nome", "texto", "versao"))
+        try:
+            if not isinstance(nome, str):
+                raise cerebro.Recusa("Pedido inválido.")
+            if tipo == "criar_nota":
+                conexao.send(mensagens.montar("nota_criada", nome=cerebro.criar(nome)))
+            elif tipo == "editor_nota":
+                cerebro.abrir_no_editor(nome)
+            elif isinstance(texto, str) and isinstance(versao, str):
+                cerebro.salvar(nome, texto, versao)
+                conexao.send(mensagens.montar("nota_salva", nome=nome))
+            else:
+                raise cerebro.Recusa("Pedido inválido.")
+        except cerebro.Recusa as recusa:
+            conexao.send(mensagens.montar("erro", codigo="cerebro", mensagem=str(recusa)))
+        except (OSError, UnicodeError):
+            log.exception("Interface: falha ao escrever no cérebro")
+            conexao.send(mensagens.montar(
+                "erro", codigo="cerebro", mensagem="Não consegui gravar a nota."))
         return True
 
     def _configurar(self, conexao, mensagem) -> bool:

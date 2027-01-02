@@ -199,3 +199,5 @@ main { flex: 1; }
 .cerebro-grafo g { cursor: pointer; }
 .cerebro-grafo text { font-size: 12px; text-anchor: middle; fill: #241C08; }
 .cerebro-grafo g[aria-current="true"] circle { stroke: #241C08; stroke-width: 4; }
+.cerebro-acoes { display: flex; gap: .5rem; }
+.cerebro-editor { width: 100%; min-height: 50vh; font-family: monospace; font-size: .9rem; }

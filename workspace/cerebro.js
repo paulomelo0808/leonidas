@@ -3,6 +3,7 @@
   const doc = globalThis.document;
   let tela, busca, situacao, lista, leitor, espera;
   let termo = '', aberta = null, botaoGrafo, quadro;
+  let atual = null, edicao = null, editarAoAbrir = null;
 
   function criar(nome, classe, texto) {
     const e = doc.createElement(nome);
@@ -35,8 +36,66 @@
     };
     quadro = criar('div', 'cartao cerebro-grafo');
     quadro.hidden = true;
-    tela.append(criar('h1', '', 'Cérebro'), busca, botaoGrafo, situacao, quadro, colunas);
+    const nova = botao('Nova nota', () => {
+      if (!largar()) return;
+      const pasta = aberta?.includes('/') ? aberta.slice(0, aberta.lastIndexOf('/') + 1) : '00-Inbox/';
+      const nome = globalThis.prompt('Nome da nota (pasta/nome):', pasta)?.trim();
+      if (nome && !globalThis.leoEnviar?.('criar_nota', { nome })) situacao.textContent = 'LEO desconectado.';
+    });
+    tela.append(criar('h1', '', 'Cérebro'), busca, nova, botaoGrafo, situacao, quadro, colunas);
     return tela;
+  }
+
+  function botao(rotulo, acao) {
+    const b = criar('button', '', rotulo);
+    b.type = 'button';
+    b.onclick = acao;
+    return b;
+  }
+
+  // Só sai da edição sem perguntar se nada foi digitado.
+  function largar() {
+    if (edicao && edicao.campo.value !== edicao.original
+        && !globalThis.confirm('Descartar o que você escreveu?')) return false;
+    edicao = null;
+    return true;
+  }
+  globalThis.addEventListener?.('beforeunload', e => {
+    if (edicao && edicao.campo.value !== edicao.original) e.preventDefault();
+  });
+  // Ao voltar do editor de texto, mostra o que foi salvo lá.
+  globalThis.addEventListener?.('focus', () => {
+    if (tela?.isConnected && aberta && !edicao) globalThis.leoEnviar?.('nota', { nome: aberta });
+  });
+
+  function editar() {
+    const { nome, fonte, versao } = atual;
+    const campo = criar('textarea', 'campo cerebro-editor');
+    campo.value = fonte;
+    campo.setAttribute('aria-label', `Texto de ${nome}`);
+    const aviso = criar('p', 'vazio');
+    aviso.setAttribute('role', 'alert');
+    edicao = { nome, campo, aviso, original: campo.value };
+    const salvar = botao('Salvar', () => {
+      const enviado = globalThis.leoEnviar?.('salvar_nota', { nome, texto: campo.value, versao });
+      aviso.textContent = enviado ? 'Salvando…' : 'LEO desconectado. Seu texto continua aqui.';
+    });
+    const cancelar = botao('Cancelar', () => { if (largar()) abrir(nome); });
+    leitor.textContent = '';
+    leitor.append(criar('small', 'vazio', nome), campo, salvar, cancelar, aviso);
+    campo.focus();
+  }
+
+  function criada(m) {
+    aberta = editarAoAbrir = m.nome;
+    busca.value = '';
+    carregar();
+  }
+
+  function salva(m) {
+    if (edicao?.nome !== m.nome) return;
+    edicao = null;
+    carregar();
   }
 
   function carregar() {
@@ -49,6 +108,7 @@
   }
 
   function abrir(nome) {
+    if (edicao && (edicao.nome === nome || !largar())) return;
     aberta = nome;
     marcar();
     if (!globalThis.leoEnviar?.('nota', { nome })) situacao.textContent = 'LEO desconectado.';
@@ -195,31 +255,45 @@
   }
 
   function receberNota(m) {
-    if (!tela || m.nome !== aberta) return;
+    if (!tela || m.nome !== aberta || edicao) return;
+    atual = m;
     leitor.textContent = '';
     if (m.texto === null) {
       leitor.textContent = 'Essa nota não existe mais.';
       return;
     }
-    leitor.append(criar('small', 'vazio', m.nome));
+    const acoes = criar('div', 'cerebro-acoes');
+    if (typeof m.fonte === 'string') acoes.append(botao('Editar', editar));
+    acoes.append(botao('Abrir no editor', () => {
+      if (!globalThis.leoEnviar?.('editor_nota', { nome: m.nome })) situacao.textContent = 'LEO desconectado.';
+    }));
+    leitor.append(criar('small', 'vazio', m.nome), acoes);
     formatar(m.texto, m.links || {});
     const volta = criar('footer', 'cerebro-volta');
     volta.append(criar('h3', '', 'Quem aponta para esta nota'));
     for (const nome of m.citada_por || []) volta.append(botaoNota(nome, nome.slice(0, -3), 'cerebro-link'));
     if (!m.citada_por?.length) volta.append(criar('p', 'vazio', 'Nenhuma nota.'));
     leitor.append(volta);
+    if (editarAoAbrir === m.nome) {
+      editarAoAbrir = null;
+      if (typeof m.fonte === 'string') editar();
+    }
   }
 
-  function falhar(mensagem) { if (tela) situacao.textContent = mensagem; }
+  function falhar(mensagem) {
+    if (!tela) return;
+    situacao.textContent = mensagem;
+    if (edicao) edicao.aviso.textContent = mensagem;
+  }
 
   // Sem conexão, o que veio do LEO sai da tela.
   function limpar() {
     if (!tela) return;
     lista.textContent = '';
-    leitor.textContent = '';
+    if (!edicao) leitor.textContent = ''; // o texto em edição não se perde
     quadro.textContent = '';
     situacao.textContent = 'LEO desconectado.';
   }
 
-  globalThis.leoCerebro = { montar, carregar, receberLista, receberNota, receberGrafo, falhar, limpar };
+  globalThis.leoCerebro = { montar, carregar, receberLista, receberNota, receberGrafo, criada, salva, falhar, limpar };
 })();

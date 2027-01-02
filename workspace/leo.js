@@ -98,6 +98,8 @@
       if (m.tipo === 'ola' && state.activeSpace === 'cerebro') leoCerebro.carregar();
       if (m.tipo === 'notas') return leoCerebro.receberLista(m);
       if (m.tipo === 'nota') return leoCerebro.receberNota(m);
+      if (m.tipo === 'nota_criada') return leoCerebro.criada(m);
+      if (m.tipo === 'nota_salva') return leoCerebro.salva(m);
       if (m.tipo === 'grafo') return leoCerebro.receberGrafo(m);
       if (m.tipo === 'erro' && m.codigo === 'cerebro') return leoCerebro.falhar(m.mensagem);
       if (m.tipo === 'conversas') return leoHistorico.receber(m);
