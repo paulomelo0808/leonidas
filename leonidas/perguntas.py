@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import re
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -18,6 +19,11 @@ log = logging.getLogger(__name__)
 
 URL = "http://127.0.0.1:11434/api/chat"  # só local, de propósito
 MODELO_PADRAO = "qwen2.5:3b"
+MODELO_CODIGO_PADRAO = "qwen2.5-coder:7b"  # só para pedidos de código digitados
+TIMEOUT_CODIGO_S = 240  # modelo maior: demora a carregar e a escrever
+PALAVRAS_CODIGO = frozenset(
+    "codigo script programa funcao algoritmo python javascript typescript java html css "
+    "sql bash".split())
 RESPOSTA_MAXIMA = 500
 RESPOSTA_SITE_MAXIMA = 3500
 TIMEOUT_SITE_S = 120  # resposta longa demora mais
@@ -93,6 +99,18 @@ def gravar_ajuste(nome: str, valor: str) -> None:
 
 def modelo() -> str:
     return os.environ.get("LEONIDAS_OLLAMA_MODELO") or ler_ajuste("modelo") or MODELO_PADRAO
+
+
+def modelo_codigo() -> str:
+    return ler_ajuste("modelo_codigo") or MODELO_CODIGO_PADRAO
+
+
+def pede_codigo(texto: str) -> bool:
+    """Fala de programação, ou continua uma resposta que trouxe código."""
+    if PALAVRAS_CODIGO & set(normalizar(texto).split()):
+        return True
+    anteriores = _anteriores()
+    return bool(anteriores) and "```" in anteriores[-1][1] and parece_continuacao(texto)
 
 
 def parece_pergunta(texto: str) -> bool:
@@ -191,9 +209,14 @@ def responder(texto: str, avisar: bool = False, postar=_postar, no_site: bool = 
 
     limite_s = configuracao.atual().valor("conversa.timeout_s")
 
-    def consultar():
+    codigo = no_site and pede_codigo(texto)
+    if no_site:
+        limite_s = max(limite_s, TIMEOUT_CODIGO_S if codigo else TIMEOUT_SITE_S)
+    usado = modelo_codigo() if codigo else modelo()
+
+    def pedir(nome: str):
         return postar({
-            "model": modelo(),
+            "model": nome,
             "stream": False, "keep_alive": "10m",
             # Sem isso, modelos que "pensam" (qwen3) gastam o limite e devolvem vazio.
             "think": False,
@@ -201,7 +224,17 @@ def responder(texto: str, avisar: bool = False, postar=_postar, no_site: bool = 
             "options": {"temperature": 0.3, "num_predict": 900 if no_site else 200,
                         "num_ctx": 4096},
             "messages": mensagens,
-        }, max(limite_s, TIMEOUT_SITE_S) if no_site else limite_s)
+        }, limite_s)
+
+    def consultar():
+        try:
+            return pedir(usado)
+        except urllib.error.HTTPError:
+            if usado == modelo():
+                raise
+            # O modelo de código pode não estar instalado: responde com o de sempre.
+            log.warning("O modelo %s falhou; usando %s", usado, modelo(), exc_info=True)
+            return pedir(modelo())
 
     try:
         dados = esperar(consultar) if avisar and esperar is not None else consultar()
@@ -213,7 +246,7 @@ def responder(texto: str, avisar: bool = False, postar=_postar, no_site: bool = 
         log.warning("Falha ao consultar o Ollama", exc_info=True)
         return FALHA
     if not resposta:
-        log.warning("O Ollama devolveu uma resposta vazia (modelo %s)", modelo())
+        log.warning("O Ollama devolveu uma resposta vazia (modelo %s)", usado)
         return FALHA
     if guardar is not None:
         try:
