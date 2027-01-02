@@ -13,7 +13,7 @@ OUVINDO = "ouvindo"
 PROCESSANDO = "processando"
 FALANDO = "falando"
 
-HISTORICO_MAXIMO = 50  # só na memória: some quando o Leo reinicia
+HISTORICO_MAXIMO = 50  # o que o balão mostra; o resto fica na aba Histórico
 TEXTO_MAXIMO = 4000
 
 # Os nomes do display que viram estado. As expressões do rosto (feliz, confuso)
@@ -32,12 +32,22 @@ class Publicador:
     O assinante roda no mesmo fio da voz: ele não pode bloquear.
     """
 
-    def __init__(self, guardar=None):
+    def __init__(self, guardar=None, anteriores=()):
         self._guardar = guardar  # guardar(origem, pedido, resposta); None = não grava
         self._estado = OCIOSO
         self._assinantes = []
         self._historico = deque(maxlen=HISTORICO_MAXIMO)
         self._ultimo_id = 0
+        # Conversas de antes de reiniciar: dicts com banco, momento, origem, pedido, resposta.
+        for anterior in anteriores:
+            self._ultimo_id += 1
+            self._historico.append({
+                "id": self._ultimo_id, "banco": anterior["id"],
+                "ts": datetime.fromtimestamp(anterior["momento"]).astimezone()
+                              .isoformat(timespec="seconds"),
+                "origem": anterior["origem"], "texto": anterior["pedido"],
+                "resposta": anterior["resposta"],
+            })
         self._trava = threading.Lock()
 
     @property
@@ -79,19 +89,32 @@ class Publicador:
                 resposta = processar(texto)
             except Encerrar as despedida:
                 self._respondeu(numero, str(despedida))
-                self._persistir(origem, texto, str(despedida))
+                self._persistir(numero, origem, texto, str(despedida))
                 raise
             self._respondeu(numero, str(resposta))
-            self._persistir(origem, texto, str(resposta))
+            self._persistir(numero, origem, texto, str(resposta))
             return resposta
 
         return envolvida
 
-    def _persistir(self, origem: str, pedido: str, resposta: str) -> None:
+    def esquecer_uma(self, banco: int) -> int | None:
+        """Tira do balão a conversa apagada do banco. Devolve o id dela no balão."""
+        with self._trava:
+            for item in self._historico:
+                if item.get("banco") == banco:
+                    self._historico.remove(item)
+                    return item["id"]
+        return None
+
+    def _persistir(self, numero: int, origem: str, pedido: str, resposta: str) -> None:
         if self._guardar is None:
             return
         try:
-            self._guardar(origem, pedido[:TEXTO_MAXIMO], resposta[:TEXTO_MAXIMO])
+            banco = self._guardar(origem, pedido[:TEXTO_MAXIMO], resposta[:TEXTO_MAXIMO])
+            with self._trava:
+                for item in self._historico:
+                    if item["id"] == numero:
+                        item["banco"] = banco
         except Exception:  # o banco nunca derruba a voz
             log.exception("Falha ao guardar a conversa")
 

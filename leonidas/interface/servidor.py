@@ -12,7 +12,7 @@ from http import HTTPStatus
 from leonidas import configuracao
 from leonidas.banco import conversas
 from leonidas.banco import perguntas as banco_perguntas
-from leonidas.interface import chave, comandos, config_site, mensagens, painel
+from leonidas.interface import chave, comandos, config_site, mensagens, painel, reiniciar
 from leonidas.interface.estado import OCIOSO
 
 log = logging.getLogger(__name__)
@@ -48,7 +48,8 @@ def _colocar(fila: queue.Queue, item) -> None:
 class Servidor:
     def __init__(self, publicador, porta: int | None = None, origens=None,
                  arquivo_token=None, preparar=comandos.preparar, coletar=painel.coletar,
-                 consultar=conversas.pagina, apagar=conversas.apagar_uma):
+                 consultar=conversas.pagina, apagar=conversas.apagar_uma,
+                 reiniciar=reiniciar.pedir):
         self._publicador = publicador
         self._porta = porta
         self._origens = tuple(origens or origens_permitidas())
@@ -57,6 +58,7 @@ class Servidor:
         self._coletar = coletar
         self._consultar = consultar
         self._apagar = apagar
+        self._reiniciar = reiniciar
         self._um_comando = threading.Lock()
         self.falar = None  # o assistente entrega a voz, para o botão de teste
         self._token = ""
@@ -199,7 +201,8 @@ class Servidor:
                 "erro", codigo="historico", mensagem="Não consegui apagar a conversa."))
             return
         # Se já não existia, o resultado para o site é o mesmo: sai da tela.
-        conexao.send(mensagens.montar("conversa_apagada", id=numero))
+        balao = self._publicador.esquecer_uma(numero)
+        conexao.send(mensagens.montar("conversa_apagada", id=numero, balao=balao))
 
     def _configurar(self, conexao, mensagem) -> bool:
         aviso = None
@@ -215,6 +218,13 @@ class Servidor:
             banco_perguntas.apagar_historico()
             self._publicador.esquecer()
             aviso = "Histórico apagado."
+        elif mensagens.ler(mensagem, "reiniciar").get("confirmar") is True:
+            if self._publicador.estado != OCIOSO:
+                aviso = "O Leo está ocupado. Tente de novo."
+            elif self._reiniciar():
+                aviso = "Reiniciando o Leo…"
+            else:
+                aviso = "Não consegui reiniciar."
         elif mensagens.ler(mensagem, "testar_voz"):
             if self.falar is None or self._publicador.estado != OCIOSO:
                 aviso = "O Leo está ocupado."

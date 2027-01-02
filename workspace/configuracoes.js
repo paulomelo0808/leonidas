@@ -19,6 +19,7 @@ function renderConfig() {
     'Privacidade': `<button type="button" onclick="if (confirm('Apagar todo o histórico de comandos e perguntas?')) leoEnviar('apagar_historico', { confirmar: true })">Apagar histórico</button>`
   };
   return `<section class="config">${topo(t(d.aviso || ''))}
+    <div class="config-salvar"><button type="button" onclick="leoEnviar('reiniciar', { confirmar: true })">Salvar e reiniciar o Leo</button></div>
     ${grupos.map(g => cartao(t(g), d.itens.filter(i => i.grupo === g).map(numero).join('') + (extra[g] || ''))).join('')}
     ${cartao('Clima', `<div class="ajuste larga"><label for="cidade">Cidade<small>Digite e pressione Enter. A busca usa o Open-Meteo.</small></label>
       <input id="cidade" type="text" maxlength="60" value="${t(d.cidade)}" onchange="leoEnviar('cidade', { nome: this.value })"></div>`)}

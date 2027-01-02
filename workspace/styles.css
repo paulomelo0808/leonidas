@@ -156,7 +156,10 @@ main { flex: 1; }
 .selo { display: inline-block; margin: .35rem .35rem 0 0; padding: .1rem .5rem; border-radius: 6px; background: #FDF0C2; color: #5C4300; font-size: .7rem; font-weight: 600; }
 
 /* Configurações */
-#appRoot > section.config { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; max-width: 760px; }
+/* Cartões em colunas: usa a largura da tela sem deixar vão entre alturas diferentes. */
+#appRoot > section.config { display: block; columns: 380px; column-gap: 1rem; width: 100%; max-width: 1400px; margin-inline: auto; }
+.config > h1, .config > p, .config-salvar { column-span: all; margin-bottom: 1rem; }
+.config > .cartao { break-inside: avoid; margin-bottom: 1rem; }
 .ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 0; border-top: 1px solid #F3ECD8; }
 .ajuste label { flex: 1 1 220px; font-weight: 600; font-size: .9rem; }
 .ajuste label small { display: block; font-weight: 400; color: #6B624A; }
@@ -167,7 +170,7 @@ main { flex: 1; }
 .bolinha.ok { background: #0F6B4F; }
 
 /* Histórico */
-#appRoot > section.historico { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; max-width: 760px; }
+#appRoot > section.historico { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; width: 100%; max-width: 1000px; margin-inline: auto; }
 .historico-busca { display: flex; gap: .5rem; }
 .historico-busca input { flex: 1; min-width: 0; }
 .historico button { min-height: 40px; padding: 0 .8rem; border: 1px solid #E6DAB4; border-radius: 8px; cursor: pointer; }

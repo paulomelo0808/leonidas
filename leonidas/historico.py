@@ -1,4 +1,5 @@
 """Histórico de comandos: grava eventos no banco, aprende correções e responde consultas."""
+import logging
 import threading
 import time
 
@@ -9,6 +10,8 @@ from leonidas.router import interpretar
 from leonidas.texto import normalizar
 
 INTERVALO_PODA_S = 24 * 3600
+
+log = logging.getLogger(__name__)
 
 _instalado = None  # o Historico ligado pelo ponto de entrada; None = desligado
 
@@ -63,7 +66,20 @@ class Historico:
             conversas.podar(con, dias, agora)
             self._ultima_poda = agora
 
-    def guardar_conversa(self, origem: str, pedido: str, resposta: str) -> None:
+    def ultimas_conversas(self, limite: int = 50) -> list[dict]:
+        """As mais recentes, da mais antiga para a mais nova, para o balão do site."""
+        try:
+            dias = configuracao.atual().valor("seguranca.retencao_dias")
+            con = self._conexao()
+            self._podar_se_preciso(con, dias, self._relogio())
+            if dias == 0:
+                return []
+            return [dict(linha) for linha in reversed(conversas.listar(con, limite=limite))]
+        except Exception:  # sem o histórico o Leo liga do mesmo jeito
+            log.exception("Falha ao carregar as conversas anteriores")
+            return []
+
+    def guardar_conversa(self, origem: str, pedido: str, resposta: str) -> int | None:
         """Grava pedido e resposta, sem o que foi ditado nem os compromissos."""
         dias = configuracao.atual().valor("seguranca.retencao_dias")
         agora = self._relogio()
@@ -72,7 +88,7 @@ class Historico:
         if dias == 0:
             return
         pedido, resposta = self._resguardar(pedido, resposta)
-        conversas.guardar(con, origem, pedido, resposta, agora)
+        return conversas.guardar(con, origem, pedido, resposta, agora)
 
     def _resguardar(self, pedido: str, resposta: str) -> tuple[str, str]:
         # A frase pode ter sido trocada por uma correção aprendida antes de rodar.

@@ -44,7 +44,9 @@ def main() -> None:
 
 
     persistencia.ativar()
-    publicador = Publicador(guardar=historico.instalado().guardar_conversa)
+    conversas = historico.instalado()
+    publicador = Publicador(guardar=conversas.guardar_conversa,
+                            anteriores=conversas.ultimas_conversas())
     interface = Servidor(publicador)
     interface.iniciar()  # se falhar, só avisa: a voz não depende dela
     display = DisplayComEstado(
